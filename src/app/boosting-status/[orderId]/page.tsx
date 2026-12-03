@@ -370,7 +370,8 @@ export default function BoostingStatusPage() {
       await supabase.from('chats').update({
         status: 'completed',
         final_rank: currentRank,
-        final_division: currentDivision
+        final_division: currentDivision,
+        customer_name: session?.user?.name || "Customer"
       }).eq('chat_id', orderId)
 
       // Send completion message
@@ -708,10 +709,18 @@ export default function BoostingStatusPage() {
 
       {/* Complete Boost Modal - Before and After */}
       {showCompleteModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xl">
-          <div className="bg-gray-950/90 rounded-3xl p-8 max-w-2xl w-full mx-4 border border-purple-500/30 shadow-2xl shadow-purple-500/20">
-            <div className="flex justify-between items-center mb-6">
-              <h3 className="text-2xl font-bold text-white">Concluir Impulso</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-xl">
+          <div className="bg-gradient-to-br from-[#1a1a2e] to-[#0f0f1a] rounded-3xl p-8 max-w-3xl w-full mx-4 border border-purple-500/30 shadow-2xl shadow-purple-500/20">
+            {/* Header */}
+            <div className="flex justify-between items-center mb-8">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 bg-gradient-to-r from-purple-600 to-pink-600 rounded-xl flex items-center justify-center">
+                  <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <h3 className="text-2xl font-bold text-white">Concluir Impulso</h3>
+              </div>
               <button
                 onClick={() => setShowCompleteModal(false)}
                 className="text-gray-400 hover:text-white text-3xl transition-colors"
@@ -720,77 +729,104 @@ export default function BoostingStatusPage() {
               </button>
             </div>
 
-            {/* Before and After Comparison */}
-            <div className="flex items-center justify-between gap-8 mb-8">
-              {/* Before */}
-              <div className="flex-1 text-center">
-                <p className="text-gray-400 text-sm mb-4">ANTES</p>
-                <div className="bg-[#1a1a1a] rounded-2xl p-6 border border-[#404249]">
-                  <div className="w-24 h-24 mx-auto mb-4 relative">
-                    {initialRank && (
-                      <Image
-                        src={getRankImage(initialRank, game)}
-                        alt={initialRank}
-                        fill
-                        className="object-contain"
-                        unoptimized
-                      />
-                    )}
-                  </div>
-                  <p className="text-white font-bold text-lg">{initialRank || "Not set"}</p>
-                  <p className="text-gray-500 text-sm">Div 1</p>
+            {/* Profile-style Comparison */}
+            <div className="bg-[#111111] rounded-2xl p-6 mb-6 border border-[#222222]">
+              {/* Profile Header */}
+              <div className="flex items-center gap-4 mb-6 pb-4 border-b border-[#222222]">
+                <div className="w-16 h-16 bg-gradient-to-r from-purple-600 to-pink-600 rounded-full flex items-center justify-center text-white text-xl font-bold">
+                  {session?.user?.name?.[0] || "C"}
+                </div>
+                <div>
+                  <p className="text-white font-bold">{session?.user?.name || "Customer"}</p>
+                  <p className="text-gray-400 text-sm">{getGameName(game)} Competitive</p>
                 </div>
               </div>
 
-              {/* Arrow */}
-              <div className="flex-shrink-0">
-                <svg className="w-12 h-12 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                </svg>
-              </div>
-
-              {/* After */}
-              <div className="flex-1 text-center">
-                <p className="text-gray-400 text-sm mb-4">DEPOIS</p>
-                <div className="bg-[#1a1a1a] rounded-2xl p-6 border border-green-500/50">
-                  <div className="w-24 h-24 mx-auto mb-4 relative">
-                    {currentRank && (
-                      <Image
-                        src={getRankImage(currentRank, game)}
-                        alt={currentRank}
-                        fill
-                        className="object-contain"
-                        unoptimized
-                      />
-                    )}
+              {/* Ranks Section */}
+              <div className="space-y-4">
+                <p className="text-gray-400 text-sm font-semibold">COMPETITIVE RANKS</p>
+                
+                {/* Before and After */}
+                <div className="flex items-center justify-between gap-6">
+                  {/* Before */}
+                  <div className="flex-1">
+                    <p className="text-gray-500 text-xs mb-2">RANK INICIAL</p>
+                    <div className="bg-[#1a1a1a] rounded-xl p-4 border border-[#404249]">
+                      <div className="w-20 h-20 mx-auto mb-3 relative">
+                        {initialRank && (
+                          <Image
+                            src={getRankImage(initialRank, game)}
+                            alt={initialRank}
+                            fill
+                            className="object-contain"
+                            unoptimized
+                          />
+                        )}
+                      </div>
+                      <p className="text-white font-bold text-center">{initialRank || "Not set"}</p>
+                      <p className="text-gray-500 text-xs text-center">Div 1</p>
+                    </div>
                   </div>
-                  <p className="text-green-400 font-bold text-lg">{currentRank || "Not set"}</p>
-                  <p className="text-gray-500 text-sm">Div {currentDivision}</p>
+
+                  {/* Arrow */}
+                  <div className="flex-shrink-0 pt-8">
+                    <svg className="w-12 h-12 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                    </svg>
+                  </div>
+
+                  {/* After */}
+                  <div className="flex-1">
+                    <p className="text-gray-500 text-xs mb-2">RANK FINAL</p>
+                    <div className="bg-[#1a1a1a] rounded-xl p-4 border-2 border-green-500/50">
+                      <div className="w-20 h-20 mx-auto mb-3 relative">
+                        {currentRank && (
+                          <Image
+                            src={getRankImage(currentRank, game)}
+                            alt={currentRank}
+                            fill
+                            className="object-contain"
+                            unoptimized
+                          />
+                        )}
+                      </div>
+                      <p className="text-green-400 font-bold text-center">{currentRank || "Not set"}</p>
+                      <p className="text-gray-500 text-xs text-center">Div {currentDivision}</p>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
 
             {/* Progress Summary */}
-            <div className="bg-[#1a1a1a] rounded-xl p-4 mb-6">
+            <div className="bg-[#111111] rounded-xl p-4 mb-6">
               <div className="flex justify-between items-center mb-2">
                 <span className="text-gray-400 text-sm">Progresso Total</span>
-                <span className="text-white font-bold">{progress}%</span>
+                <span className="text-white font-bold text-lg">{progress}%</span>
               </div>
-              <div className="h-3 bg-[#2b2d31] rounded-full overflow-hidden">
+              <div className="h-4 bg-[#2b2d31] rounded-full overflow-hidden">
                 <div 
-                  className="h-full bg-gradient-to-r from-purple-600 to-green-600"
+                  className="h-full bg-gradient-to-r from-purple-600 to-green-600 transition-all duration-500"
                   style={{ width: `${progress}%` }}
                 />
               </div>
             </div>
 
-            {/* Confirm Button */}
-            <button
-              onClick={handleCompleteBoost}
-              className="w-full py-4 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white rounded-xl font-bold text-lg transition-colors"
-            >
-              Confirmar Conclusão
-            </button>
+            {/* Action Buttons */}
+            <div className="flex gap-3">
+              <button
+                onClick={handleCompleteBoost}
+                className="flex-1 py-4 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white rounded-xl font-bold text-lg transition-colors"
+              >
+                Confirmar Conclusão
+              </button>
+              <button
+                onClick={() => router.push("/admin")}
+                className="flex-1 py-4 bg-[#404249] hover:bg-[#4f545c] text-white rounded-xl font-bold text-lg transition-colors"
+              >
+                Ver Painel Admin
+              </button>
+            </div>
           </div>
         </div>
       )}
