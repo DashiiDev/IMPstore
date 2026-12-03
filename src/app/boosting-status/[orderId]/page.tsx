@@ -401,9 +401,8 @@ export default function BoostingStatusPage() {
     }
   }
 
-  if (!isBooster) {
-    return (
-      <div className="min-h-screen bg-[#0a0a0a] flex flex-col">
+  return (
+    <div className="min-h-screen bg-[#0a0a0a] flex flex-col">
       {/* Header */}
       <div className="h-14 bg-[#111111] border-b border-[#222222] px-4 flex items-center justify-between sticky top-0 z-10">
         <div className="flex items-center gap-3">
@@ -669,7 +668,7 @@ export default function BoostingStatusPage() {
                         </div>
                       </div>
                     ) : (
-                      <p className="text-gray-200 text-sm">{message.text}</p>
+                      <p className="text-gray-300 text-sm break-words">{message.text}</p>
                     )}
                   </div>
                 </div>
@@ -679,30 +678,23 @@ export default function BoostingStatusPage() {
           </div>
 
           {/* Message Input */}
-          <div className="p-3 bg-[#111111] border-t border-[#222222]">
-            <div className="bg-[#1a1a1a] rounded-lg flex items-center px-3">
+          <div className="p-4 border-t border-[#222222] flex-shrink-0">
+            <div className="flex gap-2">
               <input
                 type="text"
                 value={newMessage}
                 onChange={(e) => setNewMessage(e.target.value)}
-                onKeyPress={(e) => e.key === "Enter" && handleSendMessage()}
+                onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
                 placeholder="Type a message..."
-                className="flex-1 bg-transparent text-white px-2 py-2 focus:outline-none text-sm"
-                disabled={orderStatus === "pending" && userRole === "customer"}
+                className="flex-1 bg-[#1a1a1a] text-white px-4 py-2 rounded-lg border border-[#404249] focus:border-purple-500 focus:outline-none"
               />
               <button
                 onClick={handleSendMessage}
-                className="p-2 bg-purple-600 hover:bg-purple-700 rounded-lg transition-colors"
-                disabled={orderStatus === "pending" && userRole === "customer"}
+                className="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white rounded-lg font-semibold transition-colors"
               >
-                <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-                </svg>
+                Send
               </button>
             </div>
-            {orderStatus === "pending" && userRole === "customer" && (
-              <p className="text-gray-500 text-xs mt-2 text-center">Chat will be available when booster accepts the order</p>
-            )}
           </div>
         </div>
       </div>
@@ -832,5 +824,4 @@ export default function BoostingStatusPage() {
       )}
     </div>
   )
-}
 }
