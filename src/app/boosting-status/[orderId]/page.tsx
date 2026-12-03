@@ -24,6 +24,18 @@ interface Message {
   }
 }
 
+const getGameIcon = (game: string) => {
+  if (game === "rocket-league-sideswipe") return "/imgs/RL_Sideswipe_Coverart.png"
+  if (game === "rocket-league") return "/imgs/KE6nXem.png"
+  return "/imgs/Imp/pfp impulse.png"
+}
+
+const getGameName = (game: string) => {
+  if (game === "rocket-league-sideswipe") return "Rocket League Sideswipe"
+  if (game === "rocket-league") return "Rocket League"
+  return "Game"
+}
+
 export default function BoostingStatusPage() {
   const { data: session } = useSession()
   const router = useRouter()
@@ -44,6 +56,8 @@ export default function BoostingStatusPage() {
   const [currentProgress, setCurrentProgress] = useState(0)
   const [isChatMinimized, setIsChatMinimized] = useState(false)
   const [showProgressSelector, setShowProgressSelector] = useState(false)
+  const [showCompleteModal, setShowCompleteModal] = useState(false)
+  const [isBooster, setIsBooster] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   const ranks = rankOrder
@@ -70,11 +84,13 @@ export default function BoostingStatusPage() {
 
     // Check user role
     const isDev = localStorage.getItem("isDev") === "true"
-    const isBooster = localStorage.getItem("isBooster") === "true"
+    const isBoosterLocal = localStorage.getItem("isBooster") === "true"
     
-    console.log('Role check - isDev:', isDev, 'isBooster:', isBooster)
+    setIsBooster(isBoosterLocal)
     
-    const role = isDev ? "dev" : isBooster ? "booster" : "customer"
+    console.log('Role check - isDev:', isDev, 'isBooster:', isBoosterLocal)
+    
+    const role = isDev ? "dev" : isBoosterLocal ? "booster" : "customer"
     setUserRole(role)
     console.log('Set userRole to:', role)
   }, [])
@@ -346,20 +362,47 @@ export default function BoostingStatusPage() {
     }
   }
 
-  const getGameIcon = (game: string) => {
-    if (game === "rocket-league-sideswipe") return "/imgs/RL_Sideswipe_Coverart.png"
-    if (game === "rocket-league") return "/imgs/KE6nXem.png"
-    return "/imgs/Imp/pfp impulse.png"
+  const handleCompleteBoost = async () => {
+    if (!supabase) return
+
+    try {
+      // Update chat status to completed and save final rank
+      await supabase.from('chats').update({
+        status: 'completed',
+        final_rank: currentRank,
+        final_division: currentDivision
+      }).eq('chat_id', orderId)
+
+      // Send completion message
+      const messageData = {
+        chat_id: orderId,
+        sender: "booster",
+        text: `Boost completed! Final rank: ${currentRank} Div ${currentDivision}`,
+        sender_name: session?.user?.name || "Booster",
+        sender_image: session?.user?.image || "",
+        sender_role: "booster",
+        is_progress_update: true,
+        progress_data: JSON.stringify({
+          currentRank: currentRank,
+          desiredRank: desiredRank,
+          percentage: 100,
+          division: currentDivision,
+          isCompleted: true,
+        }),
+      }
+
+      await supabase.from('messages').insert(messageData)
+      
+      setOrderStatus("completed")
+      setShowCompleteModal(false)
+    } catch (error) {
+      console.error('Error:', error)
+    }
   }
 
-  const getGameName = (game: string) => {
-    if (game === "rocket-league-sideswipe") return "Rocket League Sideswipe"
-    if (game === "rocket-league") return "Rocket League"
-    return "Game"
-  }
-
-  return (
-    <div className="min-h-screen bg-[#0a0a0a] flex flex-col">
+  if (!isBooster) {
+    return (
+      <div className="min-h-screen bg-[#0a0a0a] flex flex-col">
       {/* Header */}
       <div className="h-14 bg-[#111111] border-b border-[#222222] px-4 flex items-center justify-between sticky top-0 z-10">
         <div className="flex items-center gap-3">
@@ -488,12 +531,22 @@ export default function BoostingStatusPage() {
                 </div>
 
                 {(userRole === "booster" || userRole === "dev") && (
-                  <button
-                    onClick={() => setShowProgressSelector(!showProgressSelector)}
-                    className="w-full py-3 bg-[#2b2d31] hover:bg-[#404249] text-white rounded-lg font-semibold transition-colors"
-                  >
-                    Update Progress
-                  </button>
+                  <div className="space-y-2">
+                    <button
+                      onClick={() => setShowProgressSelector(!showProgressSelector)}
+                      className="w-full py-3 bg-[#2b2d31] hover:bg-[#404249] text-white rounded-lg font-semibold transition-colors"
+                    >
+                      Update Progress
+                    </button>
+                    {orderStatus === "active" && (
+                      <button
+                        onClick={() => setShowCompleteModal(true)}
+                        className="w-full py-3 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white rounded-lg font-semibold transition-colors"
+                      >
+                        Concluir Impulso
+                      </button>
+                    )}
+                  </div>
                 )}
 
                 {showProgressSelector && (
@@ -652,6 +705,96 @@ export default function BoostingStatusPage() {
           </div>
         </div>
       </div>
+
+      {/* Complete Boost Modal - Before and After */}
+      {showCompleteModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xl">
+          <div className="bg-gray-950/90 rounded-3xl p-8 max-w-2xl w-full mx-4 border border-purple-500/30 shadow-2xl shadow-purple-500/20">
+            <div className="flex justify-between items-center mb-6">
+              <h3 className="text-2xl font-bold text-white">Concluir Impulso</h3>
+              <button
+                onClick={() => setShowCompleteModal(false)}
+                className="text-gray-400 hover:text-white text-3xl transition-colors"
+              >
+                ×
+              </button>
+            </div>
+
+            {/* Before and After Comparison */}
+            <div className="flex items-center justify-between gap-8 mb-8">
+              {/* Before */}
+              <div className="flex-1 text-center">
+                <p className="text-gray-400 text-sm mb-4">ANTES</p>
+                <div className="bg-[#1a1a1a] rounded-2xl p-6 border border-[#404249]">
+                  <div className="w-24 h-24 mx-auto mb-4 relative">
+                    {initialRank && (
+                      <Image
+                        src={getRankImage(initialRank, game)}
+                        alt={initialRank}
+                        fill
+                        className="object-contain"
+                        unoptimized
+                      />
+                    )}
+                  </div>
+                  <p className="text-white font-bold text-lg">{initialRank || "Not set"}</p>
+                  <p className="text-gray-500 text-sm">Div 1</p>
+                </div>
+              </div>
+
+              {/* Arrow */}
+              <div className="flex-shrink-0">
+                <svg className="w-12 h-12 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+              </div>
+
+              {/* After */}
+              <div className="flex-1 text-center">
+                <p className="text-gray-400 text-sm mb-4">DEPOIS</p>
+                <div className="bg-[#1a1a1a] rounded-2xl p-6 border border-green-500/50">
+                  <div className="w-24 h-24 mx-auto mb-4 relative">
+                    {currentRank && (
+                      <Image
+                        src={getRankImage(currentRank, game)}
+                        alt={currentRank}
+                        fill
+                        className="object-contain"
+                        unoptimized
+                      />
+                    )}
+                  </div>
+                  <p className="text-green-400 font-bold text-lg">{currentRank || "Not set"}</p>
+                  <p className="text-gray-500 text-sm">Div {currentDivision}</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Progress Summary */}
+            <div className="bg-[#1a1a1a] rounded-xl p-4 mb-6">
+              <div className="flex justify-between items-center mb-2">
+                <span className="text-gray-400 text-sm">Progresso Total</span>
+                <span className="text-white font-bold">{progress}%</span>
+              </div>
+              <div className="h-3 bg-[#2b2d31] rounded-full overflow-hidden">
+                <div 
+                  className="h-full bg-gradient-to-r from-purple-600 to-green-600"
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+            </div>
+
+            {/* Confirm Button */}
+            <button
+              onClick={handleCompleteBoost}
+              className="w-full py-4 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white rounded-xl font-bold text-lg transition-colors"
+            >
+              Confirmar Conclusão
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
+}
 }
