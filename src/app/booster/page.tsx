@@ -301,7 +301,7 @@ export default function BoosterPanel() {
                 </div>
               ) : (
                 <div className="space-y-2">
-                  {clients.map((client) => (
+                  {clients.filter(c => c.game === selectedGame).map((client) => (
                     <div
                       key={client.id}
                       onClick={() => router.push(`/boosting-status/${client.id}?game=${client.game}`)}
@@ -367,7 +367,7 @@ export default function BoosterPanel() {
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {clients.filter(c => c.status === "active" || c.status === "pending").map((client) => (
+                  {clients.filter(c => (c.status === "active" || c.status === "pending") && c.game === selectedGame).map((client) => (
                     <div key={client.id} className="bg-[#2b2d31] rounded-lg p-4 border border-[#1f2023]">
                       <div className="flex items-center justify-between mb-3">
                         <div className="flex items-center gap-3">
