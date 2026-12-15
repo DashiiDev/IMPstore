@@ -48,6 +48,34 @@ const prices = {
   },
 }
 
+// RLSS Specific Prices
+const rlssPrices = {
+  "1s": {
+    "Bronze": { "Silver": 0, "Gold": 0, "Platinum": 6, "Diamond": 8, "Champion": 13, "GC": 20 },
+    "Silver": { "Gold": 0, "Platinum": 4, "Diamond": 6, "Champion": 11, "GC": 18 },
+    "Gold": { "Platinum": 2, "Diamond": 4, "Champion": 9, "GC": 16 },
+    "Platinum": { "Diamond": 2, "Champion": 7, "GC": 14 },
+    "Diamond": { "Champion": 5, "GC": 12 },
+    "Champion": { "GC": 7 },
+  },
+  "2s": {
+    "Bronze": { "Silver": 0, "Gold": 0, "Platinum": 4, "Diamond": 6, "Champion": 10, "GC": 16 },
+    "Silver": { "Gold": 0, "Platinum": 4, "Diamond": 6, "Champion": 8, "GC": 14 },
+    "Gold": { "Platinum": 2, "Diamond": 4, "Champion": 6, "GC": 12 },
+    "Platinum": { "Diamond": 2, "Champion": 4, "GC": 10 },
+    "Diamond": { "Champion": 2, "GC": 8 },
+    "Champion": { "GC": 6 },
+  },
+  "Hoops": {
+    "Bronze": { "Silver": 0, "Gold": 0, "Platinum": 4, "Diamond": 6, "Champion": 8, "GC": 14 },
+    "Silver": { "Gold": 0, "Platinum": 4, "Diamond": 6, "Champion": 8, "GC": 12 },
+    "Gold": { "Platinum": 2, "Diamond": 4, "Champion": 6, "GC": 10 },
+    "Platinum": { "Diamond": 2, "Champion": 4, "GC": 8 },
+    "Diamond": { "Champion": 2, "GC": 6 },
+    "Champion": { "GC": 4 },
+  },
+}
+
 const extraServices = {
   "No extra service": 0,
   "Top 50 Mundial": 30,
@@ -177,7 +205,7 @@ export default function BoostingPage() {
   const [desiredRank, setDesiredRank] = useState("")
   const [currentDivision, setCurrentDivision] = useState(1)
   const [currentProgress, setCurrentProgress] = useState(0)
-  const [mode, setMode] = useState("1v1")
+  const [mode, setMode] = useState(gameId === "rocket-league-sideswipe" ? "1s" : "1v1")
   const [selectedExtra, setSelectedExtra] = useState<string>("")
   const [showModeSelection, setShowModeSelection] = useState(false)
   const [step, setStep] = useState<"rank" | "mode" | "extras" | "checkout">("rank")
@@ -215,6 +243,25 @@ export default function BoostingPage() {
   const calculatePrice = () => {
     if (!currentRank || !desiredRank) return 0
 
+    // Use RLSS specific pricing for RLSS
+    if (gameId === "rocket-league-sideswipe") {
+      const currentBaseRank = currentRank.split(" ")[0] // Bronze, Silver, etc.
+      const desiredBaseRank = desiredRank.split(" ")[0] // Bronze, Silver, etc.
+      
+      const modePrices = rlssPrices[mode as keyof typeof rlssPrices]
+      const rankPrices = modePrices[currentBaseRank as keyof typeof modePrices]
+      
+      if (!rankPrices) return 0
+      
+      const price = rankPrices[desiredBaseRank as keyof typeof rankPrices] || 0
+      
+      // Add 25% for Play with Booster
+      const duoExtra = selectedExtra === "Play with Booster" ? price * 0.25 : 0
+      
+      return price + duoExtra
+    }
+
+    // Use regular pricing for RL
     const rankOrder = ["Bronze", "Silver", "Gold", "Platinum", "Diamond", "Champion", "GC", "SSL"]
     
     const currentBaseRank = currentRank.split(" ")[0]
@@ -442,7 +489,7 @@ export default function BoostingPage() {
             <div className="space-y-6">
               <h3 className="text-2xl font-bold text-white text-center">Select Game Mode</h3>
               <div className="grid grid-cols-3 gap-4">
-                {["1v1", "2v2", "Hoops"].map((m) => (
+                {(gameId === "rocket-league-sideswipe" ? ["1s", "2s", "Hoops"] : ["1v1", "2v2", "Hoops"]).map((m) => (
                   <button
                     key={m}
                     onClick={() => setMode(m)}
@@ -450,7 +497,7 @@ export default function BoostingPage() {
                   >
                     <p className="text-2xl font-bold text-white mb-2">{m}</p>
                     <p className="text-gray-400 text-sm">
-                      ${prices[m as keyof typeof prices][currentRank.split(" ")[0] as "Bronze" | "Silver" | "Gold" | "Platinum" | "Diamond" | "Champion"]}$ per rank
+                      {gameId === "rocket-league-sideswipe" ? "RLSS Mode" : "RL Mode"}
                     </p>
                   </button>
                 ))}
@@ -478,7 +525,12 @@ export default function BoostingPage() {
               <h3 className="text-2xl font-bold text-white text-center">Extra Services (Optional)</h3>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                 {Object.entries(extraServices)
-                  .filter(([service]) => service !== "Play with Booster" || mode !== "1v1")
+                  .filter(([service]) => {
+                    // For RLSS, show Play with Booster for all modes
+                    if (gameId === "rocket-league-sideswipe") return true
+                    // For RL, only show Play with Booster for 1v1
+                    return service !== "Play with Booster" || mode === "1v1"
+                  })
                   .map(([service, price]) => (
                     <button
                       key={service}
@@ -486,7 +538,12 @@ export default function BoostingPage() {
                       className={`rank-card p-4 ${selectedExtra === service ? 'selected' : ''}`}
                     >
                       <p className="text-white font-semibold text-center text-sm mb-2">{service}</p>
-                      <p className="text-purple-300 font-bold text-lg">${price}</p>
+                      <p className="text-purple-300 font-bold text-lg">
+                        {service === "Play with Booster" && gameId === "rocket-league-sideswipe" 
+                          ? "+25%" 
+                          : `$${price}`
+                        }
+                      </p>
                     </button>
                   ))}
               </div>
