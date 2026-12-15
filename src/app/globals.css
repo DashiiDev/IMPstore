@@ -151,6 +151,56 @@ body {
   animation: badge-pulse 2s ease-in-out infinite;
 }
 
+/* Rank Rain Animation */
+@keyframes rank-fall {
+  0% {
+    transform: translateY(-100px) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.15;
+  }
+  90% {
+    opacity: 0.15;
+  }
+  100% {
+    transform: translateY(100vh) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+.rank-rain {
+  position: fixed;
+  top: -100px;
+  animation: rank-fall linear infinite;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.15;
+  filter: blur(1px);
+}
+
+/* Animated Gradient Text */
+@keyframes gradient-move {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.gradient-text-animated {
+  background: linear-gradient(90deg, #A855F7, #C084FC, #ffffff, #A855F7, #C084FC);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gradient-move 3s linear infinite;
+}
+
 /* Smooth Transitions */
 * {
   transition: background-color 0.2s ease-out, border-color 0.2s ease-out, box-shadow 0.2s ease-out, transform 0.2s ease-out;

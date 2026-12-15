@@ -349,7 +349,7 @@ export default function BoostingPage() {
             <div className="space-y-8">
               {/* Current Rank */}
               <div className="glass rounded-2xl p-6">
-                <h3 className="text-xl font-bold text-white mb-4">Seu Rank Atual</h3>
+                <h3 className="text-xl font-bold text-white mb-4">Your Current Rank</h3>
                 <div className="grid grid-cols-4 md:grid-cols-7 gap-3">
                   {currentRanks(gameId).map((rank) => (
                     <button
@@ -409,7 +409,7 @@ export default function BoostingPage() {
 
               {/* Desired Rank */}
               <div className="glass rounded-2xl p-6">
-                <h3 className="text-xl font-bold text-white mb-4">Rank Desejado</h3>
+                <h3 className="text-xl font-bold text-white mb-4">Desired Rank</h3>
                 <div className="grid grid-cols-4 md:grid-cols-7 gap-3">
                   {desiredRanks(gameId).map((rank) => (
                     <button
@@ -439,7 +439,7 @@ export default function BoostingPage() {
                     disabled={!currentRank || !desiredRank}
                     className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    Continuar
+                    Continue
                   </button>
                 </div>
               )}

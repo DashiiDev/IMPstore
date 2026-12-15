@@ -19,18 +19,7 @@ export default function Header() {
     <>
       <header className="fixed top-0 left-0 right-0 z-50 bg-[#07050E]/90 backdrop-blur-xl border-b border-purple-500/20 shadow-[0_10px_30px_-10px_rgba(168,85,247,0.2)]">
         <div className="container mx-auto px-4 py-3 flex justify-between items-center">
-          {/* Left Side - Back Button */}
-          <button
-            onClick={() => router.push("/")}
-            className="flex items-center gap-2 px-4 py-2 rounded-full glass hover:bg-purple-600/30 transition-all duration-200 ease-out group"
-          >
-            <svg className="w-5 h-5 text-gray-400 group-hover:text-purple-400 group-hover:-translate-x-[-2px] transition-all duration-200 ease-out" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-            </svg>
-            <span className="text-sm font-medium text-gray-400 group-hover:text-white transition-colors duration-200 ease-out">Voltar</span>
-          </button>
-
-          {/* Center - Logo */}
+          {/* Left Side - Logo */}
           <button
             onClick={() => router.push("/")}
             className="flex items-center gap-3 group"
