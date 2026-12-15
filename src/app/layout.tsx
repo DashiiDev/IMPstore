@@ -31,6 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Script src="https://js.stripe.com/v3/" strategy="afterInteractive" />
         <div className="dynamic-bg" />
         <Providers>
+          <Header />
           {children}
         </Providers>
       </body>

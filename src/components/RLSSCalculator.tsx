@@ -23,13 +23,13 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
   ]
 
   const rankImages: Record<string, string> = {
-    "Bronze V": "/imgs/ranks/rlss/Bronze V RLSS.png",
-    "Silver V": "/imgs/ranks/rlss/Silver V RLSS.png",
-    "Gold V": "/imgs/ranks/rlss/Gold V RLSS.png",
-    "Platinum V": "/imgs/ranks/rlss/Platinum V RLSS.png",
-    "Diamond V": "/imgs/ranks/rlss/Diamond V RLSS.png",
-    "Champion V": "/imgs/ranks/rlss/Champion V RLSS.png",
-    "Grand Champion": "/imgs/ranks/rlss/GC RLSS.png",
+    "Bronze V": "/imgs/ranks/rlss/Bronze 5.png",
+    "Silver V": "/imgs/ranks/rlss/Silver 5.png",
+    "Gold V": "/imgs/ranks/rlss/Gold 5.png",
+    "Platinum V": "/imgs/ranks/rlss/Platinum 5.png",
+    "Diamond V": "/imgs/ranks/rlss/Diamond 5.png",
+    "Champion V": "/imgs/ranks/rlss/Champion 5.png",
+    "Grand Champion": "/imgs/ranks/rlss/GC.png",
   }
 
   const getRankColor = (rank: string) => {
