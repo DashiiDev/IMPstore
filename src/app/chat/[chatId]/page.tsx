@@ -30,6 +30,12 @@ export default function ChatPage() {
   const [userRole, setUserRole] = useState<"dev" | "booster" | "customer">("customer")
   const [unreadCount, setUnreadCount] = useState(0)
   const [isLoading, setIsLoading] = useState(true)
+  const [boostProgress, setBoostProgress] = useState({
+    currentRank: "Platinum 1",
+    currentDivision: 1,
+    progress: 44,
+    desiredRank: "Grand Champion 2"
+  })
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -289,56 +295,126 @@ export default function ChatPage() {
         </div>
       </div>
 
-      {/* Messages - Simplified */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-3">
-        {messages.length === 0 ? (
-          <div className="text-center py-20">
-            <div className="w-16 h-16 bg-[#1a1a1a] rounded-full flex items-center justify-center mx-auto mb-4">
-              <svg className="w-8 h-8 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-              </svg>
-            </div>
-            <p className="text-gray-500">Start the conversation</p>
-            <p className="text-gray-600 text-sm mt-1">Send a message to begin</p>
-          </div>
-        ) : (
-          messages.map((message) => (
-            <div key={message.id} className={`flex items-start gap-2 p-2 rounded-lg transition-colors ${message.sender === userRole ? "bg-[#1a1a1a]" : "hover:bg-[#111111]"}`}>
-              <div className="relative w-8 h-8 flex-shrink-0">
-                {message.senderImage ? (
-                  <Image
-                    src={message.senderImage}
-                    alt={message.senderName || "User"}
-                    fill
-                    className="rounded-full object-cover"
-                    unoptimized
-                  />
-                ) : (
-                  <div className="w-full h-full bg-purple-600 rounded-full flex items-center justify-center text-white font-bold text-sm">
-                    {message.senderName?.[0] || "U"}
+      {/* Main Content */}
+      <div className="flex-1 flex overflow-hidden">
+        {/* Boost Progress Sidebar */}
+        {(userRole === "booster" || userRole === "dev") && (
+          <div className="w-80 bg-[#111111] border-r border-[#222222] p-4 overflow-y-auto">
+            <h3 className="text-white font-semibold mb-4">Boost Progress</h3>
+            
+            <div className="glass rounded-xl p-4 border border-purple-500/20 mb-4">
+              <div className="mb-4">
+                <p className="text-gray-400 text-sm mb-2">Current Rank</p>
+                <div className="flex items-center gap-2">
+                  <div className="relative w-12 h-12">
+                    <Image
+                      src={`/imgs/ranks/${game === "rocket-league-sideswipe" ? "rlss/" : "rl/"}${boostProgress.currentRank}.png`}
+                      alt={boostProgress.currentRank}
+                      fill
+                      className="object-contain"
+                      unoptimized
+                    />
                   </div>
-                )}
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 mb-0.5">
-                  <span className={`font-semibold text-xs ${getRoleGradient(message.senderRole || "customer")} bg-clip-text text-transparent`}>
-                    {message.senderName || (message.sender === "booster" ? "Booster" : message.sender === "dev" ? "Dev" : "Customer")}
-                  </span>
-                  {getRoleBadge(message.senderRole || "") && (
-                    <span className={`px-1.5 py-0.5 text-[10px] font-bold text-white rounded ${getRoleGradient(message.senderRole || "")}`}>
-                      {getRoleBadge(message.senderRole || "")}
-                    </span>
-                  )}
-                  <span className="text-gray-500 text-[10px] ml-auto">
-                    {new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                  </span>
+                  <div>
+                    <p className="text-white font-medium">{boostProgress.currentRank}</p>
+                    <p className="text-gray-400 text-xs">Div {boostProgress.currentDivision}</p>
+                  </div>
                 </div>
-                <p className="text-gray-200 text-sm">{message.text}</p>
               </div>
+
+              <div className="mb-4">
+                <p className="text-gray-400 text-sm mb-2">Progress: {boostProgress.progress}%</p>
+                <div className="w-full h-2 bg-gray-700 rounded-full overflow-hidden">
+                  <div 
+                    className="h-full bg-gradient-to-r from-purple-600 to-pink-600 transition-all duration-300"
+                    style={{ width: `${boostProgress.progress}%` }}
+                  />
+                </div>
+              </div>
+
+              <div className="mb-4">
+                <p className="text-gray-400 text-sm mb-2">Desired Rank</p>
+                <div className="flex items-center gap-2">
+                  <div className="relative w-12 h-12">
+                    <Image
+                      src={`/imgs/ranks/${game === "rocket-league-sideswipe" ? "rlss/" : "rl/"}${boostProgress.desiredRank}.png`}
+                      alt={boostProgress.desiredRank}
+                      fill
+                      className="object-contain"
+                      unoptimized
+                    />
+                  </div>
+                  <p className="text-white font-medium">{boostProgress.desiredRank}</p>
+                </div>
+              </div>
+
+              {userRole === "booster" && (
+                <button
+                  onClick={() => {
+                    const newProgress = Math.min(100, boostProgress.progress + 10)
+                    setBoostProgress({ ...boostProgress, progress: newProgress })
+                    handleSendMessage()
+                  }}
+                  className="w-full btn-primary py-2 text-sm"
+                >
+                  Update Progress
+                </button>
+              )}
             </div>
-          ))
+          </div>
         )}
-        <div ref={messagesEndRef} />
+
+        {/* Messages */}
+        <div className="flex-1 overflow-y-auto p-4 space-y-3">
+          {messages.length === 0 ? (
+            <div className="text-center py-20">
+              <div className="w-16 h-16 bg-[#1a1a1a] rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg className="w-8 h-8 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                </svg>
+              </div>
+              <p className="text-gray-500">Start the conversation</p>
+              <p className="text-gray-600 text-sm mt-1">Send a message to begin</p>
+            </div>
+          ) : (
+            messages.map((message) => (
+              <div key={message.id} className={`flex items-start gap-2 p-2 rounded-lg transition-colors ${message.sender === userRole ? "bg-[#1a1a1a]" : "hover:bg-[#111111]"}`}>
+                <div className="relative w-8 h-8 flex-shrink-0">
+                  {message.senderImage ? (
+                    <Image
+                      src={message.senderImage}
+                      alt={message.senderName || "User"}
+                      fill
+                      className="rounded-full object-cover"
+                      unoptimized
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-purple-600 rounded-full flex items-center justify-center text-white font-bold text-sm">
+                      {message.senderName?.[0] || "U"}
+                    </div>
+                  )}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-0.5">
+                    <span className={`font-semibold text-xs ${getRoleGradient(message.senderRole || "customer")} bg-clip-text text-transparent`}>
+                      {message.senderName || (message.sender === "booster" ? "Booster" : message.sender === "dev" ? "Dev" : "Customer")}
+                    </span>
+                    {getRoleBadge(message.senderRole || "") && (
+                      <span className={`px-1.5 py-0.5 text-[10px] font-bold text-white rounded ${getRoleGradient(message.senderRole || "")}`}>
+                        {getRoleBadge(message.senderRole || "")}
+                      </span>
+                    )}
+                    <span className="text-gray-500 text-[10px] ml-auto">
+                      {new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                  </div>
+                  <p className="text-gray-200 text-sm">{message.text}</p>
+                </div>
+              </div>
+            ))
+          )}
+          <div ref={messagesEndRef} />
+        </div>
       </div>
 
       {/* Message Input - Simplified */}
