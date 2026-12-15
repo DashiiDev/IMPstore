@@ -188,19 +188,16 @@ export default function BoosterPanel() {
   }
 
   return (
-    <div className="min-h-screen bg-[#313338]">
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-purple-900/20 to-gray-900">
       {/* Header */}
-      <div className="h-12 bg-[#313338] border-b border-[#1f2023] px-4 flex items-center justify-between sticky top-0 z-10">
+      <div className="h-12 glass border-b border-gray-700 px-4 flex items-center justify-between sticky top-0 z-10">
         <div className="flex items-center gap-3">
           <button onClick={() => router.push("/")} className="text-gray-400 hover:text-white transition-colors">
-            ← Back
+            ← Voltar
           </button>
-          <h1 className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-red-700 font-bold text-xl">
-            BOOSTER PANEL
-          </h1>
         </div>
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 bg-[#2b2d31] px-3 py-1 rounded-lg border border-[#1f2023]">
+          <div className="flex items-center gap-2 glass-light px-3 py-1 rounded-lg">
             <Image
               src={getGameIcon(selectedGame)}
               alt="Game"
@@ -223,7 +220,7 @@ export default function BoosterPanel() {
               {unreadCount}
             </span>
           )}
-          <div className="w-8 h-8 bg-gradient-to-r from-red-500 to-red-700 rounded-full flex items-center justify-center text-white font-bold text-sm">
+          <div className="w-8 h-8 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-white font-bold text-sm">
             ⚡
           </div>
           <span className="text-white font-semibold text-sm">{session?.user?.name}</span>
@@ -232,48 +229,48 @@ export default function BoosterPanel() {
 
       <div className="flex">
         {/* Sidebar */}
-        <div className="w-56 bg-[#2b2d31] min-h-screen p-3 border-r border-[#1f2023]">
+        <div className="w-56 glass min-h-screen p-3 border-r border-gray-700">
           <nav className="space-y-1">
             <button
               onClick={() => setActiveTab("chats")}
               className={`w-full text-left px-3 py-2 rounded-lg transition-colors text-sm ${
-                activeTab === "chats" ? "bg-[#404249] text-white" : "text-gray-400 hover:bg-[#404249] hover:text-white"
+                activeTab === "chats" ? "bg-purple-600 text-white" : "text-gray-400 hover:bg-gray-700 hover:text-white"
               }`}
             >
-              💬 Client Chats
+              💬 Conversas com Clientes
             </button>
             <button
               onClick={() => setActiveTab("orders")}
               className={`w-full text-left px-3 py-2 rounded-lg transition-colors text-sm ${
-                activeTab === "orders" ? "bg-[#404249] text-white" : "text-gray-400 hover:bg-[#404249] hover:text-white"
+                activeTab === "orders" ? "bg-purple-600 text-white" : "text-gray-400 hover:bg-gray-700 hover:text-white"
               }`}
             >
-              📋 Active Orders
+              📋 Pedidos Ativos
             </button>
             <button
               onClick={() => setActiveTab("profile")}
               className={`w-full text-left px-3 py-2 rounded-lg transition-colors text-sm ${
-                activeTab === "profile" ? "bg-[#404249] text-white" : "text-gray-400 hover:bg-[#404249] hover:text-white"
+                activeTab === "profile" ? "bg-purple-600 text-white" : "text-gray-400 hover:bg-gray-700 hover:text-white"
               }`}
             >
-              👤 My Profile
+              👤 Meu Perfil
             </button>
           </nav>
 
           {/* Stats */}
-          <div className="mt-6 p-3 bg-[#1f2023] rounded-lg">
-            <p className="text-gray-400 text-xs mb-2">Stats</p>
+          <div className="mt-6 p-3 glass-light rounded-lg">
+            <p className="text-gray-400 text-xs mb-2">Estatísticas</p>
             <div className="space-y-1.5">
               <div className="flex justify-between">
-                <span className="text-gray-300 text-xs">Completed</span>
+                <span className="text-gray-300 text-xs">Concluídos</span>
                 <span className="text-white font-semibold text-xs">{clients.filter(c => c.status === "completed").length}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-300 text-xs">In Progress</span>
+                <span className="text-gray-300 text-xs">Em Andamento</span>
                 <span className="text-white font-semibold text-xs">{clients.filter(c => c.status === "active").length}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-300 text-xs">Earnings</span>
+                <span className="text-gray-300 text-xs">Ganhos</span>
                 <span className="text-green-400 font-semibold text-xs">${(clients.filter(c => c.status === "completed").length * 10.50).toFixed(2)}</span>
               </div>
             </div>
@@ -284,7 +281,7 @@ export default function BoosterPanel() {
         <div className="flex-1 p-4">
           {activeTab === "chats" && (
             <div className="space-y-4">
-              <h2 className="text-xl font-bold text-white mb-4">Client Chats</h2>
+              <h2 className="text-xl font-bold text-white mb-4">Conversas com Clientes</h2>
               {isLoading ? (
                 <div className="text-center py-12">
                   <p className="text-gray-500 text-sm">Loading chats...</p>
@@ -305,7 +302,7 @@ export default function BoosterPanel() {
                     <div
                       key={client.id}
                       onClick={() => router.push(`/boosting-status/${client.id}?game=${client.game}`)}
-                      className="flex items-center gap-3 p-3 bg-[#2b2d31] rounded-lg cursor-pointer hover:bg-[#404249] transition-colors border border-[#1f2023] relative"
+                      className="flex items-center gap-3 p-3 glass rounded-lg cursor-pointer hover:bg-gray-700 transition-colors border border-gray-700 relative"
                     >
                       <div className="w-10 h-10 bg-purple-600 rounded-full flex items-center justify-center text-white font-bold text-sm">
                         {client.name[0]}

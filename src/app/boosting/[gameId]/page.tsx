@@ -341,7 +341,7 @@ export default function BoostingPage() {
   return (
     <div className="min-h-screen pt-20">
       {/* Main Content */}
-      <main className="pt-24 pb-24 px-4">
+      <main className="pt-24 pb-32 px-4">
         <div className="container mx-auto max-w-6xl">
           {gameId === "rocket-league" ? (
             <RLCalculator onPurchase={handlePurchase} />
@@ -349,8 +349,8 @@ export default function BoostingPage() {
             <div className="space-y-8">
               {/* Current Rank */}
               <div className="glass rounded-2xl p-6">
-                <h3 className="text-xl font-bold text-white mb-4">Your Current Rank</h3>
-                <div className="grid grid-cols-4 md:grid-cols-6 gap-3">
+                <h3 className="text-xl font-bold text-white mb-4">Seu Rank Atual</h3>
+                <div className="grid grid-cols-4 md:grid-cols-7 gap-3">
                   {currentRanks(gameId).map((rank) => (
                     <button
                       key={rank.name}
@@ -409,8 +409,8 @@ export default function BoostingPage() {
 
               {/* Desired Rank */}
               <div className="glass rounded-2xl p-6">
-                <h3 className="text-xl font-bold text-white mb-4">Desired Rank</h3>
-                <div className="grid grid-cols-4 md:grid-cols-6 gap-3">
+                <h3 className="text-xl font-bold text-white mb-4">Rank Desejado</h3>
+                <div className="grid grid-cols-4 md:grid-cols-7 gap-3">
                   {desiredRanks(gameId).map((rank) => (
                     <button
                       key={rank.name}
@@ -433,12 +433,13 @@ export default function BoostingPage() {
               </div>
 
               {currentRank && desiredRank && (
-                <div className="text-center">
+                <div className="text-center pb-8">
                   <button
-                    onClick={() => setStep("mode")}
-                    className="btn-primary"
+                    onClick={handlePurchase}
+                    disabled={!currentRank || !desiredRank}
+                    className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    Continue
+                    Continuar
                   </button>
                 </div>
               )}

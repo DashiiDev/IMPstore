@@ -8,7 +8,7 @@ interface RLCalculatorProps {
 }
 
 export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
-  const [activeTab, setActiveTab] = useState<"rank" | "division" | "md10" | "rewards" | "tournaments">("rank")
+  const [activeTab, setActiveTab] = useState<"rank" | "rewards" | "tournaments">("rank")
   const [gameMode, setGameMode] = useState<"2v2" | "3v3" | "1v1">("2v2")
   
   const handleGameModeChange = (mode: "2v2" | "3v3" | "1v1") => {
@@ -150,7 +150,7 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
     "Bronze-Platinum": 3,
     "Diamond": 5,
     "Champion": 8,
-    "GC Yellow": 15,
+    "GC Red": 15,
     "SSL White": 35,
   }
   
@@ -165,66 +165,75 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
   const calculatePrice = () => {
     let basePrice = 0
     let appliedPackage = ""
-    
+
     if (activeTab === "rank") {
       if (!currentRank || !desiredRank) return 0
-      
+
       const prices = gameMode === "1v1" ? rankBoostPrices1v1 : rankBoostPrices2v2
-      
+
       // Check for package deals
       const packageKey = `${currentRank}-${desiredRank}`
       if (packageDeals[packageKey as keyof typeof packageDeals]) {
         basePrice = packageDeals[packageKey as keyof typeof packageDeals]
         appliedPackage = packageKey
       } else {
-        // Calculate step by step
-        const currentPrices = prices[currentRank as keyof typeof prices]
-        if (currentPrices) {
-          const price = currentPrices[desiredRank as keyof typeof currentPrices]
-          if (typeof price === "number") {
-            basePrice = price
-          } else if (price === "Consultar") {
-            return "Consultar"
+        // Calculate step by step - sum all intermediate ranks
+        if (gameMode === "1v1") {
+          // For 1v1, use direct lookup
+          const currentPrices = prices[currentRank as keyof typeof prices]
+          if (currentPrices) {
+            const price = currentPrices[desiredRank as keyof typeof currentPrices]
+            if (typeof price === "number") {
+              basePrice = price
+            } else if (price === "Consultar") {
+              return "Consultar"
+            }
           }
-        }
-      }
-    } else if (activeTab === "division") {
-      if (!divisionMMRRank) return 0
-      
-      const baseRank = divisionMMRRank.split(" ")[0]
-      let key = baseRank
-      
-      if (baseRank === "Champion") {
-        if (divisionMMRRank.includes("1") || divisionMMRRank.includes("2")) {
-          key = "Champion 1-2"
         } else {
-          key = "Champion 3"
-        }
-      }
-      
-      const prices = divisionMMRPrices[key as keyof typeof divisionMMRPrices]
-      if (prices) {
-        if (isDivisionMode) {
-          basePrice = prices.division * divisionAmount
-        } else {
-          basePrice = prices.mmr * (mmrAmount / 100)
+          // For 2v2/3v3, calculate by summing all intermediate steps
+          const rankOrder = [
+            "Bronze 1", "Bronze 2", "Bronze 3",
+            "Silver 1", "Silver 2", "Silver 3",
+            "Gold 1", "Gold 2", "Gold 3",
+            "Platinum 1", "Platinum 2", "Platinum 3",
+            "Diamond 1", "Diamond 2", "Diamond 3",
+            "Champion 1", "Champion 2", "Champion 3",
+            "Grand Champion 1", "Grand Champion 2", "Grand Champion 3",
+            "SSL"
+          ]
+
+          const currentIndex = rankOrder.indexOf(currentRank)
+          const desiredIndex = rankOrder.indexOf(desiredRank)
+
+          if (currentIndex === -1 || desiredIndex === -1 || currentIndex >= desiredIndex) {
+            return 0
+          }
+
+          // Sum all steps from current to desired
+          for (let i = currentIndex; i < desiredIndex; i++) {
+            const fromRank = rankOrder[i]
+            const toRank = rankOrder[i + 1]
+            const stepPrices = prices[fromRank as keyof typeof prices]
+            if (stepPrices) {
+              const stepPrice = stepPrices[toRank as keyof typeof stepPrices]
+              if (typeof stepPrice === "number") {
+                basePrice += stepPrice
+              }
+            }
+          }
         }
       }
     } else if (activeTab === "rewards") {
       if (seasonRewardWins) {
         basePrice = seasonRewardPrices[seasonRewardWins as keyof typeof seasonRewardPrices] || 0
       }
-    } else if (activeTab === "md10") {
-      if (placementMatches) {
-        basePrice = md10Prices[placementMatches as keyof typeof md10Prices] || 0
-      }
     }
-    
+
     // Apply modifiers
     let finalPrice = basePrice
     if (duoQueue) finalPrice *= 1.3
     if (expressPriority) finalPrice *= 1.2
-    
+
     return Math.round(finalPrice * 100) / 100
   }
   
@@ -232,14 +241,12 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
   
   const tabs = [
     { id: "rank", label: "Subir de Rank" },
-    { id: "division", label: "Por Divisão / MMR" },
-    { id: "md10", label: "MD10 (Partidas de Calibração)" },
     { id: "rewards", label: "Recompensas de Temporada" },
     { id: "tournaments", label: "Torneios" },
   ]
   
   return (
-    <div className="glass rounded-2xl p-6">
+    <div className="glass rounded-2xl p-6 pb-32">
       {/* Game Mode Selector */}
       <div className="flex gap-2 mb-6">
         {["2v2", "3v3", "1v1"].map((mode) => (
@@ -330,89 +337,7 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
           </div>
         </div>
       )}
-      
-      {activeTab === "division" && (
-        <div className="space-y-6">
-          <div>
-            <h3 className="text-white font-semibold mb-4">Elo Atual</h3>
-            <select
-              value={divisionMMRRank}
-              onChange={(e) => setDivisionMMRRank(e.target.value)}
-              className="w-full bg-gray-800 text-white px-4 py-3 rounded-xl border border-gray-700 focus:border-purple-500 focus:outline-none"
-            >
-              <option value="">Selecione seu elo</option>
-              {["Bronze", "Silver", "Gold", "Platinum", "Diamond", "Champion 1", "Champion 2", "Champion 3", "Grand Champion 1", "Grand Champion 2", "Grand Champion 3"].map((rank) => (
-                <option key={rank} value={rank}>{rank}</option>
-              ))}
-            </select>
-          </div>
-          
-          <div className="flex gap-4">
-            <button
-              onClick={() => setIsDivisionMode(true)}
-              className={`flex-1 py-3 rounded-lg font-semibold transition-all ${
-                isDivisionMode ? "bg-purple-600 text-white" : "bg-gray-800 text-gray-400"
-              }`}
-            >
-              Por Divisão
-            </button>
-            <button
-              onClick={() => setIsDivisionMode(false)}
-              className={`flex-1 py-3 rounded-lg font-semibold transition-all ${
-                !isDivisionMode ? "bg-purple-600 text-white" : "bg-gray-800 text-gray-400"
-              }`}
-            >
-              Por MMR
-            </button>
-          </div>
-          
-          {isDivisionMode ? (
-            <div>
-              <label className="text-gray-400 text-sm mb-2 block">Quantas Divisões: {divisionAmount}</label>
-              <input
-                type="range"
-                min="1"
-                max="10"
-                value={divisionAmount}
-                onChange={(e) => setDivisionAmount(Number(e.target.value))}
-                className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-purple-600"
-              />
-            </div>
-          ) : (
-            <div>
-              <label className="text-gray-400 text-sm mb-2 block">MMR: +{mmrAmount}</label>
-              <input
-                type="range"
-                min="100"
-                max="1000"
-                step="100"
-                value={mmrAmount}
-                onChange={(e) => setMmrAmount(Number(e.target.value))}
-                className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-purple-600"
-              />
-            </div>
-          )}
-        </div>
-      )}
-      
-      {activeTab === "md10" && (
-        <div className="space-y-4">
-          <h3 className="text-white font-semibold mb-4">Placement Matches</h3>
-          <div className="grid grid-cols-2 gap-4">
-            {Object.entries(md10Prices).map(([rank, price]) => (
-              <button
-                key={rank}
-                onClick={() => setPlacementMatches(rank)}
-                className={`rank-card p-4 ${placementMatches === rank ? 'selected' : ''}`}
-              >
-                <p className="text-white font-semibold">{rank}</p>
-                <p className="text-purple-300">${price}</p>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-      
+
       {activeTab === "rewards" && (
         <div className="space-y-4">
           <h3 className="text-white font-semibold mb-4">Season Reward Wins (10 Vitórias)</h3>
