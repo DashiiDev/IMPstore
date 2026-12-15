@@ -124,13 +124,11 @@ const gamesData: Record<string, GameData> = {
   }
 }
 
-// Filter ranks for current selection (exclude GC and above)
 const currentRanks = (gameId: string) => {
   const ranks = gamesData[gameId]?.ranks || []
   return ranks.filter(rank => !rank.name.includes("GC") && !rank.name.includes("SSL"))
 }
 
-// All ranks for desired selection
 const desiredRanks = (gameId: string) => {
   return gamesData[gameId]?.ranks || []
 }
@@ -150,6 +148,7 @@ export default function BoostingPage() {
   const [mode, setMode] = useState("1v1")
   const [selectedExtra, setSelectedExtra] = useState<string>("")
   const [showModeSelection, setShowModeSelection] = useState(false)
+  const [step, setStep] = useState<"rank" | "mode" | "extras" | "checkout">("rank")
 
   useEffect(() => {
     if (status === "unauthenticated") {
@@ -159,28 +158,20 @@ export default function BoostingPage() {
 
   if (status === "loading") {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-950 via-purple-950 to-gray-950 flex items-center justify-center relative overflow-hidden">
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-600/20 rounded-full blur-3xl animate-pulse" />
-          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-600/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: "1s" }} />
-        </div>
-        <div className="relative z-10 text-white text-2xl font-semibold">Loading...</div>
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="spinner w-12 h-12 border-4 border-purple-500 border-t-transparent rounded-full" />
       </div>
     )
   }
 
   if (!game) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-950 via-purple-950 to-gray-950 flex items-center justify-center relative overflow-hidden">
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-600/20 rounded-full blur-3xl animate-pulse" />
-          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-600/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: "1s" }} />
-        </div>
-        <div className="relative z-10 text-center">
-          <div className="text-white text-2xl font-semibold mb-4">Game not found</div>
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-white text-2xl font-semibold mb-4">Game not found</p>
           <button
             onClick={() => router.push("/")}
-            className="mt-6 px-6 py-3 bg-purple-600 hover:bg-purple-500 text-white rounded-lg transition-all"
+            className="btn-secondary"
           >
             Back to Home
           </button>
@@ -189,39 +180,18 @@ export default function BoostingPage() {
     )
   }
 
-  const handleRankSelect = (rankName: string, type: "current" | "desired") => {
-    if (type === "current") {
-      setCurrentRank(rankName)
-    } else {
-      setDesiredRank(rankName)
-    }
-  }
-
-  const handleModeSelect = (selectedMode: string) => {
-    setMode(selectedMode)
-  }
-
-  const handleExtraSelect = (extra: string) => {
-    setSelectedExtra(extra === selectedExtra ? "" : extra)
-  }
-
   const calculatePrice = () => {
     if (!currentRank || !desiredRank) return 0
 
     const rankOrder = ["Bronze", "Silver", "Gold", "Platinum", "Diamond", "Champion", "GC", "SSL"]
     
-    // Extract base rank name (Bronze, Silver, etc.)
     const currentBaseRank = currentRank.split(" ")[0]
     const desiredBaseRank = desiredRank.split(" ")[0]
 
     const currentIndex = rankOrder.indexOf(currentBaseRank)
     const desiredIndex = rankOrder.indexOf(desiredBaseRank)
 
-    if (currentIndex === -1 || desiredIndex === -1) {
-      return 0
-    }
-
-    if (currentIndex >= desiredIndex) {
+    if (currentIndex === -1 || desiredIndex === -1 || currentIndex >= desiredIndex) {
       return 0
     }
 
@@ -234,7 +204,6 @@ export default function BoostingPage() {
     }
 
     const extrasPrice = selectedExtra ? extraServices[selectedExtra as keyof typeof extraServices] : 0
-
     return basePrice + extrasPrice
   }
 
@@ -242,7 +211,6 @@ export default function BoostingPage() {
 
   const handlePurchase = async () => {
     try {
-      // Save boosting details to localStorage for status page
       localStorage.setItem("boostingDetails", JSON.stringify({
         currentRank,
         desiredRank,
@@ -279,8 +247,6 @@ export default function BoostingPage() {
       }
 
       const { sessionId } = data
-
-      // Use Stripe.js to redirect to checkout
       const stripe = (window as any).Stripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!)
       const { error } = await stripe.redirectToCheckout({ sessionId })
       
@@ -293,284 +259,283 @@ export default function BoostingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-950 via-purple-950 to-gray-950 relative overflow-hidden">
-      {/* Animated background elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-600/20 rounded-full blur-3xl animate-pulse" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-600/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: "1s" }} />
-        <div className="absolute top-1/2 left-1/2 w-64 h-64 bg-pink-600/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: "2s" }} />
-      </div>
-
+    <div className="min-h-screen">
       {/* Header */}
-      <header className="fixed top-0 left-0 right-0 z-50 bg-black/40 backdrop-blur-xl border-b border-purple-500/30 shadow-2xl shadow-purple-500/10">
+      <header className="fixed top-0 left-0 right-0 z-50 glass">
         <div className="container mx-auto px-4 py-4 flex justify-between items-center">
-          <div className="flex items-center gap-3">
-            <div className="relative">
-              <div className="absolute inset-0 bg-purple-500 rounded-full blur-md animate-pulse" />
-              <Image
-                src="/imgs/Imp/pfp impulse.png"
-                alt="IMPulse Store"
-                width={50}
-                height={50}
-                className="relative rounded-full border-2 border-purple-500"
-                unoptimized
-              />
-            </div>
-            <h1 className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">
-              IMPulse Store
-            </h1>
-          </div>
+          <button
+            onClick={() => router.push("/")}
+            className="flex items-center gap-2 text-gray-400 hover:text-white transition-colors"
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+            </svg>
+            <span className="text-sm font-medium">Back</span>
+          </button>
 
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-3 bg-purple-900/30 px-4 py-2 rounded-full border border-purple-500/30">
-              {session?.user?.image && (
-                <div className="relative w-12 h-12">
-                  <Image
-                    src={session.user.image}
-                    alt={session.user.name || "User"}
-                    fill
-                    className="rounded-full border-2 border-purple-500 object-cover"
-                    unoptimized
-                  />
-                </div>
-              )}
-              <span className="text-white font-semibold">{session?.user?.name}</span>
-            </div>
-            <button
-              className="relative p-2 bg-purple-900/30 hover:bg-purple-800/50 rounded-full border border-purple-500/30 transition-all"
-            >
-              <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-              </svg>
-            </button>
-            <button
-              className="px-4 py-2 bg-green-600 hover:bg-green-500 text-white rounded-lg transition-all duration-300 font-semibold border border-green-500/30"
-            >
-              Become a Booster
-            </button>
-            <button
-              onClick={() => router.push("/")}
-              className="px-6 py-2 bg-gray-800/50 hover:bg-gray-700/50 text-white rounded-lg transition-all duration-300 border border-purple-500/30"
-            >
-              Back
-            </button>
-          </div>
+          <h1 className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">
+            {game.name}
+          </h1>
+
+          <div className="w-20" />
         </div>
       </header>
 
-      {/* Game Header */}
-      <section className="pt-40 pb-8 px-4 relative">
-        <div className="container mx-auto text-center relative z-10">
-          <h2 className="text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-purple-400 mb-4">
-            {game.name}
-          </h2>
-          <p className="text-gray-300">Select your current rank and desired rank to calculate the price</p>
+      {/* Progress Steps */}
+      <div className="fixed top-20 left-0 right-0 z-40 glass">
+        <div className="container mx-auto px-4 py-3">
+          <div className="flex items-center justify-center gap-2">
+            {["rank", "mode", "extras", "checkout"].map((s, index) => (
+              <div key={s} className="flex items-center gap-2">
+                <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold transition-all ${
+                  step === s ? "bg-purple-600 text-white" : step === "checkout" && index < 3 ? "bg-green-600 text-white" : "bg-gray-700 text-gray-400"
+                }`}>
+                  {index + 1}
+                </div>
+                {index < 3 && (
+                  <div className={`w-12 h-1 rounded-full transition-all ${
+                    step === "checkout" || (index + 1) <= ["rank", "mode", "extras", "checkout"].indexOf(step) ? "bg-purple-600" : "bg-gray-700"
+                  }`} />
+                )}
+              </div>
+            ))}
+          </div>
         </div>
-      </section>
+      </div>
 
-      {/* Rank Selection */}
-      {!showModeSelection ? (
-        <section className="py-8 px-4 relative">
-          <div className="container mx-auto relative z-10 max-w-3xl">
-            <div className="space-y-6">
+      {/* Main Content */}
+      <main className="pt-36 pb-24 px-4">
+        <div className="container mx-auto max-w-4xl">
+          {step === "rank" && (
+            <div className="space-y-8">
               {/* Current Rank */}
-              <div className="bg-gray-900/50 backdrop-blur-sm rounded-2xl p-6 border border-purple-500/30">
-                <h3 className="text-xl font-bold text-white mb-4">Current Rank</h3>
-                <select
-                  value={currentRank}
-                  onChange={(e) => setCurrentRank(e.target.value)}
-                  className="w-full bg-gray-800 text-white rounded-xl px-4 py-3 border border-purple-500/30 focus:border-purple-500 focus:outline-none"
-                >
-                  <option value="">Select your current rank</option>
+              <div className="glass rounded-2xl p-6">
+                <h3 className="text-xl font-bold text-white mb-4">Your Current Rank</h3>
+                <div className="grid grid-cols-4 md:grid-cols-6 gap-3">
                   {currentRanks(gameId).map((rank) => (
-                    <option key={rank.name} value={rank.name}>
-                      {rank.name}
-                    </option>
-                  ))}
-                </select>
-                {currentRank && (
-                  <div className="mt-4 space-y-4">
-                    <div className="flex items-center justify-center">
-                      <div className="relative w-24 h-24">
+                    <button
+                      key={rank.name}
+                      onClick={() => setCurrentRank(rank.name)}
+                      className={`rank-card p-3 ${currentRank === rank.name ? 'selected' : ''}`}
+                    >
+                      <div className="relative w-full aspect-square mb-2">
                         <Image
-                          src={game.ranks.find(r => r.name === currentRank)?.image || ""}
-                          alt={currentRank}
+                          src={rank.image}
+                          alt={rank.name}
                           fill
                           className="object-contain"
                           unoptimized
                         />
                       </div>
-                    </div>
+                      <p className="text-xs text-white text-center">{rank.name}</p>
+                    </button>
+                  ))}
+                </div>
+
+                {currentRank && (
+                  <div className="mt-6 space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-300">
                     <div>
                       <label className="text-gray-400 text-sm mb-2 block">Division</label>
-                      <select
-                        value={currentDivision}
-                        onChange={(e) => setCurrentDivision(Number(e.target.value))}
-                        className="w-full bg-gray-800 text-white rounded-xl px-4 py-2 border border-purple-500/30 focus:border-purple-500 focus:outline-none"
-                      >
-                        <option value={1}>Division I</option>
-                        <option value={2}>Division II</option>
-                        <option value={3}>Division III</option>
-                        <option value={4}>Division IV</option>
-                        <option value={5}>Division V</option>
-                      </select>
+                      <div className="flex gap-2">
+                        {[1, 2, 3, 4, 5].map((div) => (
+                          <button
+                            key={div}
+                            onClick={() => setCurrentDivision(div)}
+                            className={`flex-1 py-2 rounded-lg font-semibold transition-all ${
+                              currentDivision === div
+                                ? "bg-purple-600 text-white"
+                                : "bg-gray-800 text-gray-400 hover:bg-gray-700"
+                            }`}
+                          >
+                            {div}
+                          </button>
+                        ))}
+                      </div>
                     </div>
+
                     <div>
-                      <label className="text-gray-400 text-sm mb-2 block">Progress within division: {currentProgress}%</label>
+                      <label className="text-gray-400 text-sm mb-2 block">Progress: {currentProgress}%</label>
                       <input
                         type="range"
                         min="0"
                         max="100"
                         value={currentProgress}
                         onChange={(e) => setCurrentProgress(Number(e.target.value))}
-                        className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer"
+                        className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-purple-600"
                       />
-                      <div className="flex justify-between text-xs text-gray-500 mt-1">
-                        <span>0%</span>
-                        <span>25%</span>
-                        <span>50%</span>
-                        <span>75%</span>
-                        <span>100%</span>
-                      </div>
                     </div>
                   </div>
                 )}
               </div>
 
               {/* Desired Rank */}
-              <div className="bg-gray-900/50 backdrop-blur-sm rounded-2xl p-6 border border-pink-500/30">
+              <div className="glass rounded-2xl p-6">
                 <h3 className="text-xl font-bold text-white mb-4">Desired Rank</h3>
-                <select
-                  value={desiredRank}
-                  onChange={(e) => setDesiredRank(e.target.value)}
-                  className="w-full bg-gray-800 text-white rounded-xl px-4 py-3 border border-pink-500/30 focus:border-pink-500 focus:outline-none"
-                >
-                  <option value="">Select your desired rank</option>
+                <div className="grid grid-cols-4 md:grid-cols-6 gap-3">
                   {desiredRanks(gameId).map((rank) => (
-                    <option key={rank.name} value={rank.name}>
-                      {rank.name}
-                    </option>
+                    <button
+                      key={rank.name}
+                      onClick={() => setDesiredRank(rank.name)}
+                      className={`rank-card p-3 ${desiredRank === rank.name ? 'selected' : ''}`}
+                    >
+                      <div className="relative w-full aspect-square mb-2">
+                        <Image
+                          src={rank.image}
+                          alt={rank.name}
+                          fill
+                          className="object-contain"
+                          unoptimized
+                        />
+                      </div>
+                      <p className="text-xs text-white text-center">{rank.name}</p>
+                    </button>
                   ))}
-                </select>
-                {desiredRank && (
-                  <div className="mt-4 flex items-center justify-center">
-                    <div className="relative w-24 h-24">
-                      <Image
-                        src={game.ranks.find(r => r.name === desiredRank)?.image || ""}
-                        alt={desiredRank}
-                        fill
-                        className="object-contain"
-                        unoptimized
-                      />
-                    </div>
-                  </div>
-                )}
+                </div>
               </div>
-            </div>
 
-            {currentRank && desiredRank && (
-              <div className="mt-8 text-center">
-                <button
-                  onClick={() => setShowModeSelection(true)}
-                  className="px-8 py-4 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white rounded-xl font-semibold transition-all duration-300 shadow-lg shadow-purple-500/30 hover:shadow-purple-500/50 border border-purple-500/30"
-                >
-                  Next: Select Mode
-                </button>
-              </div>
-            )}
-          </div>
-        </section>
-      ) : (
-        <>
-          {/* Mode Selection */}
-          <section className="py-8 px-4 relative">
-            <div className="container mx-auto relative z-10 max-w-3xl">
-              <h3 className="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400 text-center mb-8">
-                Select Mode
-              </h3>
-              <div className="grid grid-cols-3 gap-6">
+              {currentRank && desiredRank && (
+                <div className="text-center">
+                  <button
+                    onClick={() => setStep("mode")}
+                    className="btn-primary"
+                  >
+                    Continue
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {step === "mode" && (
+            <div className="space-y-6">
+              <h3 className="text-2xl font-bold text-white text-center">Select Game Mode</h3>
+              <div className="grid grid-cols-3 gap-4">
                 {["1v1", "2v2", "Hoops"].map((m) => (
                   <button
                     key={m}
-                    onClick={() => handleModeSelect(m)}
-                    className={`p-6 rounded-2xl border-2 transition-all duration-300 hover:scale-105 ${
-                      mode === m
-                        ? "border-purple-500 bg-purple-900/50"
-                        : "border-transparent hover:border-purple-500/50 bg-gray-900/50"
-                    }`}
+                    onClick={() => setMode(m)}
+                    className={`rank-card p-6 ${mode === m ? 'selected' : ''}`}
                   >
                     <p className="text-2xl font-bold text-white mb-2">{m}</p>
                     <p className="text-gray-400 text-sm">
-                      ${prices[m as keyof typeof prices][currentRank.split(" ")[0] as "Bronze" | "Silver" | "Gold" | "Platinum" | "Diamond" | "Champion"]}$
+                      ${prices[m as keyof typeof prices][currentRank.split(" ")[0] as "Bronze" | "Silver" | "Gold" | "Platinum" | "Diamond" | "Champion"]}$ per rank
                     </p>
                   </button>
                 ))}
               </div>
-              <div className="mt-6 text-center">
+
+              <div className="flex gap-4 justify-center">
                 <button
-                  onClick={() => setShowModeSelection(false)}
-                  className="px-6 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-all duration-300"
+                  onClick={() => setStep("rank")}
+                  className="btn-secondary"
                 >
-                  Back to Rank Selection
+                  Back
+                </button>
+                <button
+                  onClick={() => setStep("extras")}
+                  className="btn-primary"
+                >
+                  Continue
                 </button>
               </div>
             </div>
-          </section>
+          )}
 
-          {/* Extra Services */}
-          <section className="py-8 px-4 relative">
-            <div className="container mx-auto relative z-10 max-w-3xl">
-              <h3 className="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400 text-center mb-8">
-                Extra Services (Optional)
-              </h3>
+          {step === "extras" && (
+            <div className="space-y-6">
+              <h3 className="text-2xl font-bold text-white text-center">Extra Services (Optional)</h3>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                 {Object.entries(extraServices)
                   .filter(([service]) => service !== "Play with Booster" || mode !== "1v1")
                   .map(([service, price]) => (
-                    <div
+                    <button
                       key={service}
-                      onClick={() => handleExtraSelect(service)}
-                      className={`relative aspect-square rounded-2xl p-4 cursor-pointer transition-all duration-300 hover:scale-105 border-2 flex flex-col items-center justify-center ${
-                        selectedExtra === service
-                          ? "border-purple-500 bg-purple-900/50"
-                          : "border-transparent hover:border-purple-500/50 bg-gray-900/50"
-                      }`}
+                      onClick={() => setSelectedExtra(service === selectedExtra ? "" : service)}
+                      className={`rank-card p-4 ${selectedExtra === service ? 'selected' : ''}`}
                     >
-                      <span className="text-white font-semibold text-center text-sm mb-2">{service}</span>
-                      <span className="text-purple-300 font-bold text-lg">${price}$</span>
-                    </div>
+                      <p className="text-white font-semibold text-center text-sm mb-2">{service}</p>
+                      <p className="text-purple-300 font-bold text-lg">${price}</p>
+                    </button>
                   ))}
               </div>
-            </div>
-          </section>
 
-          {/* Total Price */}
-          <section className="py-8 px-4 relative">
-            <div className="container mx-auto relative z-10 max-w-3xl">
-              <div className="bg-gradient-to-r from-purple-900/50 to-pink-900/50 backdrop-blur-sm rounded-3xl p-8 border border-purple-500/30">
-                <div className="flex justify-between items-center mb-6">
-                  <h3 className="text-3xl font-bold text-white">Total</h3>
-                  <p className="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">
-                    ${totalPrice || 0}
-                  </p>
-                </div>
-                {totalPrice === 0 && (
-                  <p className="text-yellow-400 text-sm mb-4">
-                    Please select current rank, desired rank, and mode to see the price
-                  </p>
-                )}
+              <div className="flex gap-4 justify-center">
                 <button
-                  onClick={handlePurchase}
-                  disabled={totalPrice === 0}
-                  className="w-full py-4 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white rounded-xl font-semibold transition-all duration-300 shadow-lg shadow-purple-500/30 hover:shadow-purple-500/50 border border-purple-500/30 disabled:opacity-50 disabled:cursor-not-allowed"
+                  onClick={() => setStep("mode")}
+                  className="btn-secondary"
                 >
-                  Purchase Boosting
+                  Back
+                </button>
+                <button
+                  onClick={() => setStep("checkout")}
+                  className="btn-primary"
+                >
+                  Continue
                 </button>
               </div>
             </div>
-          </section>
-        </>
-      )}
+          )}
+
+          {step === "checkout" && (
+            <div className="space-y-6">
+              <div className="glass rounded-2xl p-8">
+                <h3 className="text-2xl font-bold text-white mb-6">Order Summary</h3>
+                
+                <div className="space-y-4 mb-6">
+                  <div className="flex justify-between items-center">
+                    <span className="text-gray-400">Game</span>
+                    <span className="text-white">{game.name}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-gray-400">From</span>
+                    <span className="text-white">{currentRank} (Div {currentDivision}, {currentProgress}%)</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-gray-400">To</span>
+                    <span className="text-white">{desiredRank}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-gray-400">Mode</span>
+                    <span className="text-white">{mode}</span>
+                  </div>
+                  {selectedExtra && (
+                    <div className="flex justify-between items-center">
+                      <span className="text-gray-400">Extra</span>
+                      <span className="text-white">{selectedExtra}</span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="border-t border-gray-700 pt-6">
+                  <div className="flex justify-between items-center mb-6">
+                    <span className="text-2xl font-bold text-white">Total</span>
+                    <span className="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">
+                      ${totalPrice}
+                    </span>
+                  </div>
+
+                  <button
+                    onClick={handlePurchase}
+                    disabled={totalPrice === 0}
+                    className="btn-primary w-full disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    Complete Purchase
+                  </button>
+                </div>
+              </div>
+
+              <div className="text-center">
+                <button
+                  onClick={() => setStep("extras")}
+                  className="btn-secondary"
+                >
+                  Back
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </main>
     </div>
   )
 }

@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 import Script from "next/script";
+import SettingsIcon from "@/components/SettingsIcon";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -27,7 +28,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <Script src="https://js.stripe.com/v3/" strategy="afterInteractive" />
-        <Providers>{children}</Providers>
+        <div className="dynamic-bg" />
+        <Providers>
+          {children}
+          <SettingsIcon />
+        </Providers>
       </body>
     </html>
   );
