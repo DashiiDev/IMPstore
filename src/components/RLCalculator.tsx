@@ -240,9 +240,9 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
   const totalPrice = calculatePrice()
   
   const tabs = [
-    { id: "rank", label: "Rank Boost" },
-    { id: "rewards", label: "Season Rewards" },
-    { id: "tournaments", label: "Tournaments" },
+    { id: "rank", label: "Subir de Rank" },
+    { id: "rewards", label: "Recompensas de Temporada" },
+    { id: "tournaments", label: "Torneios" },
   ]
   
   return (
@@ -286,7 +286,7 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Current Rank */}
           <div className="glass rounded-2xl p-4 border border-purple-500/20">
-            <h3 className="text-white font-semibold mb-4">Current Rank</h3>
+            <h3 className="text-white font-semibold mb-4">Rank Atual</h3>
             <div className="grid grid-cols-4 gap-2 max-h-[400px] overflow-y-auto pr-2">
               {ranks.map((rank) => (
                 <button
@@ -312,7 +312,7 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
 
           {/* Desired Rank */}
           <div className="glass rounded-2xl p-4 border border-purple-500/20">
-            <h3 className="text-white font-semibold mb-4">Desired Rank</h3>
+            <h3 className="text-white font-semibold mb-4">Rank Desejado</h3>
             <div className="grid grid-cols-4 gap-2 max-h-[400px] overflow-y-auto pr-2">
               {ranks.map((rank) => (
                 <button
@@ -378,12 +378,12 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
       
       {/* Modifiers */}
       <div className="mt-6 pt-6 border-t border-purple-500/20">
-        <h3 className="text-white font-semibold mb-4">Modifiers</h3>
+        <h3 className="text-white font-semibold mb-4">Modificadores</h3>
         <div className="space-y-3">
           <div className="flex items-center justify-between glass-light rounded-xl p-4 border border-purple-500/10">
             <div>
               <p className="text-white font-semibold">🎮 Duo Queue</p>
-              <p className="text-gray-400 text-sm">Play with booster (+30%)</p>
+              <p className="text-gray-400 text-sm">Jogar com booster (+30%)</p>
             </div>
             <button
               onClick={() => setDuoQueue(!duoQueue)}
@@ -395,8 +395,8 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
 
           <div className="flex items-center justify-between glass-light rounded-xl p-4 border border-purple-500/10">
             <div>
-              <p className="text-white font-semibold">🎥 Discord Stream</p>
-              <p className="text-gray-400 text-sm">Free</p>
+              <p className="text-white font-semibold">🎥 Transmissão via Discord</p>
+              <p className="text-gray-400 text-sm">Grátis</p>
             </div>
             <button
               onClick={() => setDiscordStream(!discordStream)}
@@ -408,8 +408,8 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
 
           <div className="flex items-center justify-between glass-light rounded-xl p-4 border border-purple-500/10">
             <div>
-              <p className="text-white font-semibold">⚡ Express Priority</p>
-              <p className="text-gray-400 text-sm">Immediate start (+20%)</p>
+              <p className="text-white font-semibold">⚡ Prioridade Express</p>
+              <p className="text-gray-400 text-sm">Início imediato (+20%)</p>
             </div>
             <button
               onClick={() => setExpressPriority(!expressPriority)}
@@ -423,12 +423,12 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
       
       {/* Modifiers */}
       <div className="mt-6 pt-6 border-t border-purple-500/20">
-        <h3 className="text-white font-semibold mb-4">Modifiers</h3>
+        <h3 className="text-white font-semibold mb-4">Modificadores</h3>
         <div className="space-y-3">
           <div className="flex items-center justify-between glass-light rounded-xl p-4 border border-purple-500/10">
             <div>
               <p className="text-white font-semibold">🎮 Duo Queue</p>
-              <p className="text-gray-400 text-sm">Play with booster (+30%)</p>
+              <p className="text-gray-400 text-sm">Jogar com booster (+30%)</p>
             </div>
             <button
               onClick={() => setDuoQueue(!duoQueue)}
@@ -440,8 +440,8 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
 
           <div className="flex items-center justify-between glass-light rounded-xl p-4 border border-purple-500/10">
             <div>
-              <p className="text-white font-semibold">🎥 Discord Stream</p>
-              <p className="text-gray-400 text-sm">Free</p>
+              <p className="text-white font-semibold">🎥 Transmissão via Discord</p>
+              <p className="text-gray-400 text-sm">Grátis</p>
             </div>
             <button
               onClick={() => setDiscordStream(!discordStream)}
@@ -453,8 +453,8 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
 
           <div className="flex items-center justify-between glass-light rounded-xl p-4 border border-purple-500/10">
             <div>
-              <p className="text-white font-semibold">⚡ Express Priority</p>
-              <p className="text-gray-400 text-sm">Immediate start (+20%)</p>
+              <p className="text-white font-semibold">⚡ Prioridade Express</p>
+              <p className="text-gray-400 text-sm">Início imediato (+20%)</p>
             </div>
             <button
               onClick={() => setExpressPriority(!expressPriority)}
@@ -517,7 +517,7 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
               disabled={!totalPrice || totalPrice === "Consultar"}
               className="btn-primary px-8 py-3 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {totalPrice === "Consultar" ? "Consult Directly" : "Buy Now"}
+              {totalPrice === "Consultar" ? "Consultar Diretamente" : "Comprar Agora"}
             </button>
           </div>
         </div>

@@ -4,7 +4,6 @@ import { useState, useEffect } from "react"
 import Image from "next/image"
 import { signIn, useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
-import Header from "@/components/Header"
 
 export default function Home() {
   const { data: session } = useSession()
@@ -38,49 +37,13 @@ export default function Home() {
     signIn(provider, { callbackUrl: "/" })
   }
 
-  // Generate falling ranks
-  const [fallingRanks, setFallingRanks] = useState<Array<{ id: number; x: number; delay: number; duration: number; size: number }>>([])
-
-  useEffect(() => {
-    const ranks = []
-    for (let i = 0; i < 20; i++) {
-      ranks.push({
-        id: i,
-        x: Math.random() * 100,
-        delay: Math.random() * 15,
-        duration: 10 + Math.random() * 10,
-        size: 20 + Math.random() * 30
-      })
-    }
-    setFallingRanks(ranks)
-  }, [])
-
   return (
-    <div className="min-h-screen relative overflow-hidden">
-      <Header />
-
-      {/* Rank Rain Background */}
-      {fallingRanks.map((rank) => (
-        <div
-          key={rank.id}
-          className="rank-rain"
-          style={{
-            left: `${rank.x}%`,
-            animationDelay: `${rank.delay}s`,
-            animationDuration: `${rank.duration}s`,
-            width: `${rank.size}px`,
-            height: `${rank.size}px`
-          }}
-        >
-          <div className="w-full h-full bg-purple-500/20 rounded-full blur-sm" />
-        </div>
-      ))}
-
+    <div className="min-h-screen pt-20">
       {/* Hero Section */}
-      <section className="py-24 px-4 relative z-10">
+      <section className="py-24 px-4">
         <div className="container mx-auto text-center max-w-4xl">
           <h1 className="text-5xl md:text-7xl font-bold text-white mb-6">
-            Professional <span className="gradient-text-animated">Boosting</span>
+            Professional <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">Boosting</span>
           </h1>
           <p className="text-xl text-gray-400 mb-12">
             Fast, secure, and guaranteed results for Rocket League and Rocket League Sideswipe
