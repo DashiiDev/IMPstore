@@ -246,7 +246,7 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
   ]
   
   return (
-    <div className="glass rounded-2xl p-6 pb-32">
+    <div className="glass rounded-2xl p-6 pb-32 border border-purple-500/20 shadow-[0_10px_30px_-10px_rgba(168,85,247,0.15)]">
       {/* Game Mode Selector */}
       <div className="flex gap-2 mb-6">
         {["2v2", "3v3", "1v1"].map((mode) => (
@@ -285,7 +285,7 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
       {activeTab === "rank" && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Current Rank */}
-          <div className="glass rounded-2xl p-4">
+          <div className="glass rounded-2xl p-4 border border-purple-500/20">
             <h3 className="text-white font-semibold mb-4">Rank Atual</h3>
             <div className="grid grid-cols-4 gap-2 max-h-[400px] overflow-y-auto pr-2">
               {ranks.map((rank) => (
@@ -293,7 +293,7 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
                   key={rank}
                   onClick={() => setCurrentRank(rank)}
                   className={`rank-card p-2 ${currentRank === rank ? 'selected' : ''}`}
-                  style={currentRank === rank ? { borderColor: getRankColor(rank) } : {}}
+                  style={currentRank === rank ? { borderColor: getRankColor(rank), boxShadow: `0 0 20px ${getRankColor(rank)}40` } : {}}
                 >
                   <div className="relative w-full aspect-square mb-1">
                     <Image
@@ -309,9 +309,9 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
               ))}
             </div>
           </div>
-          
+
           {/* Desired Rank */}
-          <div className="glass rounded-2xl p-4">
+          <div className="glass rounded-2xl p-4 border border-purple-500/20">
             <h3 className="text-white font-semibold mb-4">Rank Desejado</h3>
             <div className="grid grid-cols-4 gap-2 max-h-[400px] overflow-y-auto pr-2">
               {ranks.map((rank) => (
@@ -319,7 +319,7 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
                   key={rank}
                   onClick={() => setDesiredRank(rank)}
                   className={`rank-card p-2 ${desiredRank === rank ? 'selected' : ''}`}
-                  style={desiredRank === rank ? { borderColor: getRankColor(rank) } : {}}
+                  style={desiredRank === rank ? { borderColor: getRankColor(rank), boxShadow: `0 0 20px ${getRankColor(rank)}40` } : {}}
                 >
                   <div className="relative w-full aspect-square mb-1">
                     <Image
@@ -377,97 +377,97 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
       )}
       
       {/* Modifiers */}
-      <div className="mt-6 pt-6 border-t border-gray-700">
+      <div className="mt-6 pt-6 border-t border-purple-500/20">
         <h3 className="text-white font-semibold mb-4">Modificadores</h3>
         <div className="space-y-3">
-          <div className="flex items-center justify-between glass-light rounded-xl p-4">
+          <div className="flex items-center justify-between glass-light rounded-xl p-4 border border-purple-500/10">
             <div>
               <p className="text-white font-semibold">🎮 Duo Queue</p>
               <p className="text-gray-400 text-sm">Jogar com booster (+30%)</p>
             </div>
             <button
               onClick={() => setDuoQueue(!duoQueue)}
-              className={`w-14 h-8 rounded-full p-1 transition-colors ${duoQueue ? 'bg-purple-600' : 'bg-gray-700'}`}
+              className={`w-14 h-8 rounded-full p-1 transition-all duration-200 ease-out ${duoQueue ? 'bg-purple-600 shadow-[0_0_15px_rgba(168,85,247,0.5)]' : 'bg-gray-700'}`}
             >
-              <div className={`w-6 h-6 rounded-full bg-white transition-transform ${duoQueue ? 'translate-x-6' : 'translate-x-0'}`} />
+              <div className={`w-6 h-6 rounded-full bg-white transition-transform duration-200 ease-out ${duoQueue ? 'translate-x-6' : 'translate-x-0'}`} />
             </button>
           </div>
-          
-          <div className="flex items-center justify-between glass-light rounded-xl p-4">
+
+          <div className="flex items-center justify-between glass-light rounded-xl p-4 border border-purple-500/10">
             <div>
               <p className="text-white font-semibold">🎥 Transmissão via Discord</p>
               <p className="text-gray-400 text-sm">Grátis</p>
             </div>
             <button
               onClick={() => setDiscordStream(!discordStream)}
-              className={`w-14 h-8 rounded-full p-1 transition-colors ${discordStream ? 'bg-purple-600' : 'bg-gray-700'}`}
+              className={`w-14 h-8 rounded-full p-1 transition-all duration-200 ease-out ${discordStream ? 'bg-purple-600 shadow-[0_0_15px_rgba(168,85,247,0.5)]' : 'bg-gray-700'}`}
             >
-              <div className={`w-6 h-6 rounded-full bg-white transition-transform ${discordStream ? 'translate-x-6' : 'translate-x-0'}`} />
+              <div className={`w-6 h-6 rounded-full bg-white transition-transform duration-200 ease-out ${discordStream ? 'translate-x-6' : 'translate-x-0'}`} />
             </button>
           </div>
-          
-          <div className="flex items-center justify-between glass-light rounded-xl p-4">
+
+          <div className="flex items-center justify-between glass-light rounded-xl p-4 border border-purple-500/10">
             <div>
               <p className="text-white font-semibold">⚡ Prioridade Express</p>
               <p className="text-gray-400 text-sm">Início imediato (+20%)</p>
             </div>
             <button
               onClick={() => setExpressPriority(!expressPriority)}
-              className={`w-14 h-8 rounded-full p-1 transition-colors ${expressPriority ? 'bg-purple-600' : 'bg-gray-700'}`}
+              className={`w-14 h-8 rounded-full p-1 transition-all duration-200 ease-out ${expressPriority ? 'bg-purple-600 shadow-[0_0_15px_rgba(168,85,247,0.5)]' : 'bg-gray-700'}`}
             >
-              <div className={`w-6 h-6 rounded-full bg-white transition-transform ${expressPriority ? 'translate-x-6' : 'translate-x-0'}`} />
+              <div className={`w-6 h-6 rounded-full bg-white transition-transform duration-200 ease-out ${expressPriority ? 'translate-x-6' : 'translate-x-0'}`} />
             </button>
           </div>
         </div>
       </div>
       
       {/* Modifiers */}
-      <div className="mt-6 pt-6 border-t border-gray-700">
+      <div className="mt-6 pt-6 border-t border-purple-500/20">
         <h3 className="text-white font-semibold mb-4">Modificadores</h3>
         <div className="space-y-3">
-          <div className="flex items-center justify-between glass-light rounded-xl p-4">
+          <div className="flex items-center justify-between glass-light rounded-xl p-4 border border-purple-500/10">
             <div>
               <p className="text-white font-semibold">🎮 Duo Queue</p>
               <p className="text-gray-400 text-sm">Jogar com booster (+30%)</p>
             </div>
             <button
               onClick={() => setDuoQueue(!duoQueue)}
-              className={`w-14 h-8 rounded-full p-1 transition-colors ${duoQueue ? 'bg-purple-600' : 'bg-gray-700'}`}
+              className={`w-14 h-8 rounded-full p-1 transition-all duration-200 ease-out ${duoQueue ? 'bg-purple-600 shadow-[0_0_15px_rgba(168,85,247,0.5)]' : 'bg-gray-700'}`}
             >
-              <div className={`w-6 h-6 rounded-full bg-white transition-transform ${duoQueue ? 'translate-x-6' : 'translate-x-0'}`} />
+              <div className={`w-6 h-6 rounded-full bg-white transition-transform duration-200 ease-out ${duoQueue ? 'translate-x-6' : 'translate-x-0'}`} />
             </button>
           </div>
-          
-          <div className="flex items-center justify-between glass-light rounded-xl p-4">
+
+          <div className="flex items-center justify-between glass-light rounded-xl p-4 border border-purple-500/10">
             <div>
               <p className="text-white font-semibold">🎥 Transmissão via Discord</p>
               <p className="text-gray-400 text-sm">Grátis</p>
             </div>
             <button
               onClick={() => setDiscordStream(!discordStream)}
-              className={`w-14 h-8 rounded-full p-1 transition-colors ${discordStream ? 'bg-purple-600' : 'bg-gray-700'}`}
+              className={`w-14 h-8 rounded-full p-1 transition-all duration-200 ease-out ${discordStream ? 'bg-purple-600 shadow-[0_0_15px_rgba(168,85,247,0.5)]' : 'bg-gray-700'}`}
             >
-              <div className={`w-6 h-6 rounded-full bg-white transition-transform ${discordStream ? 'translate-x-6' : 'translate-x-0'}`} />
+              <div className={`w-6 h-6 rounded-full bg-white transition-transform duration-200 ease-out ${discordStream ? 'translate-x-6' : 'translate-x-0'}`} />
             </button>
           </div>
-          
-          <div className="flex items-center justify-between glass-light rounded-xl p-4">
+
+          <div className="flex items-center justify-between glass-light rounded-xl p-4 border border-purple-500/10">
             <div>
               <p className="text-white font-semibold">⚡ Prioridade Express</p>
               <p className="text-gray-400 text-sm">Início imediato (+20%)</p>
             </div>
             <button
               onClick={() => setExpressPriority(!expressPriority)}
-              className={`w-14 h-8 rounded-full p-1 transition-colors ${expressPriority ? 'bg-purple-600' : 'bg-gray-700'}`}
+              className={`w-14 h-8 rounded-full p-1 transition-all duration-200 ease-out ${expressPriority ? 'bg-purple-600 shadow-[0_0_15px_rgba(168,85,247,0.5)]' : 'bg-gray-700'}`}
             >
-              <div className={`w-6 h-6 rounded-full bg-white transition-transform ${expressPriority ? 'translate-x-6' : 'translate-x-0'}`} />
+              <div className={`w-6 h-6 rounded-full bg-white transition-transform duration-200 ease-out ${expressPriority ? 'translate-x-6' : 'translate-x-0'}`} />
             </button>
           </div>
         </div>
       </div>
       
       {/* Fixed Order Summary */}
-      <div className="fixed bottom-0 left-0 right-0 z-40 glass border-t border-gray-700">
+      <div className="fixed bottom-0 left-0 right-0 z-40 glass border-t border-purple-500/20 shadow-[0_-10px_30px_-10px_rgba(168,85,247,0.2)]">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between gap-4">
             {/* Current Rank Icon */}
