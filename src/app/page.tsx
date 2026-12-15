@@ -4,7 +4,6 @@ import { useState, useEffect } from "react"
 import Image from "next/image"
 import { signIn, useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
-import HomeHeader from "@/components/HomeHeader"
 
 export default function Home() {
   const { data: session } = useSession()
@@ -39,8 +38,7 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen">
-      <HomeHeader />
+    <div className="min-h-screen pt-20">
       {/* Hero Section */}
       <section className="py-24 px-4">
         <div className="container mx-auto text-center max-w-4xl">

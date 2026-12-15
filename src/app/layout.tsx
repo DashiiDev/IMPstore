@@ -4,7 +4,7 @@ import "./globals.css";
 import { Providers } from "@/components/providers";
 import Script from "next/script";
 import Header from "@/components/Header";
-import HomeHeader from "@/components/HomeHeader"
+
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
