@@ -340,27 +340,6 @@ export default function BoostingPage() {
 
   return (
     <div className="min-h-screen pt-20">
-      {/* Header */}
-      <header className="fixed top-0 left-0 right-0 z-50 glass">
-        <div className="container mx-auto px-4 py-4 flex justify-between items-center">
-          <button
-            onClick={() => router.push("/")}
-            className="flex items-center gap-2 text-gray-400 hover:text-white transition-colors"
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-            </svg>
-            <span className="text-sm font-medium">Back</span>
-          </button>
-
-          <h1 className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">
-            {game.name}
-          </h1>
-
-          <div className="w-20" />
-        </div>
-      </header>
-
       {/* Main Content */}
       <main className="pt-24 pb-24 px-4">
         <div className="container mx-auto max-w-6xl">

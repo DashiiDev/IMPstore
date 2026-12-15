@@ -231,10 +231,10 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
   const totalPrice = calculatePrice()
   
   const tabs = [
-    { id: "rank", label: "Rank Boost" },
+    { id: "rank", label: "Subir de Rank" },
     { id: "division", label: "Por Divisão / MMR" },
-    { id: "md10", label: "MD10 (Placements)" },
-    { id: "rewards", label: "Season Rewards" },
+    { id: "md10", label: "MD10 (Partidas de Calibração)" },
+    { id: "rewards", label: "Recompensas de Temporada" },
     { id: "tournaments", label: "Torneios" },
   ]
   
@@ -276,58 +276,56 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
       
       {/* Tab Content */}
       {activeTab === "rank" && (
-        <div className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Current Rank */}
-            <div>
-              <h3 className="text-white font-semibold mb-4">Rank Atual</h3>
-              <div className="grid grid-cols-4 gap-2">
-                {ranks.map((rank) => (
-                  <button
-                    key={rank}
-                    onClick={() => setCurrentRank(rank)}
-                    className={`rank-card p-2 ${currentRank === rank ? 'selected' : ''}`}
-                    style={currentRank === rank ? { borderColor: getRankColor(rank) } : {}}
-                  >
-                    <div className="relative w-full aspect-square mb-1">
-                      <Image
-                        src={rankImages[rank]}
-                        alt={rank}
-                        fill
-                        className="object-contain"
-                        unoptimized
-                      />
-                    </div>
-                    <p className="text-xs text-white text-center">{rank}</p>
-                  </button>
-                ))}
-              </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Current Rank */}
+          <div className="glass rounded-2xl p-4">
+            <h3 className="text-white font-semibold mb-4">Rank Atual</h3>
+            <div className="grid grid-cols-4 gap-2 max-h-[400px] overflow-y-auto pr-2">
+              {ranks.map((rank) => (
+                <button
+                  key={rank}
+                  onClick={() => setCurrentRank(rank)}
+                  className={`rank-card p-2 ${currentRank === rank ? 'selected' : ''}`}
+                  style={currentRank === rank ? { borderColor: getRankColor(rank) } : {}}
+                >
+                  <div className="relative w-full aspect-square mb-1">
+                    <Image
+                      src={rankImages[rank]}
+                      alt={rank}
+                      fill
+                      className="object-contain"
+                      unoptimized
+                    />
+                  </div>
+                  <p className="text-xs text-white text-center">{rank}</p>
+                </button>
+              ))}
             </div>
-            
-            {/* Desired Rank */}
-            <div>
-              <h3 className="text-white font-semibold mb-4">Rank Desejado</h3>
-              <div className="grid grid-cols-4 gap-2">
-                {ranks.map((rank) => (
-                  <button
-                    key={rank}
-                    onClick={() => setDesiredRank(rank)}
-                    className={`rank-card p-2 ${desiredRank === rank ? 'selected' : ''}`}
-                    style={desiredRank === rank ? { borderColor: getRankColor(rank) } : {}}
-                  >
-                    <div className="relative w-full aspect-square mb-1">
-                      <Image
-                        src={rankImages[rank]}
-                        alt={rank}
-                        fill
-                        className="object-contain"
-                        unoptimized
-                      />
-                    </div>
-                    <p className="text-xs text-white text-center">{rank}</p>
-                  </button>
-                ))}
-              </div>
+          </div>
+          
+          {/* Desired Rank */}
+          <div className="glass rounded-2xl p-4">
+            <h3 className="text-white font-semibold mb-4">Rank Desejado</h3>
+            <div className="grid grid-cols-4 gap-2 max-h-[400px] overflow-y-auto pr-2">
+              {ranks.map((rank) => (
+                <button
+                  key={rank}
+                  onClick={() => setDesiredRank(rank)}
+                  className={`rank-card p-2 ${desiredRank === rank ? 'selected' : ''}`}
+                  style={desiredRank === rank ? { borderColor: getRankColor(rank) } : {}}
+                >
+                  <div className="relative w-full aspect-square mb-1">
+                    <Image
+                      src={rankImages[rank]}
+                      alt={rank}
+                      fill
+                      className="object-contain"
+                      unoptimized
+                    />
+                  </div>
+                  <p className="text-xs text-white text-center">{rank}</p>
+                </button>
+              ))}
             </div>
           </div>
         </div>
@@ -498,22 +496,106 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
         </div>
       </div>
       
-      {/* Total */}
+      {/* Modifiers */}
       <div className="mt-6 pt-6 border-t border-gray-700">
-        <div className="flex justify-between items-center mb-4">
-          <span className="text-2xl font-bold text-white">Total</span>
-          <span className="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">
-            {typeof totalPrice === "string" ? totalPrice : `$${totalPrice}`}
-          </span>
+        <h3 className="text-white font-semibold mb-4">Modificadores</h3>
+        <div className="space-y-3">
+          <div className="flex items-center justify-between glass-light rounded-xl p-4">
+            <div>
+              <p className="text-white font-semibold">🎮 Duo Queue</p>
+              <p className="text-gray-400 text-sm">Jogar com booster (+30%)</p>
+            </div>
+            <button
+              onClick={() => setDuoQueue(!duoQueue)}
+              className={`w-14 h-8 rounded-full p-1 transition-colors ${duoQueue ? 'bg-purple-600' : 'bg-gray-700'}`}
+            >
+              <div className={`w-6 h-6 rounded-full bg-white transition-transform ${duoQueue ? 'translate-x-6' : 'translate-x-0'}`} />
+            </button>
+          </div>
+          
+          <div className="flex items-center justify-between glass-light rounded-xl p-4">
+            <div>
+              <p className="text-white font-semibold">🎥 Transmissão via Discord</p>
+              <p className="text-gray-400 text-sm">Grátis</p>
+            </div>
+            <button
+              onClick={() => setDiscordStream(!discordStream)}
+              className={`w-14 h-8 rounded-full p-1 transition-colors ${discordStream ? 'bg-purple-600' : 'bg-gray-700'}`}
+            >
+              <div className={`w-6 h-6 rounded-full bg-white transition-transform ${discordStream ? 'translate-x-6' : 'translate-x-0'}`} />
+            </button>
+          </div>
+          
+          <div className="flex items-center justify-between glass-light rounded-xl p-4">
+            <div>
+              <p className="text-white font-semibold">⚡ Prioridade Express</p>
+              <p className="text-gray-400 text-sm">Início imediato (+20%)</p>
+            </div>
+            <button
+              onClick={() => setExpressPriority(!expressPriority)}
+              className={`w-14 h-8 rounded-full p-1 transition-colors ${expressPriority ? 'bg-purple-600' : 'bg-gray-700'}`}
+            >
+              <div className={`w-6 h-6 rounded-full bg-white transition-transform ${expressPriority ? 'translate-x-6' : 'translate-x-0'}`} />
+            </button>
+          </div>
         </div>
-        
-        <button
-          onClick={() => onPurchase({ tab: activeTab, totalPrice, details: { currentRank, desiredRank, gameMode, modifiers: { duoQueue, discordStream, expressPriority } } })}
-          disabled={!totalPrice || totalPrice === "Consultar"}
-          className="btn-primary w-full disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          {totalPrice === "Consultar" ? "Consultar Diretamente" : "Comprar Agora"}
-        </button>
+      </div>
+      
+      {/* Fixed Order Summary */}
+      <div className="fixed bottom-0 left-0 right-0 z-40 glass border-t border-gray-700">
+        <div className="container mx-auto px-4 py-4">
+          <div className="flex items-center justify-between gap-4">
+            {/* Current Rank Icon */}
+            {currentRank && (
+              <div className="flex items-center gap-3">
+                <div className="relative w-12 h-12">
+                  <Image
+                    src={rankImages[currentRank]}
+                    alt={currentRank}
+                    fill
+                    className="object-contain"
+                    unoptimized
+                  />
+                </div>
+                <svg className="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5M6 18l-5-5m0 0l5 5" />
+                </svg>
+              </div>
+            )}
+            
+            {/* Desired Rank Icon */}
+            {desiredRank && (
+              <div className="flex items-center gap-3">
+                <div className="relative w-12 h-12">
+                  <Image
+                    src={rankImages[desiredRank]}
+                    alt={desiredRank}
+                    fill
+                    className="object-contain"
+                    unoptimized
+                  />
+                </div>
+              </div>
+            )}
+            
+            {/* Total Price */}
+            <div className="flex-1 text-right">
+              <span className="text-gray-400 text-sm mr-2">Total:</span>
+              <span className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">
+                {typeof totalPrice === "string" ? totalPrice : `$${totalPrice}`}
+              </span>
+            </div>
+            
+            {/* Purchase Button */}
+            <button
+              onClick={() => onPurchase({ tab: activeTab, totalPrice, details: { currentRank, desiredRank, gameMode, modifiers: { duoQueue, discordStream, expressPriority } } })}
+              disabled={!totalPrice || totalPrice === "Consultar"}
+              className="btn-primary px-8 py-3 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {totalPrice === "Consultar" ? "Consultar Diretamente" : "Comprar Agora"}
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   )
