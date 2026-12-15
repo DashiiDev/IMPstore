@@ -84,6 +84,16 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
     if (rank.includes("SSL")) return "#f44336"
     return "#ffffff"
   }
+
+  const isRankEqualOrLower = (rank: string, targetRank: string) => {
+    const rankOrder = ["Bronze", "Silver", "Gold", "Platinum", "Diamond", "Champion", "Grand Champion", "SSL"]
+    const rankBase = rank.split(" ")[0]
+    const targetBase = targetRank.split(" ")[0]
+    const rankIndex = rankOrder.indexOf(rankBase)
+    const targetIndex = rankOrder.indexOf(targetBase)
+    return rankIndex <= targetIndex
+  }
+
   
   // Rank Boost Prices for 2v2/3v3
   const rankBoostPrices2v2 = {
@@ -390,17 +400,26 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
       {activeTab === "rewards" && (
         <div className="space-y-4">
           <h3 className="text-white font-semibold mb-4">Season Reward Wins (10 Vitórias)</h3>
+          <p className="text-gray-400 text-sm mb-4">
+            {desiredRank ? `Recompensas disponíveis até: ${desiredRank}` : "Selecione um rank desejado na aba 'Subir de Rank' para ver as recompensas disponíveis"}
+          </p>
           <div className="grid grid-cols-2 gap-4">
-            {Object.entries(seasonRewardPrices).map(([rank, price]) => (
-              <button
-                key={rank}
-                onClick={() => setSeasonRewardWins(rank)}
-                className={`rank-card p-4 ${seasonRewardWins === rank ? 'selected' : ''}`}
-              >
-                <p className="text-white font-semibold">{rank}</p>
-                <p className="text-purple-300">${price}</p>
-              </button>
-            ))}
+            {Object.entries(seasonRewardPrices).map(([rank, price]) => {
+              // Lock rewards higher than desired rank
+              const isLocked = desiredRank && !isRankEqualOrLower(rank, desiredRank)
+              return (
+                <button
+                  key={rank}
+                  onClick={() => !isLocked && setSeasonRewardWins(rank)}
+                  disabled={isLocked || false}
+                  className={`rank-card p-4 ${seasonRewardWins === rank ? 'selected' : ''} ${isLocked ? 'opacity-50 cursor-not-allowed' : ''}`}
+                >
+                  <p className="text-white font-semibold">{rank}</p>
+                  <p className="text-purple-300">${price}</p>
+                  {isLocked && <p className="text-xs text-gray-500 mt-1">🔒 Bloqueado</p>}
+                </button>
+              )
+            })}
           </div>
         </div>
       )}
