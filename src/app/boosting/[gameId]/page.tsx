@@ -126,11 +126,43 @@ const gamesData: Record<string, GameData> = {
 
 const currentRanks = (gameId: string) => {
   const ranks = gamesData[gameId]?.ranks || []
+  
+  // For RLSS, show only the summarized ranks (Bronze V, Silver V, Gold V, Platinum V, Diamond V, Champion V)
+  if (gameId === "rocket-league-sideswipe") {
+    const summarizedRanks = [
+      "Bronze 5",
+      "Silver 5",
+      "Gold 5",
+      "Platinum 5",
+      "Diamond 5",
+      "Champion 5",
+    ]
+    return ranks.filter(rank => summarizedRanks.includes(rank.name))
+  }
+  
+  // For RL, show all ranks except GC and SSL
   return ranks.filter(rank => !rank.name.includes("GC") && !rank.name.includes("SSL"))
 }
 
 const desiredRanks = (gameId: string) => {
-  return gamesData[gameId]?.ranks || []
+  const ranks = gamesData[gameId]?.ranks || []
+  
+  // For RLSS, show only the summarized ranks plus GC
+  if (gameId === "rocket-league-sideswipe") {
+    const summarizedRanks = [
+      "Bronze 5",
+      "Silver 5",
+      "Gold 5",
+      "Platinum 5",
+      "Diamond 5",
+      "Champion 5",
+      "GC",
+    ]
+    return ranks.filter(rank => summarizedRanks.includes(rank.name))
+  }
+  
+  // For RL, show all ranks
+  return ranks
 }
 
 export default function BoostingPage() {
@@ -332,7 +364,7 @@ export default function BoostingPage() {
                   ))}
                 </div>
 
-                {currentRank && (
+                {currentRank && gameId === "rocket-league" && (
                   <div className="mt-6 space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-300">
                     <div>
                       <label className="text-gray-400 text-sm mb-2 block">Division</label>
