@@ -17,25 +17,25 @@ export default function Header() {
 
   return (
     <>
-      <header className="fixed top-0 left-0 right-0 z-50 glass">
-        <div className="container mx-auto px-4 py-4 flex justify-between items-center">
+      <header className="fixed top-0 left-0 right-0 z-50 bg-gray-900/80 backdrop-blur-md border-b border-purple-500/20">
+        <div className="container mx-auto px-4 py-3 flex justify-between items-center">
           {/* Left Side - Back Button */}
           <button
             onClick={() => router.push("/")}
-            className="flex items-center gap-2 text-gray-400 hover:text-white transition-colors"
+            className="flex items-center gap-2 px-4 py-2 rounded-full glass-light hover:bg-purple-600/20 transition-all duration-300 group"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-5 h-5 text-gray-400 group-hover:text-purple-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
             </svg>
-            <span className="text-sm font-medium">Voltar</span>
+            <span className="text-sm font-medium text-gray-400 group-hover:text-white transition-colors">Voltar</span>
           </button>
 
           {/* Center - Logo */}
           <button
             onClick={() => router.push("/")}
-            className="flex items-center gap-3"
+            className="flex items-center gap-3 group"
           >
-            <div className="relative w-10 h-10">
+            <div className="relative w-10 h-10 group-hover:drop-shadow-[0_0_10px_rgba(168,85,247,0.5)] transition-all duration-300">
               <Image
                 src="/imgs/Imp/pfp impulse.png"
                 alt="IMPulse Store"
@@ -44,28 +44,42 @@ export default function Header() {
                 unoptimized
               />
             </div>
-            <h1 className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">
+            <h1 className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400 group-hover:drop-shadow-[0_0_8px_rgba(168,85,247,0.4)] transition-all duration-300">
               IMPulse Store
             </h1>
           </button>
 
-          {/* Right Side - User & Settings */}
-          <div className="flex items-center gap-4">
+          {/* Right Side - Chat, User & Settings */}
+          <div className="flex items-center gap-3">
             {session?.user ? (
-              <div className="flex items-center gap-3">
-                <div className="relative w-8 h-8">
-                  <Image
-                    src={session.user.image || ""}
-                    alt={session.user.name || "User"}
-                    fill
-                    className="rounded-full object-cover"
-                    unoptimized
-                  />
+              <>
+                {/* Chat Icon */}
+                <button
+                  onClick={() => router.push("/booster")}
+                  className="relative p-2 rounded-full glass-light hover:bg-purple-600/20 transition-all duration-300 group"
+                >
+                  <svg className="w-5 h-5 text-gray-400 group-hover:text-purple-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                  </svg>
+                  <span className="absolute top-0 right-0 w-2 h-2 bg-purple-500 rounded-full"></span>
+                </button>
+
+                {/* User Profile */}
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full glass-light hover:bg-purple-600/20 transition-all duration-300 cursor-pointer">
+                  <div className="relative w-8 h-8">
+                    <Image
+                      src={session.user.image || ""}
+                      alt={session.user.name || "User"}
+                      fill
+                      className="rounded-full object-cover"
+                      unoptimized
+                    />
+                  </div>
+                  <span className="text-white text-sm font-medium hidden sm:block">
+                    {session.user.name}
+                  </span>
                 </div>
-                <span className="text-white text-sm font-medium hidden sm:block">
-                  {session.user.name}
-                </span>
-              </div>
+              </>
             ) : (
               <button
                 onClick={() => setShowLoginModal(true)}
