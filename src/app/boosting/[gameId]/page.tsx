@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import { useSession } from "next-auth/react"
 import { useRouter, useParams } from "next/navigation"
 import Image from "next/image"
+import RLCalculator from "@/components/RLCalculator"
 
 interface GameData {
   id: string
@@ -338,7 +339,7 @@ export default function BoostingPage() {
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen pt-20">
       {/* Header */}
       <header className="fixed top-0 left-0 right-0 z-50 glass">
         <div className="container mx-auto px-4 py-4 flex justify-between items-center">
@@ -360,32 +361,12 @@ export default function BoostingPage() {
         </div>
       </header>
 
-      {/* Progress Steps */}
-      <div className="fixed top-20 left-0 right-0 z-40 glass">
-        <div className="container mx-auto px-4 py-3">
-          <div className="flex items-center justify-center gap-2">
-            {["rank", "mode", "extras", "checkout"].map((s, index) => (
-              <div key={s} className="flex items-center gap-2">
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold transition-all ${
-                  step === s ? "bg-purple-600 text-white" : step === "checkout" && index < 3 ? "bg-green-600 text-white" : "bg-gray-700 text-gray-400"
-                }`}>
-                  {index + 1}
-                </div>
-                {index < 3 && (
-                  <div className={`w-12 h-1 rounded-full transition-all ${
-                    step === "checkout" || (index + 1) <= ["rank", "mode", "extras", "checkout"].indexOf(step) ? "bg-purple-600" : "bg-gray-700"
-                  }`} />
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
       {/* Main Content */}
-      <main className="pt-36 pb-24 px-4">
-        <div className="container mx-auto max-w-4xl">
-          {step === "rank" && (
+      <main className="pt-24 pb-24 px-4">
+        <div className="container mx-auto max-w-6xl">
+          {gameId === "rocket-league" ? (
+            <RLCalculator onPurchase={handlePurchase} />
+          ) : (
             <div className="space-y-8">
               {/* Current Rank */}
               <div className="glass rounded-2xl p-6">
@@ -482,145 +463,6 @@ export default function BoostingPage() {
                   </button>
                 </div>
               )}
-            </div>
-          )}
-
-          {step === "mode" && (
-            <div className="space-y-6">
-              <h3 className="text-2xl font-bold text-white text-center">Select Game Mode</h3>
-              <div className="grid grid-cols-3 gap-4">
-                {(gameId === "rocket-league-sideswipe" ? ["1s", "2s", "Hoops"] : ["1v1", "2v2", "Hoops"]).map((m) => (
-                  <button
-                    key={m}
-                    onClick={() => setMode(m)}
-                    className={`rank-card p-6 ${mode === m ? 'selected' : ''}`}
-                  >
-                    <p className="text-2xl font-bold text-white mb-2">{m}</p>
-                    <p className="text-gray-400 text-sm">
-                      {gameId === "rocket-league-sideswipe" ? "RLSS Mode" : "RL Mode"}
-                    </p>
-                  </button>
-                ))}
-              </div>
-
-              <div className="flex gap-4 justify-center">
-                <button
-                  onClick={() => setStep("rank")}
-                  className="btn-secondary"
-                >
-                  Back
-                </button>
-                <button
-                  onClick={() => setStep("extras")}
-                  className="btn-primary"
-                >
-                  Continue
-                </button>
-              </div>
-            </div>
-          )}
-
-          {step === "extras" && (
-            <div className="space-y-6">
-              <h3 className="text-2xl font-bold text-white text-center">Extra Services (Optional)</h3>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                {Object.entries(extraServices)
-                  .filter(([service]) => {
-                    // For RLSS, show Play with Booster for all modes
-                    if (gameId === "rocket-league-sideswipe") return true
-                    // For RL, only show Play with Booster for 1v1
-                    return service !== "Play with Booster" || mode === "1v1"
-                  })
-                  .map(([service, price]) => (
-                    <button
-                      key={service}
-                      onClick={() => setSelectedExtra(service === selectedExtra ? "" : service)}
-                      className={`rank-card p-4 ${selectedExtra === service ? 'selected' : ''}`}
-                    >
-                      <p className="text-white font-semibold text-center text-sm mb-2">{service}</p>
-                      <p className="text-purple-300 font-bold text-lg">
-                        {service === "Play with Booster" && gameId === "rocket-league-sideswipe" 
-                          ? "+25%" 
-                          : `$${price}`
-                        }
-                      </p>
-                    </button>
-                  ))}
-              </div>
-
-              <div className="flex gap-4 justify-center">
-                <button
-                  onClick={() => setStep("mode")}
-                  className="btn-secondary"
-                >
-                  Back
-                </button>
-                <button
-                  onClick={() => setStep("checkout")}
-                  className="btn-primary"
-                >
-                  Continue
-                </button>
-              </div>
-            </div>
-          )}
-
-          {step === "checkout" && (
-            <div className="space-y-6">
-              <div className="glass rounded-2xl p-8">
-                <h3 className="text-2xl font-bold text-white mb-6">Order Summary</h3>
-                
-                <div className="space-y-4 mb-6">
-                  <div className="flex justify-between items-center">
-                    <span className="text-gray-400">Game</span>
-                    <span className="text-white">{game.name}</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-gray-400">From</span>
-                    <span className="text-white">{currentRank} (Div {currentDivision}, {currentProgress}%)</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-gray-400">To</span>
-                    <span className="text-white">{desiredRank}</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-gray-400">Mode</span>
-                    <span className="text-white">{mode}</span>
-                  </div>
-                  {selectedExtra && (
-                    <div className="flex justify-between items-center">
-                      <span className="text-gray-400">Extra</span>
-                      <span className="text-white">{selectedExtra}</span>
-                    </div>
-                  )}
-                </div>
-
-                <div className="border-t border-gray-700 pt-6">
-                  <div className="flex justify-between items-center mb-6">
-                    <span className="text-2xl font-bold text-white">Total</span>
-                    <span className="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">
-                      ${totalPrice}
-                    </span>
-                  </div>
-
-                  <button
-                    onClick={handlePurchase}
-                    disabled={totalPrice === 0}
-                    className="btn-primary w-full disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    Complete Purchase
-                  </button>
-                </div>
-              </div>
-
-              <div className="text-center">
-                <button
-                  onClick={() => setStep("extras")}
-                  className="btn-secondary"
-                >
-                  Back
-                </button>
-              </div>
             </div>
           )}
         </div>
