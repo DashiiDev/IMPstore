@@ -10,25 +10,26 @@ interface RLSSCalculatorProps {
 
 export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
   const { addToCart } = useCart()
+  const [activeTab, setActiveTab] = useState<"rank" | "extras">("rank")
   const [currentRank, setCurrentRank] = useState("")
   const [desiredRank, setDesiredRank] = useState("")
   const [gameMode, setGameMode] = useState("2s")
-  const [duoQueue, setDuoQueue] = useState(false)
   const [discordStream, setDiscordStream] = useState(false)
   const [expressPriority, setExpressPriority] = useState(false)
+  const [selectedExtra, setSelectedExtra] = useState("")
 
-  // RLSS Ranks: Bronze V, Silver V, Gold V, Platinum V, Diamond V, Champion V, Grand Champion
+  // RLSS Ranks sem "V" - Bronze, Silver, Gold, Platinum, Diamond, Champion, Grand Champion
   const ranks = [
-    "Bronze V", "Silver V", "Gold V", "Platinum V", "Diamond V", "Champion V", "Grand Champion"
+    "Bronze", "Silver", "Gold", "Platinum", "Diamond", "Champion", "Grand Champion"
   ]
 
   const rankImages: Record<string, string> = {
-    "Bronze V": "/imgs/ranks/rlss/Bronze 5.png",
-    "Silver V": "/imgs/ranks/rlss/Silver 5.png",
-    "Gold V": "/imgs/ranks/rlss/Gold 5.png",
-    "Platinum V": "/imgs/ranks/rlss/Platinum 5.png",
-    "Diamond V": "/imgs/ranks/rlss/Diamond 5.png",
-    "Champion V": "/imgs/ranks/rlss/Champion 5.png",
+    "Bronze": "/imgs/ranks/rlss/Bronze 5.png",
+    "Silver": "/imgs/ranks/rlss/Silver 5.png",
+    "Gold": "/imgs/ranks/rlss/Gold 5.png",
+    "Platinum": "/imgs/ranks/rlss/Platinum 5.png",
+    "Diamond": "/imgs/ranks/rlss/Diamond 5.png",
+    "Champion": "/imgs/ranks/rlss/Champion 5.png",
     "Grand Champion": "/imgs/ranks/rlss/GC.png",
   }
 
@@ -45,43 +46,56 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
 
   const rlssPrices: Record<string, Record<string, Record<string, number>>> = {
     "1s": {
-      "Bronze V": { "Silver V": 0, "Gold V": 0, "Platinum V": 6, "Diamond V": 8, "Champion V": 13, "Grand Champion": 20 },
-      "Silver V": { "Gold V": 0, "Platinum V": 4, "Diamond V": 6, "Champion V": 11, "Grand Champion": 18 },
-      "Gold V": { "Platinum V": 2, "Diamond V": 4, "Champion V": 9, "Grand Champion": 16 },
-      "Platinum V": { "Diamond V": 2, "Champion V": 7, "Grand Champion": 14 },
-      "Diamond V": { "Champion V": 5, "Grand Champion": 12 },
-      "Champion V": { "Grand Champion": 7 },
+      "Bronze": { "Silver": 0, "Gold": 0, "Platinum": 6, "Diamond": 8, "Champion": 13, "Grand Champion": 20 },
+      "Silver": { "Gold": 0, "Platinum": 4, "Diamond": 6, "Champion": 11, "Grand Champion": 18 },
+      "Gold": { "Platinum": 2, "Diamond": 4, "Champion": 9, "Grand Champion": 16 },
+      "Platinum": { "Diamond": 2, "Champion": 7, "Grand Champion": 14 },
+      "Diamond": { "Champion": 5, "Grand Champion": 12 },
+      "Champion": { "Grand Champion": 7 },
     },
     "2s": {
-      "Bronze V": { "Silver V": 0, "Gold V": 0, "Platinum V": 4, "Diamond V": 6, "Champion V": 10, "Grand Champion": 16 },
-      "Silver V": { "Gold V": 0, "Platinum V": 4, "Diamond V": 6, "Champion V": 8, "Grand Champion": 14 },
-      "Gold V": { "Platinum V": 2, "Diamond V": 4, "Champion V": 6, "Grand Champion": 12 },
-      "Platinum V": { "Diamond V": 2, "Champion V": 4, "Grand Champion": 10 },
-      "Diamond V": { "Champion V": 2, "Grand Champion": 8 },
-      "Champion V": { "Grand Champion": 6 },
+      "Bronze": { "Silver": 0, "Gold": 0, "Platinum": 4, "Diamond": 6, "Champion": 10, "Grand Champion": 16 },
+      "Silver": { "Gold": 0, "Platinum": 4, "Diamond": 6, "Champion": 8, "Grand Champion": 14 },
+      "Gold": { "Platinum": 2, "Diamond": 4, "Champion": 6, "Grand Champion": 12 },
+      "Platinum": { "Diamond": 2, "Champion": 4, "Grand Champion": 10 },
+      "Diamond": { "Champion": 2, "Grand Champion": 8 },
+      "Champion": { "Grand Champion": 6 },
     },
     "Hoops": {
-      "Bronze V": { "Silver V": 0, "Gold V": 0, "Platinum V": 4, "Diamond V": 6, "Champion V": 8, "Grand Champion": 14 },
-      "Silver V": { "Gold V": 0, "Platinum V": 4, "Diamond V": 6, "Champion V": 8, "Grand Champion": 12 },
-      "Gold V": { "Platinum V": 2, "Diamond V": 4, "Champion V": 6, "Grand Champion": 10 },
-      "Platinum V": { "Diamond V": 2, "Champion V": 4, "Grand Champion": 8 },
-      "Diamond V": { "Champion V": 2, "Grand Champion": 6 },
-      "Champion V": { "Grand Champion": 4 },
+      "Bronze": { "Silver": 0, "Gold": 0, "Platinum": 4, "Diamond": 6, "Champion": 8, "Grand Champion": 14 },
+      "Silver": { "Gold": 0, "Platinum": 4, "Diamond": 6, "Champion": 8, "Grand Champion": 12 },
+      "Gold": { "Platinum": 2, "Diamond": 4, "Champion": 6, "Grand Champion": 10 },
+      "Platinum": { "Diamond": 2, "Champion": 4, "Grand Champion": 8 },
+      "Diamond": { "Champion": 2, "Grand Champion": 6 },
+      "Champion": { "Grand Champion": 4 },
     },
   }
 
+  const extraServices = {
+    "No extra service": 0,
+    "Top 50 World": 30,
+    "Top 10 World": 40,
+    "Top 1 World": 75,
+  }
+
   const calculatePrice = () => {
-    if (!currentRank || !desiredRank || currentRank === desiredRank) return 0
-    const modePrices = rlssPrices[gameMode as keyof typeof rlssPrices]
-    if (!modePrices || !modePrices[currentRank as keyof typeof modePrices]) return 0
-    const price = modePrices[currentRank as keyof typeof modePrices][desiredRank as keyof typeof modePrices[keyof typeof modePrices]]
-    return typeof price === "number" ? price : 0
+    if (activeTab === "rank") {
+      if (!currentRank || !desiredRank || currentRank === desiredRank) return 0
+      const modePrices = rlssPrices[gameMode as keyof typeof rlssPrices]
+      if (!modePrices || !modePrices[currentRank as keyof typeof modePrices]) return 0
+      const price = modePrices[currentRank as keyof typeof modePrices][desiredRank as keyof typeof modePrices[keyof typeof modePrices]]
+      return typeof price === "number" ? price : 0
+    } else if (activeTab === "extras") {
+      return extraServices[selectedExtra as keyof typeof extraServices] || 0
+    }
+    return 0
   }
 
   const calculateTotal = () => {
     let total = calculatePrice()
-    if (duoQueue) total *= 1.3
-    if (expressPriority) total *= 1.2
+    if (activeTab === "rank") {
+      if (expressPriority) total *= 1.2
+    }
     return Math.round(total * 100) / 100
   }
 
@@ -93,9 +107,9 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
       id: "",
       game: "rocket-league-sideswipe",
       gameName: "Rocket League Sideswipe",
-      service: "Rank Boost",
-      currentRank,
-      desiredRank,
+      service: activeTab === "rank" ? "Rank Boost" : selectedExtra,
+      currentRank: activeTab === "rank" ? currentRank : undefined,
+      desiredRank: activeTab === "rank" ? desiredRank : undefined,
       mode: gameMode,
       price: total,
       image: "/imgs/jogos/rlss-wide_2560x1440-12012d8c7119d135c1f5894ac2b0de07.png",
@@ -103,144 +117,174 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Game Mode Selection */}
-      <div className="glass rounded-2xl p-4 border border-purple-500/20">
-        <h3 className="text-white font-semibold mb-4">Modo de Jogo</h3>
-        <div className="flex gap-3">
-          {["1s", "2s", "Hoops"].map((mode) => (
-            <button
-              key={mode}
-              onClick={() => setGameMode(mode)}
-              className={`px-4 py-2 rounded-xl transition-all duration-300 ${
-                gameMode === mode
-                  ? "bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-[0_0_15px_rgba(168,85,247,0.5)]"
-                  : "glass text-gray-400 hover:text-white"
-              }`}
-            >
-              {mode.toUpperCase()}
-            </button>
-          ))}
-        </div>
+    <div className="glass rounded-2xl p-6 pb-32 border border-purple-500/20 shadow-[0_10px_30px_-10px_rgba(168,85,247,0.15)]">
+      {/* Game Mode Selector */}
+      <div className="flex gap-2 mb-6">
+        {["1s", "2s", "Hoops"].map((mode) => (
+          <button
+            key={mode}
+            onClick={() => setGameMode(mode)}
+            className={`px-4 py-2 rounded-lg font-semibold transition-all ${
+              gameMode === mode
+                ? "bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-[0_0_15px_rgba(168,85,247,0.5)]"
+                : "glass text-gray-400 hover:text-white"
+            }`}
+          >
+            {mode.toUpperCase()}
+          </button>
+        ))}
       </div>
 
-      {/* Rank Selection */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Current Rank */}
-        <div className="glass rounded-2xl p-4 border border-purple-500/20">
-          <h3 className="text-white font-semibold mb-4">Rank Atual</h3>
-          <div className="grid grid-cols-1 gap-2">
-            {ranks.map((rank) => (
-              <button
-                key={rank}
-                onClick={() => setCurrentRank(rank)}
-                className={`p-3 rounded-xl transition-all duration-300 ${
-                  currentRank === rank
-                    ? "border-2 ring-2"
-                    : "glass border border-purple-500/20 hover:border-purple-500/40"
-                }`}
-                style={currentRank === rank ? {
-                  borderColor: getRankColor(rank),
-                  boxShadow: `0 0 20px ${getRankColor(rank)}40`
-                } : {}}
-              >
-                <div className="flex items-center gap-3">
-                  <div className="relative w-12 h-12">
-                    <Image
-                      src={rankImages[rank]}
-                      alt={rank}
-                      fill
-                      className="object-contain"
-                      unoptimized
-                    />
-                  </div>
-                  <span className="text-white font-medium">{rank}</span>
+      {/* Tabs */}
+      <div className="flex gap-2 mb-6 overflow-x-auto pb-2">
+        <button
+          onClick={() => setActiveTab("rank")}
+          className={`px-4 py-2 rounded-lg font-semibold whitespace-nowrap transition-all ${
+            activeTab === "rank"
+              ? "bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-[0_0_15px_rgba(168,85,247,0.5)]"
+              : "glass text-gray-400 hover:text-white"
+          }`}
+        >
+          Subir de Rank
+        </button>
+        <button
+          onClick={() => setActiveTab("extras")}
+          className={`px-4 py-2 rounded-lg font-semibold whitespace-nowrap transition-all ${
+            activeTab === "extras"
+              ? "bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-[0_0_15px_rgba(168,85,247,0.5)]"
+              : "glass text-gray-400 hover:text-white"
+          }`}
+        >
+          Serviços Extras
+        </button>
+      </div>
+
+      {/* Tab Content */}
+      {activeTab === "rank" && (
+        <>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Current Rank */}
+            <div className="glass rounded-2xl p-4 border border-purple-500/20">
+              <h3 className="text-white font-semibold mb-4">Rank Atual</h3>
+              <div className="grid grid-cols-1 gap-2">
+                {ranks.map((rank) => (
+                  <button
+                    key={rank}
+                    onClick={() => setCurrentRank(rank)}
+                    className={`p-3 rounded-xl transition-all duration-300 ${
+                      currentRank === rank
+                        ? "border-2 ring-2"
+                        : "glass border border-purple-500/20 hover:border-purple-500/40"
+                    }`}
+                    style={currentRank === rank ? {
+                      borderColor: getRankColor(rank),
+                      boxShadow: `0 0 20px ${getRankColor(rank)}40`
+                    } : {}}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="relative w-12 h-12">
+                        <Image
+                          src={rankImages[rank]}
+                          alt={rank}
+                          fill
+                          className="object-contain"
+                          unoptimized
+                        />
+                      </div>
+                      <span className="text-white font-medium">{rank}</span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Desired Rank */}
+            <div className="glass rounded-2xl p-4 border border-purple-500/20">
+              <h3 className="text-white font-semibold mb-4">Rank Desejado</h3>
+              <div className="grid grid-cols-1 gap-2">
+                {ranks.map((rank) => (
+                  <button
+                    key={rank}
+                    onClick={() => setDesiredRank(rank)}
+                    className={`p-3 rounded-xl transition-all duration-300 ${
+                      desiredRank === rank
+                        ? "border-2 ring-2"
+                        : "glass border border-purple-500/20 hover:border-purple-500/40"
+                    }`}
+                    style={desiredRank === rank ? {
+                      borderColor: getRankColor(rank),
+                      boxShadow: `0 0 20px ${getRankColor(rank)}40`
+                    } : {}}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="relative w-12 h-12">
+                        <Image
+                          src={rankImages[rank]}
+                          alt={rank}
+                          fill
+                          className="object-contain"
+                          unoptimized
+                        />
+                      </div>
+                      <span className="text-white font-medium">{rank}</span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Modifiers - Only in Rank Up tab, NO Duo Queue for 1v1 */}
+          <div className="mt-6 pt-6 border-t border-purple-500/20">
+            <h3 className="text-white font-semibold mb-4">Modificadores</h3>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between glass-light rounded-xl p-4 border border-purple-500/10">
+                <div>
+                  <p className="text-white font-semibold">🎥 Transmissão via Discord</p>
+                  <p className="text-gray-400 text-sm">Grátis</p>
                 </div>
+                <button
+                  onClick={() => setDiscordStream(!discordStream)}
+                  className={`w-14 h-8 rounded-full p-1 transition-all duration-300 ${discordStream ? 'bg-purple-600 shadow-[0_0_15px_rgba(168,85,247,0.5)]' : 'bg-gray-700'}`}
+                >
+                  <div className={`w-6 h-6 rounded-full bg-white transition-transform duration-300 ${discordStream ? 'translate-x-6' : 'translate-x-0'}`} />
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between glass-light rounded-xl p-4 border border-purple-500/10">
+                <div>
+                  <p className="text-white font-semibold">⚡ Prioridade Express</p>
+                  <p className="text-gray-400 text-sm">Início imediato (+20%)</p>
+                </div>
+                <button
+                  onClick={() => setExpressPriority(!expressPriority)}
+                  className={`w-14 h-8 rounded-full p-1 transition-all duration-300 ${expressPriority ? 'bg-purple-600 shadow-[0_0_15px_rgba(168,85,247,0.5)]' : 'bg-gray-700'}`}
+                >
+                  <div className={`w-6 h-6 rounded-full bg-white transition-transform duration-300 ${expressPriority ? 'translate-x-6' : 'translate-x-0'}`} />
+                </button>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+
+      {activeTab === "extras" && (
+        <div className="space-y-4">
+          <h3 className="text-white font-semibold mb-4">Serviços Extras (Any Mode)</h3>
+          <div className="grid grid-cols-2 gap-4">
+            {Object.entries(extraServices).map(([service, price]) => (
+              <button
+                key={service}
+                onClick={() => setSelectedExtra(service)}
+                className={`rank-card p-4 ${selectedExtra === service ? 'selected' : ''}`}
+              >
+                <p className="text-white font-semibold">{service}</p>
+                <p className="text-purple-300">${price}</p>
               </button>
             ))}
           </div>
         </div>
-
-        {/* Desired Rank */}
-        <div className="glass rounded-2xl p-4 border border-purple-500/20">
-          <h3 className="text-white font-semibold mb-4">Rank Desejado</h3>
-          <div className="grid grid-cols-1 gap-2">
-            {ranks.map((rank) => (
-              <button
-                key={rank}
-                onClick={() => setDesiredRank(rank)}
-                className={`p-3 rounded-xl transition-all duration-300 ${
-                  desiredRank === rank
-                    ? "border-2 ring-2"
-                    : "glass border border-purple-500/20 hover:border-purple-500/40"
-                }`}
-                style={desiredRank === rank ? {
-                  borderColor: getRankColor(rank),
-                  boxShadow: `0 0 20px ${getRankColor(rank)}40`
-                } : {}}
-              >
-                <div className="flex items-center gap-3">
-                  <div className="relative w-12 h-12">
-                    <Image
-                      src={rankImages[rank]}
-                      alt={rank}
-                      fill
-                      className="object-contain"
-                      unoptimized
-                    />
-                  </div>
-                  <span className="text-white font-medium">{rank}</span>
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Modifiers */}
-      <div className="glass rounded-2xl p-4 border border-purple-500/20">
-        <h3 className="text-white font-semibold mb-4">Modificadores</h3>
-        <div className="space-y-3">
-          <div className="flex items-center justify-between glass-light rounded-xl p-4 border border-purple-500/10">
-            <div>
-              <p className="text-white font-semibold">🎮 Duo Queue</p>
-              <p className="text-gray-400 text-sm">Jogar com booster (+30%)</p>
-            </div>
-            <button
-              onClick={() => setDuoQueue(!duoQueue)}
-              className={`w-14 h-8 rounded-full p-1 transition-all duration-300 ${duoQueue ? 'bg-purple-600 shadow-[0_0_15px_rgba(168,85,247,0.5)]' : 'bg-gray-700'}`}
-            >
-              <div className={`w-6 h-6 rounded-full bg-white transition-transform duration-300 ${duoQueue ? 'translate-x-6' : 'translate-x-0'}`} />
-            </button>
-          </div>
-
-          <div className="flex items-center justify-between glass-light rounded-xl p-4 border border-purple-500/10">
-            <div>
-              <p className="text-white font-semibold">🎥 Transmissão via Discord</p>
-              <p className="text-gray-400 text-sm">Grátis</p>
-            </div>
-            <button
-              onClick={() => setDiscordStream(!discordStream)}
-              className={`w-14 h-8 rounded-full p-1 transition-all duration-300 ${discordStream ? 'bg-purple-600 shadow-[0_0_15px_rgba(168,85,247,0.5)]' : 'bg-gray-700'}`}
-            >
-              <div className={`w-6 h-6 rounded-full bg-white transition-transform duration-300 ${discordStream ? 'translate-x-6' : 'translate-x-0'}`} />
-            </button>
-          </div>
-
-          <div className="flex items-center justify-between glass-light rounded-xl p-4 border border-purple-500/10">
-            <div>
-              <p className="text-white font-semibold">⚡ Prioridade Express</p>
-              <p className="text-gray-400 text-sm">Início imediato (+20%)</p>
-            </div>
-            <button
-              onClick={() => setExpressPriority(!expressPriority)}
-              className={`w-14 h-8 rounded-full p-1 transition-all duration-300 ${expressPriority ? 'bg-purple-600 shadow-[0_0_15px_rgba(168,85,247,0.5)]' : 'bg-gray-700'}`}
-            >
-              <div className={`w-6 h-6 rounded-full bg-white transition-transform duration-300 ${expressPriority ? 'translate-x-6' : 'translate-x-0'}`} />
-            </button>
-          </div>
-        </div>
-      </div>
+      )}
 
       {/* Summary */}
       <div className="fixed bottom-0 left-0 right-0 p-4 glass border-t border-purple-500/20 shadow-[0_-10px_30px_-10px_rgba(168,85,247,0.3)]">
@@ -265,7 +309,7 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
               </span>
               <button
                 onClick={handleAddToCart}
-                disabled={!currentRank || !desiredRank || calculateTotal() === 0}
+                disabled={!calculateTotal() || calculateTotal() === 0}
                 className="btn-primary px-6 py-3 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Adicionar ao Carrinho

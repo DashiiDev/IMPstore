@@ -36,6 +36,8 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
   const [seasonRewardWins, setSeasonRewardWins] = useState("")
   const [placementMatches, setPlacementMatches] = useState("")
   const [tournamentTitle, setTournamentTitle] = useState("")
+  const [selectedTournament, setSelectedTournament] = useState("")
+  const [selectedSeasonReward, setSelectedSeasonReward] = useState("")
   
   const ranks = [
     "Bronze 1", "Bronze 2", "Bronze 3",
@@ -131,16 +133,29 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
     "Bronze 1-SSL": 210,
   }
   
-  // 1v1 Prices
+  // 1v1 Prices - Complete pricing
   const rankBoostPrices1v1 = {
-    "Bronze 1": { "Gold 1": 6 },
-    "Gold 1": { "Platinum 1": 6 },
-    "Platinum 1": { "Diamond 1": 10 },
-    "Diamond 1": { "Champion 1": 20 },
-    "Champion 1": { "Champion 2": 15 },
-    "Champion 2": { "Champion 3": 22 },
-    "Champion 3": { "Grand Champion 1": 35 },
-    "Grand Champion 1": { "SSL": "Consultar" },
+    "Bronze 1": { "Bronze 2": 1, "Bronze 3": 2, "Silver 1": 4 },
+    "Bronze 2": { "Bronze 3": 1, "Silver 1": 3 },
+    "Bronze 3": { "Silver 1": 2, "Silver 2": 3.5, "Silver 3": 5 },
+    "Silver 1": { "Silver 2": 1.5, "Silver 3": 3, "Gold 1": 6 },
+    "Silver 2": { "Silver 3": 1.5, "Gold 1": 4.5 },
+    "Silver 3": { "Gold 1": 3, "Gold 2": 4.5, "Gold 3": 7 },
+    "Gold 1": { "Gold 2": 2, "Gold 3": 4, "Platinum 1": 8 },
+    "Gold 2": { "Gold 3": 2, "Platinum 1": 6 },
+    "Gold 3": { "Platinum 1": 4, "Platinum 2": 7, "Platinum 3": 11 },
+    "Platinum 1": { "Platinum 2": 3, "Platinum 3": 6.5, "Diamond 1": 10.5 },
+    "Platinum 2": { "Platinum 3": 3.5, "Diamond 1": 7 },
+    "Platinum 3": { "Diamond 1": 4, "Diamond 2": 8.5, "Diamond 3": 13.5 },
+    "Diamond 1": { "Diamond 2": 4.5, "Diamond 3": 9.5, "Champion 1": 16.5 },
+    "Diamond 2": { "Diamond 3": 5, "Champion 1": 12 },
+    "Diamond 3": { "Champion 1": 7, "Champion 2": 15, "Champion 3": 26 },
+    "Champion 1": { "Champion 2": 8, "Champion 3": 19, "Grand Champion 1": 35 },
+    "Champion 2": { "Champion 3": 11, "Grand Champion 1": 24 },
+    "Champion 3": { "Grand Champion 1": 16, "Grand Champion 2": 41, "SSL": 116 },
+    "Grand Champion 1": { "Grand Champion 2": 25, "Grand Champion 3": 65, "SSL": 100 },
+    "Grand Champion 2": { "Grand Champion 3": 40, "SSL": 75 },
+    "Grand Champion 3": { "SSL": 35 },
   }
   
   // Division/MMR Prices
@@ -236,8 +251,20 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
         }
       }
     } else if (activeTab === "rewards") {
-      if (seasonRewardWins) {
-        basePrice = seasonRewardPrices[seasonRewardWins as keyof typeof seasonRewardPrices] || 0
+      if (selectedSeasonReward) {
+        basePrice = seasonRewardPrices[selectedSeasonReward as keyof typeof seasonRewardPrices] || 0
+      }
+    } else if (activeTab === "tournaments") {
+      if (selectedTournament) {
+        if (selectedTournament.includes("1 Win")) {
+          basePrice = 5
+        } else if (selectedTournament.includes("Bronze to Champion")) {
+          basePrice = 8
+        } else if (selectedTournament.includes("Grand Champion")) {
+          basePrice = 45
+        } else if (selectedTournament.includes("SSL")) {
+          basePrice = 75
+        }
       }
     }
 
@@ -350,22 +377,24 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
             </div>
           </div>
 
-          {/* Modifiers - Only in Rank Up tab */}
+          {/* Modifiers - Only in Rank Up tab, NO Duo Queue for 1v1 */}
           <div className="mt-6 pt-6 border-t border-purple-500/20">
             <h3 className="text-white font-semibold mb-4">Modificadores</h3>
             <div className="space-y-3">
-              <div className="flex items-center justify-between glass-light rounded-xl p-4 border border-purple-500/10">
-                <div>
-                  <p className="text-white font-semibold">🎮 Duo Queue</p>
-                  <p className="text-gray-400 text-sm">Jogar com booster (+30%)</p>
+              {gameMode !== "1v1" && (
+                <div className="flex items-center justify-between glass-light rounded-xl p-4 border border-purple-500/10">
+                  <div>
+                    <p className="text-white font-semibold">🎮 Duo Queue</p>
+                    <p className="text-gray-400 text-sm">Jogar com booster (+30%)</p>
+                  </div>
+                  <button
+                    onClick={() => setDuoQueue(!duoQueue)}
+                    className={`w-14 h-8 rounded-full p-1 transition-all duration-300 ${duoQueue ? 'bg-purple-600 shadow-[0_0_15px_rgba(168,85,247,0.5)]' : 'bg-gray-700'}`}
+                  >
+                    <div className={`w-6 h-6 rounded-full bg-white transition-transform duration-300 ${duoQueue ? 'translate-x-6' : 'translate-x-0'}`} />
+                  </button>
                 </div>
-                <button
-                  onClick={() => setDuoQueue(!duoQueue)}
-                  className={`w-14 h-8 rounded-full p-1 transition-all duration-300 ${duoQueue ? 'bg-purple-600 shadow-[0_0_15px_rgba(168,85,247,0.5)]' : 'bg-gray-700'}`}
-                >
-                  <div className={`w-6 h-6 rounded-full bg-white transition-transform duration-300 ${duoQueue ? 'translate-x-6' : 'translate-x-0'}`} />
-                </button>
-              </div>
+              )}
 
               <div className="flex items-center justify-between glass-light rounded-xl p-4 border border-purple-500/10">
                 <div>
@@ -410,9 +439,9 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
               return (
                 <button
                   key={rank}
-                  onClick={() => !isLocked && setSeasonRewardWins(rank)}
+                  onClick={() => !isLocked && setSelectedSeasonReward(rank)}
                   disabled={isLocked || false}
-                  className={`rank-card p-4 ${seasonRewardWins === rank ? 'selected' : ''} ${isLocked ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  className={`rank-card p-4 ${selectedSeasonReward === rank ? 'selected' : ''} ${isLocked ? 'opacity-50 cursor-not-allowed' : ''}`}
                 >
                   <p className="text-white font-semibold">{rank}</p>
                   <p className="text-purple-300">${price}</p>
@@ -437,7 +466,11 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
             <p className="text-gray-400 text-sm mb-3">Disponível para todos os ranks (Bronze a SSL)</p>
             <div className="grid grid-cols-2 gap-3">
               {["Bronze", "Silver", "Gold", "Platinum", "Diamond", "Champion", "GC", "SSL"].map((rank) => (
-                <button key={rank} className="rank-card p-3 text-sm">
+                <button 
+                  key={rank} 
+                  onClick={() => setSelectedTournament(`1 Win - ${rank}`)}
+                  className={`rank-card p-3 text-sm ${selectedTournament === `1 Win - ${rank}` ? 'selected' : ''}`}
+                >
                   <p className="text-white font-medium">{rank}</p>
                   <p className="text-purple-300">$5</p>
                 </button>
@@ -455,7 +488,10 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
               <div className="glass-light rounded-lg p-3 border border-green-500/30">
                 <p className="text-green-400 font-semibold mb-2">Bronze a Campeão - Verde</p>
                 <p className="text-gray-400 text-sm mb-2">Baixo valor financeiro</p>
-                <button className="rank-card p-2 w-full text-sm">
+                <button 
+                  onClick={() => setSelectedTournament("3 Wins - Bronze to Champion")}
+                  className={`rank-card p-2 w-full text-sm ${selectedTournament === "3 Wins - Bronze to Champion" ? 'selected' : ''}`}
+                >
                   <p className="text-white">$8</p>
                 </button>
               </div>
@@ -464,7 +500,10 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
               <div className="glass-light rounded-lg p-3 border border-red-500/30 shadow-[0_0_15px_rgba(239,68,68,0.3)]">
                 <p className="text-red-400 font-semibold mb-2">Grand Champion - Vermelho Brilhante</p>
                 <p className="text-gray-400 text-sm mb-2">Premium - $50-$150+ dependendo da temporada</p>
-                <button className="rank-card p-2 w-full text-sm">
+                <button 
+                  onClick={() => setSelectedTournament("3 Wins - Grand Champion")}
+                  className={`rank-card p-2 w-full text-sm ${selectedTournament === "3 Wins - Grand Champion" ? 'selected' : ''}`}
+                >
                   <p className="text-white">$45</p>
                 </button>
               </div>
@@ -473,7 +512,10 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
               <div className="glass-light rounded-lg p-3 border border-pink-500/30 shadow-[0_0_15px_rgba(236,72,153,0.3)]">
                 <p className="text-pink-400 font-semibold mb-2">Supersonic Legend - Branco Brilhante / Rosa Neon</p>
                 <p className="text-gray-400 text-sm mb-2">Ultra Premium - $100-$300+ para colecionadores</p>
-                <button className="rank-card p-2 w-full text-sm">
+                <button 
+                  onClick={() => setSelectedTournament("3 Wins - SSL")}
+                  className={`rank-card p-2 w-full text-sm ${selectedTournament === "3 Wins - SSL" ? 'selected' : ''}`}
+                >
                   <p className="text-white">$75</p>
                 </button>
               </div>
@@ -538,6 +580,28 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
                     service: "Rank Boost",
                     currentRank,
                     desiredRank,
+                    mode: gameMode,
+                    price: totalPrice,
+                    image: "/imgs/jogos/rocket_league_steam_d94b86b9da.png",
+                  })
+                } else if (activeTab === "rewards" && selectedSeasonReward && typeof totalPrice === "number" && totalPrice > 0) {
+                  addToCart({
+                    id: "",
+                    game: "rocket-league",
+                    gameName: "Rocket League",
+                    service: "Season Reward",
+                    currentRank: selectedSeasonReward,
+                    mode: gameMode,
+                    price: totalPrice,
+                    image: "/imgs/jogos/rocket_league_steam_d94b86b9da.png",
+                  })
+                } else if (activeTab === "tournaments" && selectedTournament && typeof totalPrice === "number" && totalPrice > 0) {
+                  addToCart({
+                    id: "",
+                    game: "rocket-league",
+                    gameName: "Rocket League",
+                    service: "Tournament",
+                    currentRank: selectedTournament,
                     mode: gameMode,
                     price: totalPrice,
                     image: "/imgs/jogos/rocket_league_steam_d94b86b9da.png",
