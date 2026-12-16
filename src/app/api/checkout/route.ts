@@ -5,31 +5,36 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
 
 export async function POST(req: NextRequest) {
   try {
-    const { amount, boostingDetails } = await req.json()
+    const { cart, total } = await req.json()
+
+    if (!cart || cart.length === 0) {
+      return NextResponse.json({ error: "Cart is empty" }, { status: 400 })
+    }
+
+    // Create line items from cart
+    const lineItems = cart.map((item: any) => ({
+      price_data: {
+        currency: "usd",
+        product_data: {
+          name: `${item.gameName} - ${item.service}`,
+          description: item.currentRank && item.desiredRank 
+            ? `${item.currentRank} → ${item.desiredRank}` 
+            : item.service,
+          images: item.image ? [item.image] : undefined,
+        },
+        unit_amount: Math.round(item.price * 100),
+      },
+      quantity: 1,
+    }))
 
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
-      line_items: [
-        {
-          price_data: {
-            currency: "usd",
-            product_data: {
-              name: boostingDetails.serviceName,
-              description: boostingDetails.description,
-            },
-            unit_amount: amount * 100,
-          },
-          quantity: 1,
-        },
-      ],
-      success_url: `${process.env.NEXTAUTH_URL}/success?session_id={CHECKOUT_SESSION_ID}&game=${boostingDetails.gameId}`,
-      cancel_url: `${process.env.NEXTAUTH_URL}/boosting/${boostingDetails.gameId}`,
+      line_items: lineItems,
+      success_url: `${process.env.NEXTAUTH_URL}/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${process.env.NEXTAUTH_URL}/`,
       metadata: {
-        gameId: boostingDetails.gameId,
-        currentRank: boostingDetails.currentRank,
-        desiredRank: boostingDetails.desiredRank,
-        mode: boostingDetails.mode,
-        extraService: boostingDetails.extraService || "none",
+        cartItems: JSON.stringify(cart),
+        total: total.toString(),
       },
     })
 

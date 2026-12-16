@@ -8,10 +8,36 @@ export default function CartModal({ isOpen, onClose }: { isOpen: boolean; onClos
   const { cart, removeFromCart, clearCart, cartTotal } = useCart()
   const router = useRouter()
 
-  const handleCheckout = () => {
+  const handleCheckout = async () => {
     if (cart.length === 0) return
-    // TODO: Implement checkout logic
-    alert("Checkout functionality coming soon!")
+
+    try {
+      const response = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          cart,
+          total: cartTotal,
+        }),
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        alert(data.error || "Failed to create checkout session")
+        return
+      }
+
+      const { sessionId } = data
+      const stripe = (window as any).Stripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!)
+      const { error } = await stripe.redirectToCheckout({ sessionId })
+      
+      if (error) {
+        alert(error.message || "Failed to redirect to checkout")
+      }
+    } catch (error) {
+      alert("Failed to initiate checkout")
+    }
   }
 
   if (!isOpen) return null
