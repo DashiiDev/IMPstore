@@ -126,8 +126,8 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
             onClick={() => setGameMode(mode)}
             className={`px-4 py-2 rounded-lg font-semibold transition-all ${
               gameMode === mode
-                ? "bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-[0_0_15px_rgba(168,85,247,0.5)]"
-                : "glass text-gray-400 hover:text-white"
+                ? "bg-purple-600 text-white"
+                : "bg-gray-800 text-gray-400 hover:bg-gray-700"
             }`}
           >
             {mode.toUpperCase()}
@@ -141,8 +141,8 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
           onClick={() => setActiveTab("rank")}
           className={`px-4 py-2 rounded-lg font-semibold whitespace-nowrap transition-all ${
             activeTab === "rank"
-              ? "bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-[0_0_15px_rgba(168,85,247,0.5)]"
-              : "glass text-gray-400 hover:text-white"
+              ? "bg-purple-600 text-white"
+              : "bg-gray-800 text-gray-400 hover:bg-gray-700"
           }`}
         >
           Subir de Rank
@@ -151,8 +151,8 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
           onClick={() => setActiveTab("extras")}
           className={`px-4 py-2 rounded-lg font-semibold whitespace-nowrap transition-all ${
             activeTab === "extras"
-              ? "bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-[0_0_15px_rgba(168,85,247,0.5)]"
-              : "glass text-gray-400 hover:text-white"
+              ? "bg-purple-600 text-white"
+              : "bg-gray-800 text-gray-400 hover:bg-gray-700"
           }`}
         >
           Serviços Extras
@@ -166,33 +166,24 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
             {/* Current Rank */}
             <div className="glass rounded-2xl p-4 border border-purple-500/20">
               <h3 className="text-white font-semibold mb-4">Rank Atual</h3>
-              <div className="grid grid-cols-1 gap-2">
+              <div className="grid grid-cols-4 gap-2 max-h-[400px] overflow-y-auto pr-2">
                 {ranks.map((rank) => (
                   <button
                     key={rank}
                     onClick={() => setCurrentRank(rank)}
-                    className={`p-3 rounded-xl transition-all duration-300 ${
-                      currentRank === rank
-                        ? "border-2 ring-2"
-                        : "glass border border-purple-500/20 hover:border-purple-500/40"
-                    }`}
-                    style={currentRank === rank ? {
-                      borderColor: getRankColor(rank),
-                      boxShadow: `0 0 20px ${getRankColor(rank)}40`
-                    } : {}}
+                    className={`rank-card p-2 ${currentRank === rank ? 'selected' : ''}`}
+                    style={currentRank === rank ? { borderColor: getRankColor(rank), boxShadow: `0 0 20px ${getRankColor(rank)}40` } : {}}
                   >
-                    <div className="flex items-center gap-3">
-                      <div className="relative w-12 h-12">
-                        <Image
-                          src={rankImages[rank]}
-                          alt={rank}
-                          fill
-                          className="object-contain"
-                          unoptimized
-                        />
-                      </div>
-                      <span className="text-white font-medium">{rank}</span>
+                    <div className="relative w-full aspect-square mb-1">
+                      <Image
+                        src={rankImages[rank]}
+                        alt={rank}
+                        fill
+                        className="object-contain"
+                        unoptimized
+                      />
                     </div>
+                    <p className="text-xs text-white text-center">{rank}</p>
                   </button>
                 ))}
               </div>
@@ -201,33 +192,24 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
             {/* Desired Rank */}
             <div className="glass rounded-2xl p-4 border border-purple-500/20">
               <h3 className="text-white font-semibold mb-4">Rank Desejado</h3>
-              <div className="grid grid-cols-1 gap-2">
+              <div className="grid grid-cols-4 gap-2 max-h-[400px] overflow-y-auto pr-2">
                 {ranks.map((rank) => (
                   <button
                     key={rank}
                     onClick={() => setDesiredRank(rank)}
-                    className={`p-3 rounded-xl transition-all duration-300 ${
-                      desiredRank === rank
-                        ? "border-2 ring-2"
-                        : "glass border border-purple-500/20 hover:border-purple-500/40"
-                    }`}
-                    style={desiredRank === rank ? {
-                      borderColor: getRankColor(rank),
-                      boxShadow: `0 0 20px ${getRankColor(rank)}40`
-                    } : {}}
+                    className={`rank-card p-2 ${desiredRank === rank ? 'selected' : ''}`}
+                    style={desiredRank === rank ? { borderColor: getRankColor(rank), boxShadow: `0 0 20px ${getRankColor(rank)}40` } : {}}
                   >
-                    <div className="flex items-center gap-3">
-                      <div className="relative w-12 h-12">
-                        <Image
-                          src={rankImages[rank]}
-                          alt={rank}
-                          fill
-                          className="object-contain"
-                          unoptimized
-                        />
-                      </div>
-                      <span className="text-white font-medium">{rank}</span>
+                    <div className="relative w-full aspect-square mb-1">
+                      <Image
+                        src={rankImages[rank]}
+                        alt={rank}
+                        fill
+                        className="object-contain"
+                        unoptimized
+                      />
                     </div>
+                    <p className="text-xs text-white text-center">{rank}</p>
                   </button>
                 ))}
               </div>
