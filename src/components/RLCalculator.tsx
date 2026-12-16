@@ -39,7 +39,8 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
   const [selectedTournament, setSelectedTournament] = useState("")
   const [selectedSeasonReward, setSelectedSeasonReward] = useState("")
   
-  const ranks = [
+  // Rank Atual - sem SSL
+  const currentRanks = [
     "Bronze 1", "Bronze 2", "Bronze 3",
     "Silver 1", "Silver 2", "Silver 3",
     "Gold 1", "Gold 2", "Gold 3",
@@ -47,6 +48,18 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
     "Diamond 1", "Diamond 2", "Diamond 3",
     "Champion 1", "Champion 2", "Champion 3",
     "Grand Champion 1", "Grand Champion 2", "Grand Champion 3",
+  ]
+
+  // Rank Desejado - com SSL
+  const desiredRanks = [
+    "Bronze 1", "Bronze 2", "Bronze 3",
+    "Silver 1", "Silver 2", "Silver 3",
+    "Gold 1", "Gold 2", "Gold 3",
+    "Platinum 1", "Platinum 2", "Platinum 3",
+    "Diamond 1", "Diamond 2", "Diamond 3",
+    "Champion 1", "Champion 2", "Champion 3",
+    "Grand Champion 1", "Grand Champion 2", "Grand Champion 3",
+    "SSL"
   ]
   
   const rankImages: Record<string, string> = {
@@ -327,7 +340,7 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
             <div className="glass rounded-2xl p-4 border border-purple-500/20">
               <h3 className="text-white font-semibold mb-4">Rank Atual</h3>
               <div className="grid grid-cols-4 gap-2 max-h-[400px] overflow-y-auto pr-2">
-                {ranks.map((rank) => (
+                {currentRanks.map((rank) => (
                   <button
                     key={rank}
                     onClick={() => setCurrentRank(rank)}
@@ -353,7 +366,7 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
             <div className="glass rounded-2xl p-4 border border-purple-500/20">
               <h3 className="text-white font-semibold mb-4">Rank Desejado</h3>
               <div className="grid grid-cols-4 gap-2 max-h-[400px] overflow-y-auto pr-2">
-                {ranks.map((rank) => (
+                {desiredRanks.map((rank) => (
                   <button
                     key={rank}
                     onClick={() => setDesiredRank(rank)}

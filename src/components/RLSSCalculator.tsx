@@ -18,9 +18,14 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
   const [expressPriority, setExpressPriority] = useState(false)
   const [selectedExtra, setSelectedExtra] = useState("")
 
-  // RLSS Ranks sem "V" - Bronze, Silver, Gold, Platinum, Diamond, Champion (sem GC no Rank Atual)
-  const ranks = [
+  // Rank Atual - sem Grand Champion
+  const currentRanks = [
     "Bronze", "Silver", "Gold", "Platinum", "Diamond", "Champion"
+  ]
+
+  // Rank Desejado - com Grand Champion
+  const desiredRanks = [
+    "Bronze", "Silver", "Gold", "Platinum", "Diamond", "Champion", "Grand Champion"
   ]
 
   const rankImages: Record<string, string> = {
@@ -167,7 +172,7 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
             <div className="glass rounded-2xl p-4 border border-purple-500/20">
               <h3 className="text-white font-semibold mb-4">Rank Atual</h3>
               <div className="grid grid-cols-4 gap-2 max-h-[400px] overflow-y-auto pr-2">
-                {ranks.map((rank) => (
+                {currentRanks.map((rank) => (
                   <button
                     key={rank}
                     onClick={() => setCurrentRank(rank)}
@@ -193,7 +198,7 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
             <div className="glass rounded-2xl p-4 border border-purple-500/20">
               <h3 className="text-white font-semibold mb-4">Rank Desejado</h3>
               <div className="grid grid-cols-4 gap-2 max-h-[400px] overflow-y-auto pr-2">
-                {ranks.map((rank) => (
+                {desiredRanks.map((rank) => (
                   <button
                     key={rank}
                     onClick={() => setDesiredRank(rank)}
