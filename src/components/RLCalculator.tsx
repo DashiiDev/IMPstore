@@ -47,7 +47,6 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
     "Diamond 1", "Diamond 2", "Diamond 3",
     "Champion 1", "Champion 2", "Champion 3",
     "Grand Champion 1", "Grand Champion 2", "Grand Champion 3",
-    "SSL"
   ]
   
   const rankImages: Record<string, string> = {

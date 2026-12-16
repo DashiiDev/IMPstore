@@ -18,9 +18,9 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
   const [expressPriority, setExpressPriority] = useState(false)
   const [selectedExtra, setSelectedExtra] = useState("")
 
-  // RLSS Ranks sem "V" - Bronze, Silver, Gold, Platinum, Diamond, Champion, Grand Champion
+  // RLSS Ranks sem "V" - Bronze, Silver, Gold, Platinum, Diamond, Champion (sem GC no Rank Atual)
   const ranks = [
-    "Bronze", "Silver", "Gold", "Platinum", "Diamond", "Champion", "Grand Champion"
+    "Bronze", "Silver", "Gold", "Platinum", "Diamond", "Champion"
   ]
 
   const rankImages: Record<string, string> = {
