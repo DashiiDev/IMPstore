@@ -8,7 +8,6 @@ import Image from "next/image"
 export default function CartModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const { cart, removeFromCart, clearCart, cartTotal } = useCart()
   const router = useRouter()
-  const [paymentMethod, setPaymentMethod] = useState<"card" | "pix" | "link">("card")
 
   const handleCheckout = async () => {
     if (cart.length === 0) return
@@ -20,7 +19,6 @@ export default function CartModal({ isOpen, onClose }: { isOpen: boolean; onClos
         body: JSON.stringify({
           cart,
           total: cartTotal,
-          paymentMethod,
         }),
       })
 
@@ -95,44 +93,6 @@ export default function CartModal({ isOpen, onClose }: { isOpen: boolean; onClos
                   ${cartTotal.toFixed(2)}
                 </span>
               </div>
-
-              {/* Payment Method Selection */}
-              <div className="mb-4">
-                <p className="text-gray-400 text-sm mb-2">Forma de Pagamento</p>
-                <div className="grid grid-cols-3 gap-2">
-                  <button
-                    onClick={() => setPaymentMethod("card")}
-                    className={`p-3 rounded-xl border ${
-                      paymentMethod === "card"
-                        ? "border-purple-500 bg-purple-500/20"
-                        : "border-purple-500/20 glass hover:bg-purple-500/10"
-                    } transition-all`}
-                  >
-                    <p className="text-white text-sm font-medium">💳 Cartões</p>
-                  </button>
-                  <button
-                    onClick={() => setPaymentMethod("pix")}
-                    className={`p-3 rounded-xl border ${
-                      paymentMethod === "pix"
-                        ? "border-purple-500 bg-purple-500/20"
-                        : "border-purple-500/20 glass hover:bg-purple-500/10"
-                    } transition-all`}
-                  >
-                    <p className="text-white text-sm font-medium">🟣 PIX</p>
-                  </button>
-                  <button
-                    onClick={() => setPaymentMethod("link")}
-                    className={`p-3 rounded-xl border ${
-                      paymentMethod === "link"
-                        ? "border-purple-500 bg-purple-500/20"
-                        : "border-purple-500/20 glass hover:bg-purple-500/10"
-                    } transition-all`}
-                  >
-                    <p className="text-white text-sm font-medium">🔗 Link</p>
-                  </button>
-                </div>
-              </div>
-
               <div className="flex gap-4">
                 <button onClick={clearCart} className="flex-1 py-3 rounded-xl glass hover:bg-red-600/20 text-white transition-colors">
                   Clear Cart
