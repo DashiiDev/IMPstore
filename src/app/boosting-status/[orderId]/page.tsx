@@ -5,7 +5,7 @@ import { useSession } from "next-auth/react"
 import { useRouter, useParams } from "next/navigation"
 import Image from "next/image"
 import { supabase } from "@/lib/supabase"
-import { calculateProgress, rankOrder, rlRankOrder, rlssRankOrder, getRankImage } from "@/lib/ranks"
+import { calculateProgress, calculateRLProgress, calculateRLSSProgress, rankOrder, rlRankOrder, rlssRankOrder, getRankImage } from "@/lib/ranks"
 
 interface Message {
   id: string
@@ -82,7 +82,8 @@ export default function BoostingStatusPage() {
       
       // Calculate initial progress with division
       if (details.currentRank && details.desiredRank) {
-        setProgress(calculateProgress(details.currentRank, details.currentRank, details.desiredRank, details.currentDivision || 1))
+        const progressFn = game === "rocket-league" ? calculateRLProgress : calculateRLSSProgress
+        setProgress(progressFn(details.currentRank, details.currentRank, details.desiredRank, details.currentDivision || 1))
       }
     }
 
@@ -167,7 +168,8 @@ export default function BoostingStatusPage() {
           
           // Recalculate progress with division
           if (updatedChat.initial_rank && updatedChat.current_rank && updatedChat.desired_rank) {
-            const calculatedProgress = calculateProgress(
+            const progressFn = game === "rocket-league" ? calculateRLProgress : calculateRLSSProgress
+            const calculatedProgress = progressFn(
               updatedChat.initial_rank,
               updatedChat.current_rank,
               updatedChat.desired_rank,
@@ -213,7 +215,8 @@ export default function BoostingStatusPage() {
         
         // Calculate progress if we have all data
         if (existingChat.initial_rank && existingChat.current_rank && existingChat.desired_rank) {
-          const calculatedProgress = calculateProgress(
+          const progressFn = game === "rocket-league" ? calculateRLProgress : calculateRLSSProgress
+          const calculatedProgress = progressFn(
             existingChat.initial_rank,
             existingChat.current_rank,
             existingChat.desired_rank
@@ -330,7 +333,8 @@ export default function BoostingStatusPage() {
   const handleProgressUpdate = async (percentage: number, rank: string, division: number) => {
     if (!supabase) return
 
-    const actualProgress = calculateProgress(initialRank, rank, desiredRank, division)
+    const progressFn = game === "rocket-league" ? calculateRLProgress : calculateRLSSProgress
+    const actualProgress = progressFn(initialRank, rank, desiredRank, division)
 
     // Update chat table
     await supabase.from('chats').update({
@@ -547,9 +551,10 @@ export default function BoostingStatusPage() {
                     onChange={(e) => setCurrentDivision(Number(e.target.value))}
                     className="w-full bg-[#2b2d31] text-white px-4 py-3 rounded-lg border border-[#404249] focus:border-purple-500 focus:outline-none"
                   >
-                    {[1, 2, 3, 4, 5].map(div => (
-                      <option key={div} value={div}>Division {div}</option>
-                    ))}
+                    {game === "rocket-league" 
+                      ? [1, 2, 3].map(div => <option key={div} value={div}>Division {div}</option>)
+                      : [1, 2, 3, 4, 5].map(div => <option key={div} value={div}>Division {div}</option>)
+                    }
                   </select>
                 </div>
 

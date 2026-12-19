@@ -99,39 +99,73 @@ export const normalizeRankName = (rankName: string): string => {
   return rankName
 }
 
-// Calculate progress percentage considering rank + division
-export const calculateProgress = (initialRank: string, currentRank: string, desiredRank: string, currentDivision: number = 1) => {
-  const normalizedCurrent = normalizeRankName(currentRank)
-  const normalizedDesired = normalizeRankName(desiredRank)
-  const normalizedInitial = normalizeRankName(initialRank)
+// Calculate progress percentage for Rocket League (divisions 1-3, goes to SSL)
+export const calculateRLProgress = (initialRank: string, currentRank: string, desiredRank: string, currentDivision: number = 1) => {
+  const currentIndex = rlRankOrder.indexOf(currentRank)
+  const desiredIndex = rlRankOrder.indexOf(desiredRank)
+  const initialIndex = rlRankOrder.indexOf(initialRank)
   
-  const currentIndex = rankOrder.indexOf(normalizedCurrent)
-  const desiredIndex = rankOrder.indexOf(normalizedDesired)
+  console.log('RL Progress calculation:', { initialRank, currentRank, desiredRank, currentDivision, currentIndex, desiredIndex, initialIndex })
   
-  console.log('Progress calculation:', { initialRank, currentRank, desiredRank, currentDivision, currentIndex, desiredIndex })
-  
-  if (currentIndex === -1 || desiredIndex === -1) {
-    console.log('Invalid rank index')
+  if (currentIndex === -1 || desiredIndex === -1 || initialIndex === -1) {
+    console.log('Invalid rank index for RL')
     return 0
   }
-  if (desiredIndex <= currentIndex) return 100 // Already at or past desired rank
+  if (desiredIndex <= currentIndex) return 100
   
-  // Calculate with division
-  const currentTotalValue = currentIndex * 5 + currentDivision
-  const desiredTotalValue = desiredIndex * 5 + 5 // Assume division 5 for desired
-  const initialTotalValue = rankOrder.indexOf(normalizedInitial) * 5 + 1
+  // RL has 3 divisions per rank (1, 2, 3)
+  const currentTotalValue = currentIndex * 3 + currentDivision
+  const desiredTotalValue = desiredIndex * 3 + 3 // Assume division 3 for desired
+  const initialTotalValue = initialIndex * 3 + 1
   
   const totalSteps = desiredTotalValue - initialTotalValue
   const currentSteps = currentTotalValue - initialTotalValue
   
-  console.log('Progress values:', { currentTotalValue, desiredTotalValue, initialTotalValue, totalSteps, currentSteps })
+  console.log('RL Progress values:', { currentTotalValue, desiredTotalValue, initialTotalValue, totalSteps, currentSteps })
   
   if (currentSteps <= 0) return 0
   if (currentSteps >= totalSteps) return 100
   
   const percentage = Math.round((currentSteps / totalSteps) * 100)
-  console.log('Calculated percentage:', percentage)
+  console.log('RL Calculated percentage:', percentage)
   return percentage
+}
+
+// Calculate progress percentage for RLSS (divisions 1-5, goes to Grand Champion)
+export const calculateRLSSProgress = (initialRank: string, currentRank: string, desiredRank: string, currentDivision: number = 1) => {
+  const currentIndex = rlssRankOrder.indexOf(currentRank)
+  const desiredIndex = rlssRankOrder.indexOf(desiredRank)
+  const initialIndex = rlssRankOrder.indexOf(initialRank)
+  
+  console.log('RLSS Progress calculation:', { initialRank, currentRank, desiredRank, currentDivision, currentIndex, desiredIndex, initialIndex })
+  
+  if (currentIndex === -1 || desiredIndex === -1 || initialIndex === -1) {
+    console.log('Invalid rank index for RLSS')
+    return 0
+  }
+  if (desiredIndex <= currentIndex) return 100
+  
+  // RLSS has 5 divisions per rank (1, 2, 3, 4, 5)
+  const currentTotalValue = currentIndex * 5 + currentDivision
+  const desiredTotalValue = desiredIndex * 5 + 5 // Assume division 5 for desired
+  const initialTotalValue = initialIndex * 5 + 1
+  
+  const totalSteps = desiredTotalValue - initialTotalValue
+  const currentSteps = currentTotalValue - initialTotalValue
+  
+  console.log('RLSS Progress values:', { currentTotalValue, desiredTotalValue, initialTotalValue, totalSteps, currentSteps })
+  
+  if (currentSteps <= 0) return 0
+  if (currentSteps >= totalSteps) return 100
+  
+  const percentage = Math.round((currentSteps / totalSteps) * 100)
+  console.log('RLSS Calculated percentage:', percentage)
+  return percentage
+}
+
+// Calculate progress percentage considering rank + division (deprecated - use calculateRLProgress or calculateRLSSProgress)
+export const calculateProgress = (initialRank: string, currentRank: string, desiredRank: string, currentDivision: number = 1) => {
+  return calculateRLProgress(initialRank, currentRank, desiredRank, currentDivision)
 }
 
 // Get rank image by name and game
