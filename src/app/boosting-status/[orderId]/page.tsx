@@ -59,6 +59,8 @@ export default function BoostingStatusPage() {
   const [showCompleteModal, setShowCompleteModal] = useState(false)
   const [isBooster, setIsBooster] = useState(false)
   const [serviceDescription, setServiceDescription] = useState("")
+  const [tournamentProgress, setTournamentProgress] = useState(0)
+  const [seasonRewardProgress, setSeasonRewardProgress] = useState(0)
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   // Use correct rank order based on game
