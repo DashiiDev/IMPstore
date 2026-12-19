@@ -113,7 +113,7 @@ export async function POST(req: NextRequest) {
               .insert({
                 chat_id: chatId,
                 sender_name: "System",
-                text: `🎮 **Order Created**\n\nService: ${item.service}${currentRank && desiredRank ? `\nFrom: ${currentRank}\nTo: ${desiredRank}` : ""}\nPrice: $${item.price.toFixed(2)}${progressionText}`,
+                text: `🎮 **Order Created**\n\nService: ${item.service}\n${currentRank && desiredRank ? `From: ${currentRank}\nTo: ${desiredRank}\n` : ""}Price: $${item.price.toFixed(2)}${progressionText}`,
                 created_at: new Date().toISOString(),
               })
 
