@@ -5,7 +5,7 @@ import { useSession } from "next-auth/react"
 import { useRouter, useParams } from "next/navigation"
 import Image from "next/image"
 import { supabase } from "@/lib/supabase"
-import { calculateProgress, rankOrder, getRankImage } from "@/lib/ranks"
+import { calculateProgress, rankOrder, rlRankOrder, rlssRankOrder, getRankImage } from "@/lib/ranks"
 
 interface Message {
   id: string
@@ -61,7 +61,8 @@ export default function BoostingStatusPage() {
   const [serviceDescription, setServiceDescription] = useState("")
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
-  const ranks = rankOrder
+  // Use correct rank order based on game
+  const ranks = game === "rocket-league" ? rlRankOrder : rlssRankOrder
 
   useEffect(() => {
     // Only run on client

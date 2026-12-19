@@ -67,16 +67,31 @@ export const gamesData: Record<string, { name: string; ranks: RankData[] }> = {
   }
 }
 
+// Rank order for progress calculation (RL)
+export const rlRankOrder = [
+  "Bronze 1", "Bronze 2", "Bronze 3",
+  "Silver 1", "Silver 2", "Silver 3",
+  "Gold 1", "Gold 2", "Gold 3",
+  "Platinum 1", "Platinum 2", "Platinum 3",
+  "Diamond 1", "Diamond 2", "Diamond 3",
+  "Champion 1", "Champion 2", "Champion 3",
+  "Grand Champion 1", "Grand Champion 2", "Grand Champion 3",
+  "SSL"
+]
+
 // Rank order for progress calculation (RLSS)
-export const rankOrder = [
+export const rlssRankOrder = [
   "Bronze 1", "Bronze 2", "Bronze 3", "Bronze 4", "Bronze 5",
   "Silver 1", "Silver 2", "Silver 3", "Silver 4", "Silver 5",
   "Gold 1", "Gold 2", "Gold 3", "Gold 4", "Gold 5",
   "Platinum 1", "Platinum 2", "Platinum 3", "Platinum 4", "Platinum 5",
   "Diamond 1", "Diamond 2", "Diamond 3", "Diamond 4", "Diamond 5",
   "Champion 1", "Champion 2", "Champion 3", "Champion 4", "Champion 5",
-  "Grand Champion", "GC"
+  "Grand Champion"
 ]
+
+// Deprecated - use rlRankOrder or rlssRankOrder instead
+export const rankOrder = rlRankOrder
 
 // Normalize rank name (GC -> Grand Champion)
 export const normalizeRankName = (rankName: string): string => {
