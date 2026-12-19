@@ -17,6 +17,7 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
   const [discordStream, setDiscordStream] = useState(false)
   const [expressPriority, setExpressPriority] = useState(false)
   const [selectedExtra, setSelectedExtra] = useState("")
+  const [fixedRankPrice, setFixedRankPrice] = useState(0) // Fixed price from rank boost
 
   // Rank Atual - sem Grand Champion
   const currentRanks = [
@@ -66,7 +67,7 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
       "Diamond": { "Champion": 2, "Grand Champion": 8 },
       "Champion": { "Grand Champion": 6 },
     },
-    "Hoops": {
+    "Heatseeker": {
       "Bronze": { "Silver": 0, "Gold": 0, "Platinum": 4, "Diamond": 6, "Champion": 8, "Grand Champion": 14 },
       "Silver": { "Gold": 0, "Platinum": 4, "Diamond": 6, "Champion": 8, "Grand Champion": 12 },
       "Gold": { "Platinum": 2, "Diamond": 4, "Champion": 6, "Grand Champion": 10 },
@@ -89,6 +90,12 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
       const modePrices = rlssPrices[gameMode as keyof typeof rlssPrices]
       if (!modePrices || !modePrices[currentRank as keyof typeof modePrices]) return 0
       const price = modePrices[currentRank as keyof typeof modePrices][desiredRank as keyof typeof modePrices[keyof typeof modePrices]]
+      
+      // Update fixed rank price
+      if (typeof price === "number") {
+        setFixedRankPrice(price)
+      }
+      
       return typeof price === "number" ? price : 0
     } else if (activeTab === "extras") {
       return extraServices[selectedExtra as keyof typeof extraServices] || 0
@@ -120,9 +127,14 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
   const calculatePackagePrice = () => {
     let total = 0
 
+    // Use fixed rank price if set, otherwise calculate
+    const rankPrice = fixedRankPrice > 0 ? fixedRankPrice : (currentRank && desiredRank ? calculatePrice() : 0)
+
     // Rank boost price
     if (currentRank && desiredRank && activeTab === "rank") {
-      total += calculatePrice()
+      if (typeof rankPrice === "number") {
+        total += rankPrice
+      }
     }
 
     // Extra service price
@@ -161,7 +173,7 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
     <div className="glass rounded-2xl p-6 pb-32 border border-purple-500/20 shadow-[0_10px_30px_-10px_rgba(168,85,247,0.15)]">
       {/* Game Mode Selector */}
       <div className="flex gap-2 mb-6">
-        {["1s", "2s", "Hoops"].map((mode) => (
+        {["1s", "2s", "Heatseeker"].map((mode) => (
           <button
             key={mode}
             onClick={() => setGameMode(mode)}
