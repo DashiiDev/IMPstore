@@ -125,11 +125,13 @@ export const normalizeRankName = (rankName: string): string => {
 
 // Calculate progress percentage for Rocket League (divisions 1-4, goes to SSL)
 export const calculateRLProgress = (initialRank: string, currentRank: string, desiredRank: string, currentDivision: number = 1) => {
+  console.log('RL Progress inputs:', { initialRank, currentRank, desiredRank, currentDivision })
+  
   const currentIndex = rlRankOrder.indexOf(currentRank)
   const desiredIndex = rlRankOrder.indexOf(desiredRank)
   const initialIndex = rlRankOrder.indexOf(initialRank)
   
-  console.log('RL Progress calculation:', { initialRank, currentRank, desiredRank, currentDivision, currentIndex, desiredIndex, initialIndex })
+  console.log('RL Progress indices:', { currentIndex, desiredIndex, initialIndex })
   
   if (currentIndex === -1 || desiredIndex === -1 || initialIndex === -1) {
     console.log('Invalid rank index for RL')
