@@ -484,6 +484,12 @@ export default function BoostingStatusPage() {
 
             {orderStatus === "active" && (
               <div className="space-y-6">
+                {/* Game Title */}
+                <div className="text-center">
+                  <h3 className="text-lg font-bold text-white mb-2">{getGameName(game)}</h3>
+                  <p className="text-gray-400 text-sm">Boost Progress</p>
+                </div>
+
                 {/* Progress Bar with Rank Images */}
                 <div className="flex items-center gap-4">
                   {/* Current Rank Image */}
