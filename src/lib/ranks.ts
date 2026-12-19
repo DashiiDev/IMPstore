@@ -26,7 +26,11 @@ export const gamesData: Record<string, { name: string; ranks: RankData[] }> = {
       { name: "Champion 1", image: "/imgs/ranks/rl/Champion 1.png", value: 16 },
       { name: "Champion 2", image: "/imgs/ranks/rl/Champion 2.png", value: 17 },
       { name: "Champion 3", image: "/imgs/ranks/rl/Champion 3.png", value: 18 },
-      { name: "Grand Champion", image: "/imgs/ranks/rl/GC.png", value: 19 },
+      { name: "Grand Champion 1", image: "/imgs/ranks/rl/GC 1 RL.png", value: 19 },
+      { name: "Grand Champion 2", image: "/imgs/ranks/rl/GC 2 RL.png", value: 20 },
+      { name: "Grand Champion 3", image: "/imgs/ranks/rl/GC 3 RL.png", value: 21 },
+      { name: "Grand Champion", image: "/imgs/ranks/rl/GC.png", value: 22 },
+      { name: "SSL", image: "/imgs/ranks/rl/SSL RL.png", value: 23 },
     ]
   },
   "rocket-league-sideswipe": {
