@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import Image from "next/image"
 import { useCart } from "@/contexts/CartContext"
 
@@ -90,18 +90,25 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
       const modePrices = rlssPrices[gameMode as keyof typeof rlssPrices]
       if (!modePrices || !modePrices[currentRank as keyof typeof modePrices]) return 0
       const price = modePrices[currentRank as keyof typeof modePrices][desiredRank as keyof typeof modePrices[keyof typeof modePrices]]
-      
-      // Update fixed rank price
-      if (typeof price === "number") {
-        setFixedRankPrice(price)
-      }
-      
       return typeof price === "number" ? price : 0
     } else if (activeTab === "extras") {
       return extraServices[selectedExtra as keyof typeof extraServices] || 0
     }
     return 0
   }
+
+  // Update fixed rank price when rank selection changes
+  useEffect(() => {
+    if (activeTab === "rank" && currentRank && desiredRank && currentRank !== desiredRank) {
+      const modePrices = rlssPrices[gameMode as keyof typeof rlssPrices]
+      if (modePrices && modePrices[currentRank as keyof typeof modePrices]) {
+        const price = modePrices[currentRank as keyof typeof modePrices][desiredRank as keyof typeof modePrices[keyof typeof modePrices]]
+        if (typeof price === "number") {
+          setFixedRankPrice(price)
+        }
+      }
+    }
+  }, [currentRank, desiredRank, gameMode, activeTab])
 
   // Generate package description for booster
   const generatePackageDescription = () => {

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import Image from "next/image"
 import { useCart } from "@/contexts/CartContext"
 
@@ -238,6 +238,55 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
     "Grand Champion": 20,
   }
   
+  // Update fixed rank price when rank selection changes
+  useEffect(() => {
+    if (activeTab === "rank" && currentRank && desiredRank) {
+      const prices = gameMode === "1v1" ? rankBoostPrices1v1 : rankBoostPrices2v2
+      let basePrice = 0
+
+      if (gameMode === "1v1") {
+        const currentPrices = prices[currentRank as keyof typeof prices]
+        if (currentPrices) {
+          const price = currentPrices[desiredRank as keyof typeof currentPrices]
+          if (typeof price === "number") {
+            basePrice = price
+          }
+        }
+      } else {
+        const rankOrder = [
+          "Bronze 1", "Bronze 2", "Bronze 3",
+          "Silver 1", "Silver 2", "Silver 3",
+          "Gold 1", "Gold 2", "Gold 3",
+          "Platinum 1", "Platinum 2", "Platinum 3",
+          "Diamond 1", "Diamond 2", "Diamond 3",
+          "Champion 1", "Champion 2", "Champion 3",
+          "Grand Champion 1", "Grand Champion 2", "Grand Champion 3",
+          "SSL"
+        ]
+
+        const currentIndex = rankOrder.indexOf(currentRank)
+        const desiredIndex = rankOrder.indexOf(desiredRank)
+
+        if (currentIndex !== -1 && desiredIndex !== -1 && currentIndex < desiredIndex) {
+          for (let i = currentIndex; i < desiredIndex; i++) {
+            const fromRank = rankOrder[i]
+            const toRank = rankOrder[i + 1]
+            const stepPrices = prices[fromRank as keyof typeof prices]
+            if (stepPrices) {
+              const stepPrice = stepPrices[toRank as keyof typeof stepPrices]
+              if (typeof stepPrice === "number") {
+                basePrice += stepPrice
+              }
+            }
+          }
+        }
+      }
+
+      setFixedRankPrice(basePrice)
+    }
+  }, [currentRank, desiredRank, gameMode, activeTab])
+
+  
   const calculatePrice = () => {
     let basePrice = 0
     let appliedPackage = ""
@@ -299,9 +348,6 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
           }
         }
       }
-      
-      // Update fixed rank price when in rank tab
-      setFixedRankPrice(basePrice)
     } else if (activeTab === "rewards") {
       if (selectedSeasonReward) {
         basePrice = seasonRewardPrices[selectedSeasonReward as keyof typeof seasonRewardPrices] || 0
