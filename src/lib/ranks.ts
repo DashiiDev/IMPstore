@@ -97,9 +97,29 @@ export const rlssRankOrder = [
 // Deprecated - use rlRankOrder or rlssRankOrder instead
 export const rankOrder = rlRankOrder
 
-// Normalize rank name (GC -> Grand Champion)
+// Normalize rank name (GC -> Grand Champion, Champion 5 -> Champion 3, etc.)
 export const normalizeRankName = (rankName: string): string => {
+  if (!rankName) return ""
+  
+  // Normalize GC to Grand Champion
   if (rankName === "GC") return "Grand Champion"
+  
+  // Normalize Champion 5 to Champion 3 (RL max division is 4, but Champion max is 3)
+  if (rankName === "Champion 5") return "Champion 3"
+  if (rankName === "Champion 4") return "Champion 3"
+  
+  // Normalize other high divisions for RL
+  if (rankName.includes("Bronze 4")) return "Bronze 3"
+  if (rankName.includes("Bronze 5")) return "Bronze 3"
+  if (rankName.includes("Silver 4")) return "Silver 3"
+  if (rankName.includes("Silver 5")) return "Silver 3"
+  if (rankName.includes("Gold 4")) return "Gold 3"
+  if (rankName.includes("Gold 5")) return "Gold 3"
+  if (rankName.includes("Platinum 4")) return "Platinum 3"
+  if (rankName.includes("Platinum 5")) return "Platinum 3"
+  if (rankName.includes("Diamond 4")) return "Diamond 3"
+  if (rankName.includes("Diamond 5")) return "Diamond 3"
+  
   return rankName
 }
 

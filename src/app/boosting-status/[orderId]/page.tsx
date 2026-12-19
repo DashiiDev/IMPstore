@@ -5,7 +5,7 @@ import { useSession } from "next-auth/react"
 import { useRouter, useParams } from "next/navigation"
 import Image from "next/image"
 import { supabase } from "@/lib/supabase"
-import { calculateProgress, calculateRLProgress, calculateRLSSProgress, rankOrder, rlRankOrder, rlssRankOrder, getRankImage } from "@/lib/ranks"
+import { calculateProgress, calculateRLProgress, calculateRLSSProgress, rankOrder, rlRankOrder, rlssRankOrder, getRankImage, normalizeRankName } from "@/lib/ranks"
 
 interface Message {
   id: string
@@ -157,12 +157,12 @@ export default function BoostingStatusPage() {
           console.log('Chat updated:', payload)
           const updatedChat = payload.new as any
           
-          // Update progress data from chat
-          if (updatedChat.current_rank) setCurrentRank(updatedChat.current_rank)
-          if (updatedChat.desired_rank) setDesiredRank(updatedChat.desired_rank)
+          // Update progress data from chat with normalization
+          if (updatedChat.current_rank) setCurrentRank(normalizeRankName(updatedChat.current_rank))
+          if (updatedChat.desired_rank) setDesiredRank(normalizeRankName(updatedChat.desired_rank))
           if (updatedChat.current_division) setCurrentDivision(updatedChat.current_division)
           if (updatedChat.current_progress !== null) setCurrentProgress(updatedChat.current_progress)
-          if (updatedChat.initial_rank) setInitialRank(updatedChat.initial_rank)
+          if (updatedChat.initial_rank) setInitialRank(normalizeRankName(updatedChat.initial_rank))
           if (updatedChat.status) setOrderStatus(updatedChat.status)
           if (updatedChat.service_description) setServiceDescription(updatedChat.service_description)
           
@@ -170,9 +170,9 @@ export default function BoostingStatusPage() {
           if (updatedChat.initial_rank && updatedChat.current_rank && updatedChat.desired_rank) {
             const progressFn = game === "rocket-league" ? calculateRLProgress : calculateRLSSProgress
             const calculatedProgress = progressFn(
-              updatedChat.initial_rank,
-              updatedChat.current_rank,
-              updatedChat.desired_rank,
+              normalizeRankName(updatedChat.initial_rank),
+              normalizeRankName(updatedChat.current_rank),
+              normalizeRankName(updatedChat.desired_rank),
               updatedChat.current_division || 1
             )
             setProgress(calculatedProgress)
@@ -205,21 +205,21 @@ export default function BoostingStatusPage() {
 
       if (existingChat) {
         setOrderStatus(existingChat.status as "pending" | "active" | "completed")
-        // Load progress data from chat
-        if (existingChat.current_rank) setCurrentRank(existingChat.current_rank)
-        if (existingChat.desired_rank) setDesiredRank(existingChat.desired_rank)
+        // Load progress data from chat with normalization
+        if (existingChat.current_rank) setCurrentRank(normalizeRankName(existingChat.current_rank))
+        if (existingChat.desired_rank) setDesiredRank(normalizeRankName(existingChat.desired_rank))
         if (existingChat.current_division) setCurrentDivision(existingChat.current_division)
         if (existingChat.current_progress !== null) setCurrentProgress(existingChat.current_progress)
-        if (existingChat.initial_rank) setInitialRank(existingChat.initial_rank)
+        if (existingChat.initial_rank) setInitialRank(normalizeRankName(existingChat.initial_rank))
         if (existingChat.service_description) setServiceDescription(existingChat.service_description)
         
         // Calculate progress if we have all data
         if (existingChat.initial_rank && existingChat.current_rank && existingChat.desired_rank) {
           const progressFn = game === "rocket-league" ? calculateRLProgress : calculateRLSSProgress
           const calculatedProgress = progressFn(
-            existingChat.initial_rank,
-            existingChat.current_rank,
-            existingChat.desired_rank
+            normalizeRankName(existingChat.initial_rank),
+            normalizeRankName(existingChat.current_rank),
+            normalizeRankName(existingChat.desired_rank)
           )
           setProgress(calculatedProgress)
         }
