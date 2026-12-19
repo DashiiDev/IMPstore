@@ -517,11 +517,33 @@ export default function BoostingStatusPage() {
                   </div>
                 </div>
 
-                {/* Current Rank */}
+                {/* Current Rank Selector */}
                 <div className="bg-[#1a1a1a] rounded-lg p-4">
                   <p className="text-gray-400 text-sm mb-2">Current Rank</p>
-                  <p className="text-white font-semibold text-lg">{currentRank || "Not started"}</p>
+                  <select
+                    value={currentRank}
+                    onChange={(e) => setCurrentRank(e.target.value)}
+                    className="w-full bg-[#2b2d31] text-white px-4 py-3 rounded-lg border border-[#404249] focus:border-purple-500 focus:outline-none mb-2"
+                  >
+                    {ranks.map(rank => (
+                      <option key={rank} value={rank}>{rank}</option>
+                    ))}
+                  </select>
                   <p className="text-gray-500 text-xs">Div {currentDivision} • {currentProgress}%</p>
+                </div>
+
+                {/* Division Selector */}
+                <div className="bg-[#1a1a1a] rounded-lg p-4">
+                  <p className="text-gray-400 text-sm mb-2">Division</p>
+                  <select
+                    value={currentDivision}
+                    onChange={(e) => setCurrentDivision(Number(e.target.value))}
+                    className="w-full bg-[#2b2d31] text-white px-4 py-3 rounded-lg border border-[#404249] focus:border-purple-500 focus:outline-none"
+                  >
+                    {[1, 2, 3, 4, 5].map(div => (
+                      <option key={div} value={div}>Division {div}</option>
+                    ))}
+                  </select>
                 </div>
 
                 {/* Desired Rank */}
@@ -533,8 +555,8 @@ export default function BoostingStatusPage() {
                 {(userRole === "booster" || userRole === "dev") && (
                   <div className="space-y-2">
                     <button
-                      onClick={() => setShowProgressSelector(!showProgressSelector)}
-                      className="w-full py-3 bg-[#2b2d31] hover:bg-[#404249] text-white rounded-lg font-semibold transition-colors"
+                      onClick={() => handleProgressUpdate(progress, currentRank, currentDivision)}
+                      className="w-full py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white rounded-lg font-semibold transition-colors"
                     >
                       Update Progress
                     </button>
@@ -546,41 +568,6 @@ export default function BoostingStatusPage() {
                         Concluir Impulso
                       </button>
                     )}
-                  </div>
-                )}
-
-                {showProgressSelector && (
-                  <div className="space-y-4">
-                    <div>
-                      <label className="text-gray-400 text-sm mb-2 block">Current Rank</label>
-                      <select
-                        value={currentRank}
-                        onChange={(e) => setCurrentRank(e.target.value)}
-                        className="w-full bg-[#1a1a1a] text-white px-4 py-2 rounded-lg border border-[#404249] focus:border-purple-500 focus:outline-none"
-                      >
-                        {ranks.map(rank => (
-                          <option key={rank} value={rank}>{rank}</option>
-                        ))}
-                      </select>
-                    </div>
-                    <div>
-                      <label className="text-gray-400 text-sm mb-2 block">Division</label>
-                      <select
-                        value={currentDivision}
-                        onChange={(e) => setCurrentDivision(Number(e.target.value))}
-                        className="w-full bg-[#1a1a1a] text-white px-4 py-2 rounded-lg border border-[#404249] focus:border-purple-500 focus:outline-none"
-                      >
-                        {[1, 2, 3, 4, 5].map(div => (
-                          <option key={div} value={div}>Division {div}</option>
-                        ))}
-                      </select>
-                    </div>
-                    <button
-                      onClick={() => handleProgressUpdate(progress, currentRank, currentDivision)}
-                      className="w-full py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white rounded-lg font-semibold transition-colors"
-                    >
-                      Send Update
-                    </button>
                   </div>
                 )}
               </div>
