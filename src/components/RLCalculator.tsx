@@ -101,10 +101,22 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
 
   const isRankEqualOrLower = (rank: string, targetRank: string) => {
     const rankOrder = ["Bronze", "Silver", "Gold", "Platinum", "Diamond", "Champion", "Grand Champion", "SSL"]
-    const rankBase = rank.split(" ")[0]
+    
+    // Map reward names to rank names
+    const rewardToRankMap: Record<string, string> = {
+      "Bronze-Platinum": "Platinum",
+      "Diamond": "Diamond",
+      "Champion": "Champion",
+      "GC Red": "Grand Champion",
+      "SSL White": "SSL"
+    }
+    
+    const mappedRank = rewardToRankMap[rank] || rank
     const targetBase = targetRank.split(" ")[0]
-    const rankIndex = rankOrder.indexOf(rankBase)
+    
+    const rankIndex = rankOrder.indexOf(mappedRank)
     const targetIndex = rankOrder.indexOf(targetBase)
+    
     return rankIndex <= targetIndex
   }
 
