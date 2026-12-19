@@ -188,7 +188,7 @@ export default function BoosterPanel() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-purple-900/20 to-gray-900">
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-purple-900/20 to-gray-900 pt-16">
       {/* Header */}
       <div className="h-12 glass border-b border-gray-700 px-4 flex items-center justify-between sticky top-0 z-10">
         <div className="flex items-center gap-3">
