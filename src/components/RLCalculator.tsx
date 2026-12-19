@@ -20,6 +20,7 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
   // Rank Boost State
   const [currentRank, setCurrentRank] = useState("")
   const [desiredRank, setDesiredRank] = useState("")
+  const [fixedRankPrice, setFixedRankPrice] = useState(0) // Fixed price from rank boost
   
   // Division/MMR State
   const [divisionMMRRank, setDivisionMMRRank] = useState("")
@@ -35,7 +36,8 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
   // Extra Services
   const [seasonRewardWins, setSeasonRewardWins] = useState("")
   const [placementMatches, setPlacementMatches] = useState("")
-  const [tournamentTitle, setTournamentTitle] = useState("")
+  const [tournamentRank, setTournamentRank] = useState("") // For tournaments: rank selection
+  const [tournamentColor, setTournamentColor] = useState("") // For tournaments: color selection (1 win or 3 wins)
   const [selectedTournament, setSelectedTournament] = useState("")
   const [selectedSeasonReward, setSelectedSeasonReward] = useState("")
   
@@ -297,6 +299,9 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
           }
         }
       }
+      
+      // Update fixed rank price when in rank tab
+      setFixedRankPrice(basePrice)
     } else if (activeTab === "rewards") {
       if (selectedSeasonReward) {
         basePrice = seasonRewardPrices[selectedSeasonReward as keyof typeof seasonRewardPrices] || 0
@@ -338,10 +343,13 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
       parts.push(`Tag de ${rankName} Season reward`)
     }
 
-    // Add tournament if selected
-    if (selectedTournament) {
-      const rankName = selectedTournament.split(" ")[0]
-      parts.push(`Tag de ${rankName} Torneio`)
+    // Add tournament if selected (rank + color)
+    if (tournamentRank && tournamentColor) {
+      const colorName = tournamentColor.includes("1 Win") ? "Cinza Padrão" : 
+                        tournamentColor.includes("Green") ? "Verde" :
+                        tournamentColor.includes("Red") ? "Vermelho Brilhante" :
+                        tournamentColor.includes("Pink") ? "Branco/Rosa Neon" : ""
+      parts.push(`Tag de ${tournamentRank} ${colorName} Torneio`)
     }
 
     // Add modifiers
@@ -355,9 +363,11 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
   const calculatePackagePrice = () => {
     let total = 0
 
+    // Use fixed rank price if set, otherwise calculate
+    const rankPrice = fixedRankPrice > 0 ? fixedRankPrice : (currentRank && desiredRank ? calculatePrice() : 0)
+    
     // Rank boost price
-    if (currentRank && desiredRank) {
-      const rankPrice = calculatePrice()
+    if (currentRank && desiredRank && activeTab === "rank") {
       if (typeof rankPrice === "number") {
         total += rankPrice
       }
@@ -368,15 +378,15 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
       total += seasonRewardPrices[selectedSeasonReward as keyof typeof seasonRewardPrices] || 0
     }
 
-    // Tournament price
-    if (selectedTournament) {
-      if (selectedTournament.includes("1 Win")) {
+    // Tournament price (rank + color)
+    if (tournamentRank && tournamentColor) {
+      if (tournamentColor.includes("1 Win")) {
         total += 5
-      } else if (selectedTournament.includes("Bronze to Champion")) {
+      } else if (tournamentColor.includes("Green")) {
         total += 8
-      } else if (selectedTournament.includes("Grand Champion")) {
+      } else if (tournamentColor.includes("Red")) {
         total += 45
-      } else if (selectedTournament.includes("SSL")) {
+      } else if (tournamentColor.includes("Pink")) {
         total += 75
       }
     }
@@ -596,70 +606,83 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
         <div className="space-y-4">
           <h3 className="text-white font-semibold mb-4">Torneios Oficiais Psyonix</h3>
           <p className="text-gray-400 text-sm mb-4">
-            Tags de torneio adicionam valor à conta. Ranks baixos/médios têm pouco valor. GC e SSL são premium ($50-$300+).
+            Selecione o rank e depois a cor da tag (1 vitória ou 3 vitórias).
           </p>
           
-          {/* 1 Win - Standard Gray Title */}
+          {/* Rank Selection */}
           <div className="glass rounded-xl p-4 border border-purple-500/20">
-            <h4 className="text-white font-semibold mb-3">1 Vitória na Temporada (Título Cinza Padrão)</h4>
-            <p className="text-gray-400 text-sm mb-3">Disponível para todos os ranks (Bronze a SSL)</p>
-            <div className="grid grid-cols-2 gap-3">
+            <h4 className="text-white font-semibold mb-3">Selecione o Rank</h4>
+            <div className="grid grid-cols-4 gap-2">
               {["Bronze", "Silver", "Gold", "Platinum", "Diamond", "Champion", "GC", "SSL"].map((rank) => (
                 <button 
                   key={rank} 
-                  onClick={() => setSelectedTournament(selectedTournament === `1 Win - ${rank}` ? "" : `1 Win - ${rank}`)}
-                  className={`rank-card p-3 text-sm ${selectedTournament === `1 Win - ${rank}` ? 'selected' : ''}`}
+                  onClick={() => setTournamentRank(rank)}
+                  className={`rank-card p-2 text-sm ${tournamentRank === rank ? 'selected' : ''}`}
                 >
-                  <p className="text-white font-medium">{rank}</p>
-                  <p className="text-purple-300">$5</p>
+                  <p className="text-white font-medium text-xs">{rank}</p>
                 </button>
               ))}
             </div>
           </div>
 
-          {/* 3 Wins - Bright Colored Title */}
-          <div className="glass rounded-xl p-4 border border-purple-500/20">
-            <h4 className="text-white font-semibold mb-3">3 Vitórias no Mesmo Rank (Título Colorido Brilhante)</h4>
-            <p className="text-gray-400 text-sm mb-3">Tags de alto valor para colecionadores</p>
-            
-            <div className="space-y-3">
-              {/* Bronze to Champion - Green */}
-              <div className="glass-light rounded-lg p-3 border border-green-500/30">
-                <p className="text-green-400 font-semibold mb-2">Bronze a Campeão - Verde</p>
-                <p className="text-gray-400 text-sm mb-2">Baixo valor financeiro</p>
+          {/* Color Selection */}
+          {tournamentRank && (
+            <div className="glass rounded-xl p-4 border border-purple-500/20">
+              <h4 className="text-white font-semibold mb-3">Selecione a Cor da Tag</h4>
+              
+              {/* 1 Win - Standard Gray */}
+              <div className="mb-3">
+                <h5 className="text-gray-400 text-sm mb-2">1 Vitória na Temporada (Título Cinza Padrão)</h5>
                 <button 
-                  onClick={() => setSelectedTournament(selectedTournament === "3 Wins - Bronze to Champion" ? "" : "3 Wins - Bronze to Champion")}
-                  className={`rank-card p-2 w-full text-sm ${selectedTournament === "3 Wins - Bronze to Champion" ? 'selected' : ''}`}
+                  onClick={() => setTournamentColor(tournamentColor === "1 Win" ? "" : "1 Win")}
+                  className={`rank-card p-3 w-full text-sm ${tournamentColor === "1 Win" ? 'selected' : ''}`}
                 >
-                  <p className="text-white">$8</p>
+                  <p className="text-white font-medium">Título Cinza Padrão</p>
+                  <p className="text-purple-300">$5</p>
                 </button>
               </div>
 
-              {/* Grand Champion - Glowing Red */}
-              <div className="glass-light rounded-lg p-3 border border-red-500/30 shadow-[0_0_15px_rgba(239,68,68,0.3)]">
-                <p className="text-red-400 font-semibold mb-2">Grand Champion - Vermelho Brilhante</p>
-                <p className="text-gray-400 text-sm mb-2">Premium - $50-$150+ dependendo da temporada</p>
-                <button 
-                  onClick={() => setSelectedTournament(selectedTournament === "3 Wins - Grand Champion" ? "" : "3 Wins - Grand Champion")}
-                  className={`rank-card p-2 w-full text-sm ${selectedTournament === "3 Wins - Grand Champion" ? 'selected' : ''}`}
-                >
-                  <p className="text-white">$45</p>
-                </button>
-              </div>
-
-              {/* SSL - Bright White / Neon Pink */}
-              <div className="glass-light rounded-lg p-3 border border-pink-500/30 shadow-[0_0_15px_rgba(236,72,153,0.3)]">
-                <p className="text-pink-400 font-semibold mb-2">Supersonic Legend - Branco Brilhante / Rosa Neon</p>
-                <p className="text-gray-400 text-sm mb-2">Ultra Premium - $100-$300+ para colecionadores</p>
-                <button 
-                  onClick={() => setSelectedTournament(selectedTournament === "3 Wins - SSL" ? "" : "3 Wins - SSL")}
-                  className={`rank-card p-2 w-full text-sm ${selectedTournament === "3 Wins - SSL" ? 'selected' : ''}`}
-                >
-                  <p className="text-white">$75</p>
-                </button>
+              {/* 3 Wins - Bright Colored */}
+              <div>
+                <h5 className="text-gray-400 text-sm mb-2">3 Vitórias no Mesmo Rank (Título Colorido Brilhante)</h5>
+                <div className="space-y-2">
+                  {tournamentRank === "Bronze to Champion" && (
+                    <div className="glass-light rounded-lg p-3 border border-green-500/30">
+                      <p className="text-green-400 font-semibold mb-2">Verde</p>
+                      <button 
+                        onClick={() => setTournamentColor(tournamentColor === "3 Wins - Green" ? "" : "3 Wins - Green")}
+                        className={`rank-card p-2 w-full text-sm ${tournamentColor === "3 Wins - Green" ? 'selected' : ''}`}
+                      >
+                        <p className="text-white">$8</p>
+                      </button>
+                    </div>
+                  )}
+                  {tournamentRank === "Grand Champion" && (
+                    <div className="glass-light rounded-lg p-3 border border-red-500/30 shadow-[0_0_15px_rgba(239,68,68,0.3)]">
+                      <p className="text-red-400 font-semibold mb-2">Vermelho Brilhante</p>
+                      <button 
+                        onClick={() => setTournamentColor(tournamentColor === "3 Wins - Red" ? "" : "3 Wins - Red")}
+                        className={`rank-card p-2 w-full text-sm ${tournamentColor === "3 Wins - Red" ? 'selected' : ''}`}
+                      >
+                        <p className="text-white">$45</p>
+                      </button>
+                    </div>
+                  )}
+                  {tournamentRank === "SSL" && (
+                    <div className="glass-light rounded-lg p-3 border border-pink-500/30 shadow-[0_0_15px_rgba(236,72,153,0.3)]">
+                      <p className="text-pink-400 font-semibold mb-2">Branco/Rosa Neon</p>
+                      <button 
+                        onClick={() => setTournamentColor(tournamentColor === "3 Wins - Pink" ? "" : "3 Wins - Pink")}
+                        className={`rank-card p-2 w-full text-sm ${tournamentColor === "3 Wins - Pink" ? 'selected' : ''}`}
+                      >
+                        <p className="text-white">$75</p>
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
-          </div>
+          )}
         </div>
       )}
       
