@@ -552,24 +552,22 @@ export default function BoostingStatusPage() {
                   <p className="text-green-400 font-semibold text-lg">{desiredRank || "Not set"}</p>
                 </div>
 
-                {(userRole === "booster" || userRole === "dev") && (
-                  <div className="space-y-2">
+                <div className="space-y-2">
+                  <button
+                    onClick={() => handleProgressUpdate(progress, currentRank, currentDivision)}
+                    className="w-full py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white rounded-lg font-semibold transition-colors"
+                  >
+                    Update Progress
+                  </button>
+                  {(userRole === "booster" || userRole === "dev") && orderStatus === "active" && (
                     <button
-                      onClick={() => handleProgressUpdate(progress, currentRank, currentDivision)}
-                      className="w-full py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white rounded-lg font-semibold transition-colors"
+                      onClick={() => setShowCompleteModal(true)}
+                      className="w-full py-3 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white rounded-lg font-semibold transition-colors"
                     >
-                      Update Progress
+                      Concluir Impulso
                     </button>
-                    {orderStatus === "active" && (
-                      <button
-                        onClick={() => setShowCompleteModal(true)}
-                        className="w-full py-3 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white rounded-lg font-semibold transition-colors"
-                      >
-                        Concluir Impulso
-                      </button>
-                    )}
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
             )}
 
