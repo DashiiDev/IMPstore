@@ -419,9 +419,9 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
 
     // Use fixed rank price if set, otherwise calculate
     const rankPrice = fixedRankPrice > 0 ? fixedRankPrice : (currentRank && desiredRank ? calculatePrice() : 0)
-    
-    // Rank boost price
-    if (currentRank && desiredRank && activeTab === "rank") {
+
+    // Rank boost price - always add if rank is selected, regardless of active tab
+    if (currentRank && desiredRank) {
       if (typeof rankPrice === "number") {
         total += rankPrice
       }
