@@ -80,7 +80,9 @@ export async function POST(req: NextRequest) {
             // Parse current and desired rank from item
             const currentRank = item.currentRank || ""
             const desiredRank = item.desiredRank || ""
-            const game = item.gameName === "Rocket League" ? "rocket-league" : "rocket-league-sideswipe"
+            const game = item.gameName === "Rocket League" ? "rocket-league" : item.gameName === "Rocket League Sideswipe" ? "rocket-league-sideswipe" : "rocket-league"
+
+            console.log('Game:', game, 'Current:', currentRank, 'Desired:', desiredRank)
 
             // Create chat in Supabase
             const { error: chatError } = await supabaseAdmin

@@ -449,10 +449,11 @@ export default function BoostingStatusPage() {
 
       {/* Main Content */}
       <div className="flex-1 flex">
-        {/* Left Panel - Progress */}
-        <div className={`w-96 bg-[#111111] border-r border-[#222222] flex flex-col flex-shrink-0 ${isChatMinimized ? 'hidden' : ''}`}>
-          <div className="p-6 overflow-y-auto flex-1">
-            <h2 className="text-xl font-bold text-white mb-6">Boost Progress</h2>
+        {/* Left Panel - Progress - Only for booster/dev */}
+        {(userRole === "booster" || userRole === "dev") && (
+          <div className={`w-96 bg-[#111111] border-r border-[#222222] flex flex-col flex-shrink-0 ${isChatMinimized ? 'hidden' : ''}`}>
+            <div className="p-6 overflow-y-auto flex-1">
+              <h2 className="text-xl font-bold text-white mb-6">Boost Progress</h2>
             
             {orderStatus === "pending" && (
               <div className="text-center py-12">
@@ -597,6 +598,7 @@ export default function BoostingStatusPage() {
             )}
           </div>
         </div>
+        )}
 
         {/* Right Panel - Chat */}
         <div className={`flex-1 flex flex-col bg-[#111111] ${isChatMinimized ? 'hidden' : ''}`}>
