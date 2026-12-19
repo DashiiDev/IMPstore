@@ -478,7 +478,24 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
     return additional
   }
   
+  // Calculate tournament price based on rank (+$3 per rank tier)
+  const tournamentPrices: Record<string, number> = {
+    "Bronze": 5,
+    "Silver": 8,
+    "Gold": 11,
+    "Platinum": 14,
+    "Diamond": 17,
+    "Champion": 20,
+    "GC": 23,
+    "SSL": 26,
+  }
+
+  const getTournamentPrice = (rank: string) => {
+    return tournamentPrices[rank] || 5
+  }
+
   const totalPrice = calculatePackagePrice()
+  const tournamentPrice = tournamentRank ? getTournamentPrice(tournamentRank) : 0
   const rankPrice = calculatePrice()
   const additionalPrice = calculateAdditionalPrice()
   
@@ -520,22 +537,6 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
     }
 
     return false
-  }
-
-  // Calculate tournament price based on rank (+$3 per rank tier)
-  const tournamentPrices: Record<string, number> = {
-    "Bronze": 5,
-    "Silver": 8,
-    "Gold": 11,
-    "Platinum": 14,
-    "Diamond": 17,
-    "Champion": 20,
-    "GC": 23,
-    "SSL": 26,
-  }
-
-  const getTournamentPrice = (rank: string) => {
-    return tournamentPrices[rank] || 5
   }
   
   return (
@@ -839,7 +840,7 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
                 {tournamentRank && (
                   <div className="flex items-center justify-end gap-2">
                     <span className="text-gray-400 text-xs">Torneio (1 Win):</span>
-                    <span className="text-lg font-bold text-purple-400">+${getTournamentPrice(tournamentRank)}</span>
+                    <span className="text-lg font-bold text-purple-400">+${tournamentPrice}</span>
                   </div>
                 )}
                 {tournamentColor && (
