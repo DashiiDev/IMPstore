@@ -434,7 +434,7 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
 
     // Tournament price (rank for 1 Win + color for 3 Wins)
     if (tournamentRank) {
-      total += 5 // 1 Win price
+      total += getTournamentPrice(tournamentRank)
     }
     if (tournamentColor) {
       if (tournamentColor.includes("Green")) {
@@ -505,7 +505,7 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
 
     const desiredIndex = rankOrder.indexOf(desiredRank)
     const championIndex = rankOrder.indexOf("Champion 3")
-    const gcIndex = rankOrder.indexOf("Grand Champion 3")
+    const gcIndex = rankOrder.indexOf("Grand Champion 1")
     const sslIndex = rankOrder.indexOf("SSL")
 
     if (color === "green") {
@@ -520,6 +520,16 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
     }
 
     return false
+  }
+
+  // Calculate tournament price based on rank (+$3 per rank tier)
+  const getTournamentPrice = (rank: string) => {
+    const rankOrder = [
+      "Bronze", "Silver", "Gold", "Platinum", "Diamond", "Champion", "GC", "SSL"
+    ]
+    const index = rankOrder.indexOf(rank)
+    if (index === -1) return 5
+    return 5 + (index * 3)
   }
   
   return (
@@ -710,7 +720,7 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
                   className={`rank-card p-3 text-sm ${tournamentRank === rank ? 'selected' : ''}`}
                 >
                   <p className="text-white font-medium">{rank}</p>
-                  <p className="text-purple-300">$5</p>
+                  <p className="text-purple-300">${getTournamentPrice(rank)}</p>
                 </button>
               ))}
             </div>
@@ -823,7 +833,7 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
                 {tournamentRank && (
                   <div className="flex items-center justify-end gap-2">
                     <span className="text-gray-400 text-xs">Torneio (1 Win):</span>
-                    <span className="text-lg font-bold text-purple-400">+$5</span>
+                    <span className="text-lg font-bold text-purple-400">+${getTournamentPrice(tournamentRank)}</span>
                   </div>
                 )}
                 {tournamentColor && (
