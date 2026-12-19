@@ -387,8 +387,35 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
 
     return Math.round(total * 100) / 100
   }
+
+  // Calculate additional price (rewards + tournaments only)
+  const calculateAdditionalPrice = () => {
+    let additional = 0
+
+    // Season reward price
+    if (selectedSeasonReward) {
+      additional += seasonRewardPrices[selectedSeasonReward as keyof typeof seasonRewardPrices] || 0
+    }
+
+    // Tournament price
+    if (selectedTournament) {
+      if (selectedTournament.includes("1 Win")) {
+        additional += 5
+      } else if (selectedTournament.includes("Bronze to Champion")) {
+        additional += 8
+      } else if (selectedTournament.includes("Grand Champion")) {
+        additional += 45
+      } else if (selectedTournament.includes("SSL")) {
+        additional += 75
+      }
+    }
+
+    return additional
+  }
   
   const totalPrice = calculatePackagePrice()
+  const rankPrice = calculatePrice()
+  const additionalPrice = calculateAdditionalPrice()
   
   const tabs = [
     { id: "rank", label: "Subir de Rank" },
@@ -673,12 +700,28 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
               </div>
             )}
             
-            {/* Total Price */}
+            {/* Total Price - Separated */}
             <div className="flex-1 text-right">
-              <span className="text-gray-400 text-sm mr-2">Total:</span>
-              <span className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">
-                {typeof totalPrice === "string" ? totalPrice : `$${totalPrice}`}
-              </span>
+              <div className="space-y-1">
+                {typeof rankPrice === "number" && rankPrice > 0 && (
+                  <div className="flex items-center justify-end gap-2">
+                    <span className="text-gray-400 text-xs">Subir de Rank:</span>
+                    <span className="text-lg font-bold text-white">${rankPrice}</span>
+                  </div>
+                )}
+                {additionalPrice > 0 && (
+                  <div className="flex items-center justify-end gap-2">
+                    <span className="text-gray-400 text-xs">Adicional:</span>
+                    <span className="text-lg font-bold text-purple-400">+${additionalPrice}</span>
+                  </div>
+                )}
+                <div className="flex items-center justify-end gap-2 border-t border-gray-700 pt-1">
+                  <span className="text-gray-400 text-sm mr-2">Total:</span>
+                  <span className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">
+                    {typeof totalPrice === "string" ? totalPrice : `$${totalPrice}`}
+                  </span>
+                </div>
+              </div>
             </div>
             
             {/* Add to Cart Button */}
