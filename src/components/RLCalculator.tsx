@@ -310,8 +310,73 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
 
     return Math.round(finalPrice * 100) / 100
   }
+
+  // Generate package description for booster
+  const generatePackageDescription = () => {
+    const parts: string[] = []
+
+    // Add rank boost if selected
+    if (currentRank && desiredRank) {
+      parts.push(`Rank Boost ${currentRank} To ${desiredRank}`)
+    }
+
+    // Add season reward if selected
+    if (selectedSeasonReward) {
+      const rankName = selectedSeasonReward.replace("-", " ")
+      parts.push(`Tag de ${rankName} Season reward`)
+    }
+
+    // Add tournament if selected
+    if (selectedTournament) {
+      const rankName = selectedTournament.split(" ")[0]
+      parts.push(`Tag de ${rankName} Torneio`)
+    }
+
+    // Add modifiers
+    if (duoQueue) parts.push("Duo Queue")
+    if (expressPriority) parts.push("Prioridade Express")
+
+    return parts.join(" + ")
+  }
+
+  // Calculate total package price (rank + rewards + tournaments + modifiers)
+  const calculatePackagePrice = () => {
+    let total = 0
+
+    // Rank boost price
+    if (currentRank && desiredRank) {
+      const rankPrice = calculatePrice()
+      if (typeof rankPrice === "number") {
+        total += rankPrice
+      }
+    }
+
+    // Season reward price
+    if (selectedSeasonReward) {
+      total += seasonRewardPrices[selectedSeasonReward as keyof typeof seasonRewardPrices] || 0
+    }
+
+    // Tournament price
+    if (selectedTournament) {
+      if (selectedTournament.includes("1 Win")) {
+        total += 5
+      } else if (selectedTournament.includes("Bronze to Champion")) {
+        total += 8
+      } else if (selectedTournament.includes("Grand Champion")) {
+        total += 45
+      } else if (selectedTournament.includes("SSL")) {
+        total += 75
+      }
+    }
+
+    // Apply modifiers only once to total
+    if (duoQueue) total *= 1.3
+    if (expressPriority) total *= 1.2
+
+    return Math.round(total * 100) / 100
+  }
   
-  const totalPrice = calculatePrice()
+  const totalPrice = calculatePackagePrice()
   
   const tabs = [
     { id: "rank", label: "Subir de Rank" },
@@ -607,44 +672,25 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
             {/* Add to Cart Button */}
             <button
               onClick={() => {
-                if (activeTab === "rank" && currentRank && desiredRank && typeof totalPrice === "number" && totalPrice > 0) {
+                const packagePrice = calculatePackagePrice()
+                const packageDescription = generatePackageDescription()
+                
+                if (packagePrice > 0 && packageDescription) {
                   addToCart({
                     id: "",
                     game: "rocket-league",
                     gameName: "Rocket League",
-                    service: "Rank Boost",
-                    currentRank,
-                    desiredRank,
+                    service: packageDescription,
+                    currentRank: currentRank || "",
+                    desiredRank: desiredRank || "",
                     mode: gameMode,
-                    price: totalPrice,
-                    image: "/imgs/jogos/rocket_league_steam_d94b86b9da.png",
-                  })
-                } else if (activeTab === "rewards" && selectedSeasonReward && typeof totalPrice === "number" && totalPrice > 0) {
-                  addToCart({
-                    id: "",
-                    game: "rocket-league",
-                    gameName: "Rocket League",
-                    service: "Season Reward",
-                    currentRank: selectedSeasonReward,
-                    mode: gameMode,
-                    price: totalPrice,
-                    image: "/imgs/jogos/rocket_league_steam_d94b86b9da.png",
-                  })
-                } else if (activeTab === "tournaments" && selectedTournament && typeof totalPrice === "number" && totalPrice > 0) {
-                  addToCart({
-                    id: "",
-                    game: "rocket-league",
-                    gameName: "Rocket League",
-                    service: "Tournament",
-                    currentRank: selectedTournament,
-                    mode: gameMode,
-                    price: totalPrice,
+                    price: packagePrice,
                     image: "/imgs/jogos/rocket_league_steam_d94b86b9da.png",
                   })
                 }
               }}
-              disabled={!totalPrice || (typeof totalPrice === "number" && totalPrice === 0)}
-              className="btn-primary px-6 py-3 disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled={calculatePackagePrice() === 0 || !generatePackageDescription()}
+              className="btn-primary px-8 py-3 rounded-xl font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Adicionar ao Carrinho
             </button>
