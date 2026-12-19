@@ -96,28 +96,64 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
     return 0
   }
 
-  const calculateTotal = () => {
-    let total = calculatePrice()
-    if (activeTab === "rank") {
-      if (expressPriority) total *= 1.2
+  // Generate package description for booster
+  const generatePackageDescription = () => {
+    const parts: string[] = []
+
+    // Add rank boost if selected
+    if (currentRank && desiredRank) {
+      parts.push(`Rank Boost ${currentRank} To ${desiredRank}`)
     }
+
+    // Add extra service if selected
+    if (selectedExtra && selectedExtra !== "No extra service") {
+      parts.push(selectedExtra)
+    }
+
+    // Add modifiers
+    if (expressPriority) parts.push("Prioridade Express")
+
+    return parts.join(" + ")
+  }
+
+  // Calculate total package price (rank + extras + modifiers)
+  const calculatePackagePrice = () => {
+    let total = 0
+
+    // Rank boost price
+    if (currentRank && desiredRank && activeTab === "rank") {
+      total += calculatePrice()
+    }
+
+    // Extra service price
+    if (selectedExtra && selectedExtra !== "No extra service") {
+      total += extraServices[selectedExtra as keyof typeof extraServices] || 0
+    }
+
+    // Apply modifiers only once to total
+    if (expressPriority) total *= 1.2
+
     return Math.round(total * 100) / 100
   }
 
+  const totalPrice = calculatePackagePrice()
+
   const handleAddToCart = () => {
-    const total = calculateTotal()
-    if (total === 0) return
+    const packagePrice = calculatePackagePrice()
+    const packageDescription = generatePackageDescription()
+    
+    if (packagePrice === 0 || !packageDescription) return
 
     addToCart({
       id: "",
       game: "rocket-league-sideswipe",
       gameName: "Rocket League Sideswipe",
-      service: activeTab === "rank" ? "Rank Boost" : selectedExtra,
-      currentRank: activeTab === "rank" ? currentRank : undefined,
-      desiredRank: activeTab === "rank" ? desiredRank : undefined,
+      service: packageDescription,
+      currentRank: currentRank || "",
+      desiredRank: desiredRank || "",
       mode: gameMode,
-      price: total,
-      image: "/imgs/jogos/rlss-wide_2560x1440-12012d8c7119d135c1f5894ac2b0de07.png",
+      price: packagePrice,
+      image: "/imgs/RL_Sideswipe_Coverart.png",
     })
   }
 
@@ -292,11 +328,11 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
             </div>
             <div className="flex items-center gap-4">
               <span className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">
-                ${calculateTotal()}
+                ${totalPrice}
               </span>
               <button
                 onClick={handleAddToCart}
-                disabled={!calculateTotal() || calculateTotal() === 0}
+                disabled={!totalPrice || totalPrice === 0}
                 className="btn-primary px-6 py-3 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Adicionar ao Carrinho
