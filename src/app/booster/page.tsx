@@ -89,10 +89,11 @@ export default function BoosterPanel() {
 
     setIsLoading(true)
     try {
-      // Get all chats
+      // Get all chats filtered by selected game
       const { data: chatsData, error: chatsError } = await supabase
         .from('chats')
         .select('*')
+        .eq('game', selectedGame)
         .order('created_at', { ascending: false })
 
       if (chatsError) {
