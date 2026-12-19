@@ -552,7 +552,7 @@ export default function BoostingStatusPage() {
                     className="w-full bg-[#2b2d31] text-white px-4 py-3 rounded-lg border border-[#404249] focus:border-purple-500 focus:outline-none"
                   >
                     {game === "rocket-league" 
-                      ? [1, 2, 3].map(div => <option key={div} value={div}>Division {div}</option>)
+                      ? [1, 2, 3, 4].map(div => <option key={div} value={div}>Division {div}</option>)
                       : [1, 2, 3, 4, 5].map(div => <option key={div} value={div}>Division {div}</option>)
                     }
                   </select>

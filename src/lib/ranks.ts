@@ -99,7 +99,7 @@ export const normalizeRankName = (rankName: string): string => {
   return rankName
 }
 
-// Calculate progress percentage for Rocket League (divisions 1-3, goes to SSL)
+// Calculate progress percentage for Rocket League (divisions 1-4, goes to SSL)
 export const calculateRLProgress = (initialRank: string, currentRank: string, desiredRank: string, currentDivision: number = 1) => {
   const currentIndex = rlRankOrder.indexOf(currentRank)
   const desiredIndex = rlRankOrder.indexOf(desiredRank)
@@ -113,10 +113,10 @@ export const calculateRLProgress = (initialRank: string, currentRank: string, de
   }
   if (desiredIndex <= currentIndex) return 100
   
-  // RL has 3 divisions per rank (1, 2, 3)
-  const currentTotalValue = currentIndex * 3 + currentDivision
-  const desiredTotalValue = desiredIndex * 3 + 3 // Assume division 3 for desired
-  const initialTotalValue = initialIndex * 3 + 1
+  // RL has 4 divisions per rank (1, 2, 3, 4)
+  const currentTotalValue = currentIndex * 4 + currentDivision
+  const desiredTotalValue = desiredIndex * 4 + 4 // Assume division 4 for desired
+  const initialTotalValue = initialIndex * 4 + 1
   
   const totalSteps = desiredTotalValue - initialTotalValue
   const currentSteps = currentTotalValue - initialTotalValue
