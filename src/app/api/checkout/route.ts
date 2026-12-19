@@ -34,11 +34,15 @@ export async function POST(req: NextRequest) {
     console.log("Line items:", lineItems)
     console.log("Creating Stripe session...")
 
+    // Use production URL if available, otherwise fallback to NEXTAUTH_URL
+    const baseUrl = process.env.NEXTAUTH_URL || "https://impulsestore.vercel.app"
+    console.log("Base URL:", baseUrl)
+
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
       line_items: lineItems,
-      success_url: `${process.env.NEXTAUTH_URL}/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${process.env.NEXTAUTH_URL}/`,
+      success_url: `${baseUrl}/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${baseUrl}/`,
       metadata: {
         cartItems: JSON.stringify(cart),
         total: total.toString(),
