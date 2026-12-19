@@ -539,7 +539,7 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
               return (
                 <button
                   key={rank}
-                  onClick={() => !isLocked && setSelectedSeasonReward(rank)}
+                  onClick={() => !isLocked && setSelectedSeasonReward(selectedSeasonReward === rank ? "" : rank)}
                   disabled={isLocked || false}
                   className={`rank-card p-4 ${selectedSeasonReward === rank ? 'selected' : ''} ${isLocked ? 'opacity-50 cursor-not-allowed' : ''}`}
                 >
@@ -568,7 +568,7 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
               {["Bronze", "Silver", "Gold", "Platinum", "Diamond", "Champion", "GC", "SSL"].map((rank) => (
                 <button 
                   key={rank} 
-                  onClick={() => setSelectedTournament(`1 Win - ${rank}`)}
+                  onClick={() => setSelectedTournament(selectedTournament === `1 Win - ${rank}` ? "" : `1 Win - ${rank}`)}
                   className={`rank-card p-3 text-sm ${selectedTournament === `1 Win - ${rank}` ? 'selected' : ''}`}
                 >
                   <p className="text-white font-medium">{rank}</p>
@@ -589,7 +589,7 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
                 <p className="text-green-400 font-semibold mb-2">Bronze a Campeão - Verde</p>
                 <p className="text-gray-400 text-sm mb-2">Baixo valor financeiro</p>
                 <button 
-                  onClick={() => setSelectedTournament("3 Wins - Bronze to Champion")}
+                  onClick={() => setSelectedTournament(selectedTournament === "3 Wins - Bronze to Champion" ? "" : "3 Wins - Bronze to Champion")}
                   className={`rank-card p-2 w-full text-sm ${selectedTournament === "3 Wins - Bronze to Champion" ? 'selected' : ''}`}
                 >
                   <p className="text-white">$8</p>
@@ -601,7 +601,7 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
                 <p className="text-red-400 font-semibold mb-2">Grand Champion - Vermelho Brilhante</p>
                 <p className="text-gray-400 text-sm mb-2">Premium - $50-$150+ dependendo da temporada</p>
                 <button 
-                  onClick={() => setSelectedTournament("3 Wins - Grand Champion")}
+                  onClick={() => setSelectedTournament(selectedTournament === "3 Wins - Grand Champion" ? "" : "3 Wins - Grand Champion")}
                   className={`rank-card p-2 w-full text-sm ${selectedTournament === "3 Wins - Grand Champion" ? 'selected' : ''}`}
                 >
                   <p className="text-white">$45</p>
@@ -613,7 +613,7 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
                 <p className="text-pink-400 font-semibold mb-2">Supersonic Legend - Branco Brilhante / Rosa Neon</p>
                 <p className="text-gray-400 text-sm mb-2">Ultra Premium - $100-$300+ para colecionadores</p>
                 <button 
-                  onClick={() => setSelectedTournament("3 Wins - SSL")}
+                  onClick={() => setSelectedTournament(selectedTournament === "3 Wins - SSL" ? "" : "3 Wins - SSL")}
                   className={`rank-card p-2 w-full text-sm ${selectedTournament === "3 Wins - SSL" ? 'selected' : ''}`}
                 >
                   <p className="text-white">$75</p>
