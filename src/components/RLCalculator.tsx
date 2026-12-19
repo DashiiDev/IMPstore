@@ -878,6 +878,8 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
                 const packagePrice = calculatePackagePrice()
                 const packageDescription = generatePackageDescription()
                 
+                console.log('Adding to cart:', { currentRank, desiredRank, packageDescription, packagePrice })
+                
                 if (packagePrice > 0 && packageDescription) {
                   addToCart({
                     id: "",
