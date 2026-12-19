@@ -700,28 +700,12 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
               </div>
             )}
             
-            {/* Total Price - Separated */}
+            {/* Total Price */}
             <div className="flex-1 text-right">
-              <div className="space-y-1">
-                {typeof rankPrice === "number" && rankPrice > 0 && (
-                  <div className="flex items-center justify-end gap-2">
-                    <span className="text-gray-400 text-xs">Subir de Rank:</span>
-                    <span className="text-lg font-bold text-white">${rankPrice}</span>
-                  </div>
-                )}
-                {additionalPrice > 0 && (
-                  <div className="flex items-center justify-end gap-2">
-                    <span className="text-gray-400 text-xs">Adicional:</span>
-                    <span className="text-lg font-bold text-purple-400">+${additionalPrice}</span>
-                  </div>
-                )}
-                <div className="flex items-center justify-end gap-2 border-t border-gray-700 pt-1">
-                  <span className="text-gray-400 text-sm mr-2">Total:</span>
-                  <span className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">
-                    {typeof totalPrice === "string" ? totalPrice : `$${totalPrice}`}
-                  </span>
-                </div>
-              </div>
+              <span className="text-gray-400 text-sm mr-2">Total:</span>
+              <span className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">
+                {typeof totalPrice === "string" ? totalPrice : `$${totalPrice}`}
+              </span>
             </div>
             
             {/* Add to Cart Button */}
