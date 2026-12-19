@@ -388,8 +388,7 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
     return Math.round(total * 100) / 100
   }
   
-  // Show only rank boost price in UI
-  const totalPrice = calculatePrice()
+  const totalPrice = calculatePackagePrice()
   
   const tabs = [
     { id: "rank", label: "Subir de Rank" },
