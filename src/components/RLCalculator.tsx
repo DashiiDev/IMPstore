@@ -523,13 +523,19 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
   }
 
   // Calculate tournament price based on rank (+$3 per rank tier)
+  const tournamentPrices: Record<string, number> = {
+    "Bronze": 5,
+    "Silver": 8,
+    "Gold": 11,
+    "Platinum": 14,
+    "Diamond": 17,
+    "Champion": 20,
+    "GC": 23,
+    "SSL": 26,
+  }
+
   const getTournamentPrice = (rank: string) => {
-    const rankOrder = [
-      "Bronze", "Silver", "Gold", "Platinum", "Diamond", "Champion", "GC", "SSL"
-    ]
-    const index = rankOrder.indexOf(rank)
-    if (index === -1) return 5
-    return 5 + (index * 3)
+    return tournamentPrices[rank] || 5
   }
   
   return (
