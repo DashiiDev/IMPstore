@@ -25,7 +25,6 @@ export async function POST(req: NextRequest) {
           description: item.currentRank && item.desiredRank 
             ? `${item.currentRank} → ${item.desiredRank}` 
             : item.service,
-          images: item.image ? [item.image] : undefined,
         },
         unit_amount: Math.round(item.price * 100),
       },
