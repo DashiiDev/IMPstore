@@ -108,6 +108,29 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
     return rankIndex <= targetIndex
   }
 
+  // Generate progression list for boost
+  const getProgressionList = (from: string, to: string) => {
+    if (!from || !to) return []
+    
+    const allRanks = [
+      "Bronze 1", "Bronze 2", "Bronze 3",
+      "Silver 1", "Silver 2", "Silver 3",
+      "Gold 1", "Gold 2", "Gold 3",
+      "Platinum 1", "Platinum 2", "Platinum 3",
+      "Diamond 1", "Diamond 2", "Diamond 3",
+      "Champion 1", "Champion 2", "Champion 3",
+      "Grand Champion 1", "Grand Champion 2", "Grand Champion 3",
+      "SSL"
+    ]
+    
+    const fromIndex = allRanks.indexOf(from)
+    const toIndex = allRanks.indexOf(to)
+    
+    if (fromIndex === -1 || toIndex === -1 || fromIndex >= toIndex) return []
+    
+    return allRanks.slice(fromIndex, toIndex + 1)
+  }
+
   
   // Rank Boost Prices for 2v2/3v3
   const rankBoostPrices2v2 = {

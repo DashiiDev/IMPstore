@@ -6,6 +6,36 @@ import { supabaseAdmin } from "@/lib/supabase"
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!
 
+// Rocket League rank order for progression
+const rlRanks = [
+  "Bronze 1", "Bronze 2", "Bronze 3",
+  "Silver 1", "Silver 2", "Silver 3",
+  "Gold 1", "Gold 2", "Gold 3",
+  "Platinum 1", "Platinum 2", "Platinum 3",
+  "Diamond 1", "Diamond 2", "Diamond 3",
+  "Champion 1", "Champion 2", "Champion 3",
+  "Grand Champion 1", "Grand Champion 2", "Grand Champion 3",
+  "SSL"
+]
+
+// Rocket League Sideswipe rank order for progression
+const rlssRanks = [
+  "Bronze", "Silver", "Gold", "Platinum", "Diamond", "Champion", "Grand Champion"
+]
+
+const getProgressionList = (game: string, currentRank: string, desiredRank: string) => {
+  const ranks = game === "rocket-league" ? rlRanks : rlssRanks
+  
+  if (!currentRank || !desiredRank) return []
+  
+  const fromIndex = ranks.indexOf(currentRank)
+  const toIndex = ranks.indexOf(desiredRank)
+  
+  if (fromIndex === -1 || toIndex === -1 || fromIndex >= toIndex) return []
+  
+  return ranks.slice(fromIndex, toIndex + 1)
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.text()
@@ -47,13 +77,21 @@ export async function POST(req: NextRequest) {
             // Generate unique chat ID
             const chatId = `chat-${session.id}-${item.gameName}-${Date.now()}`
 
+            // Parse current and desired rank from item
+            const currentRank = item.currentRank || ""
+            const desiredRank = item.desiredRank || ""
+            const game = item.gameName === "Rocket League" ? "rocket-league" : "rocket-league-sideswipe"
+
             // Create chat in Supabase
             const { error: chatError } = await supabaseAdmin
               .from('chats')
               .insert({
                 chat_id: chatId,
-                game: item.gameName === "Rocket League" ? "rocket-league" : "rocket-league-sideswipe",
+                game: game,
                 status: "pending",
+                current_rank: currentRank,
+                desired_rank: desiredRank,
+                initial_rank: currentRank,
                 created_at: new Date().toISOString(),
               })
 
@@ -62,13 +100,19 @@ export async function POST(req: NextRequest) {
               continue
             }
 
-            // Create initial system message
+            // Generate progression list
+            const progression = getProgressionList(game, currentRank, desiredRank)
+            const progressionText = progression.length > 0 
+              ? `\n\n📊 **Progressão do Boost:**\n${progression.join(" → ")}`
+              : ""
+
+            // Create initial system message with progression
             const { error: messageError } = await supabaseAdmin
               .from('messages')
               .insert({
                 chat_id: chatId,
                 sender_name: "System",
-                text: `Order created: ${item.service}${item.currentRank && item.desiredRank ? ` (${item.currentRank} → ${item.desiredRank})` : ""}\nPrice: $${item.price.toFixed(2)}`,
+                text: `🎮 **Order Created**\n\nService: ${item.service}${currentRank && desiredRank ? `\nFrom: ${currentRank}\nTo: ${desiredRank}` : ""}\nPrice: $${item.price.toFixed(2)}${progressionText}`,
                 created_at: new Date().toISOString(),
               })
 
