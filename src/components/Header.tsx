@@ -15,6 +15,9 @@ export default function Header() {
   const [showCartModal, setShowCartModal] = useState(false)
   const { cartCount } = useCart()
 
+  const isBooster = typeof window !== "undefined" && localStorage.getItem("isBooster") === "true"
+  const isDev = typeof window !== "undefined" && localStorage.getItem("isDev") === "true"
+
   const handleLogin = (provider: string) => {
     signIn(provider, { callbackUrl: "/" })
   }
@@ -59,7 +62,7 @@ export default function Header() {
               <>
                 {/* Chat Icon */}
                 <button
-                  onClick={() => router.push("/booster")}
+                  onClick={() => router.push(isBooster || isDev ? "/booster" : "/my-chats")}
                   className="relative p-2 rounded-full glass hover:bg-purple-600/40 transition-all duration-300 group hover:scale-110"
                 >
                   <svg className="w-5 h-5 text-gray-400 group-hover:text-purple-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
