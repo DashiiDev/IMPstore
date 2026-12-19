@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import Stripe from "stripe"
 import { headers } from "next/headers"
+import { supabaseAdmin } from "@/lib/supabase"
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!
@@ -25,11 +26,61 @@ export async function POST(req: NextRequest) {
         const session = event.data.object as Stripe.Checkout.Session
         console.log("Checkout session completed:", session.id)
         
-        // TODO: Here you would:
-        // 1. Save the order to your database
-        // 2. Send confirmation email to customer
-        // 3. Notify boosters about new order
-        // 4. Update order status
+        // Get cart items from metadata
+        const cartItems = session.metadata?.cartItems
+        if (!cartItems) {
+          console.error("No cart items in metadata")
+          break
+        }
+
+        const cart = JSON.parse(cartItems)
+        console.log("Cart items:", cart)
+
+        // Create chat for each cart item
+        for (const item of cart) {
+          if (!supabaseAdmin) {
+            console.error("Supabase admin client not configured")
+            continue
+          }
+
+          try {
+            // Generate unique chat ID
+            const chatId = `chat-${session.id}-${item.gameName}-${Date.now()}`
+
+            // Create chat in Supabase
+            const { error: chatError } = await supabaseAdmin
+              .from('chats')
+              .insert({
+                chat_id: chatId,
+                game: item.gameName === "Rocket League" ? "rocket-league" : "rocket-league-sideswipe",
+                status: "pending",
+                created_at: new Date().toISOString(),
+              })
+
+            if (chatError) {
+              console.error("Error creating chat:", chatError)
+              continue
+            }
+
+            // Create initial system message
+            const { error: messageError } = await supabaseAdmin
+              .from('messages')
+              .insert({
+                chat_id: chatId,
+                sender_name: "System",
+                text: `Order created: ${item.service}${item.currentRank && item.desiredRank ? ` (${item.currentRank} → ${item.desiredRank})` : ""}\nPrice: $${item.price.toFixed(2)}`,
+                created_at: new Date().toISOString(),
+              })
+
+            if (messageError) {
+              console.error("Error creating message:", messageError)
+            }
+
+            console.log("Chat created successfully:", chatId)
+          } catch (error) {
+            console.error("Error processing cart item:", error)
+          }
+        }
         
         break
       case "checkout.session.expired":
