@@ -58,6 +58,7 @@ export default function BoostingStatusPage() {
   const [showProgressSelector, setShowProgressSelector] = useState(false)
   const [showCompleteModal, setShowCompleteModal] = useState(false)
   const [isBooster, setIsBooster] = useState(false)
+  const [serviceDescription, setServiceDescription] = useState("")
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   const ranks = rankOrder
@@ -159,6 +160,7 @@ export default function BoostingStatusPage() {
           if (updatedChat.current_progress !== null) setCurrentProgress(updatedChat.current_progress)
           if (updatedChat.initial_rank) setInitialRank(updatedChat.initial_rank)
           if (updatedChat.status) setOrderStatus(updatedChat.status)
+          if (updatedChat.service_description) setServiceDescription(updatedChat.service_description)
           
           // Recalculate progress with division
           if (updatedChat.initial_rank && updatedChat.current_rank && updatedChat.desired_rank) {
@@ -204,6 +206,7 @@ export default function BoostingStatusPage() {
         if (existingChat.current_division) setCurrentDivision(existingChat.current_division)
         if (existingChat.current_progress !== null) setCurrentProgress(existingChat.current_progress)
         if (existingChat.initial_rank) setInitialRank(existingChat.initial_rank)
+        if (existingChat.service_description) setServiceDescription(existingChat.service_description)
         
         // Calculate progress if we have all data
         if (existingChat.initial_rank && existingChat.current_rank && existingChat.desired_rank) {
@@ -545,6 +548,14 @@ export default function BoostingStatusPage() {
                     ))}
                   </select>
                 </div>
+
+                {/* Service Description */}
+                {serviceDescription && (
+                  <div className="bg-[#1a1a1a] rounded-lg p-4 border border-purple-500/30">
+                    <p className="text-gray-400 text-sm mb-2">Service</p>
+                    <p className="text-white font-semibold text-lg">{serviceDescription}</p>
+                  </div>
+                )}
 
                 {/* Desired Rank */}
                 <div className="bg-[#1a1a1a] rounded-lg p-4">

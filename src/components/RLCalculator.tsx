@@ -529,7 +529,7 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
       // Green is unlocked for Bronze to Champion
       return desiredIndex > championIndex
     } else if (color === "red") {
-      // Red is unlocked for GC and above
+      // Red is unlocked for GC and above (including all GC divisions and SSL)
       return desiredIndex < gcIndex
     } else if (color === "pink") {
       // Pink is unlocked only for SSL

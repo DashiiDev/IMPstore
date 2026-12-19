@@ -92,6 +92,7 @@ export async function POST(req: NextRequest) {
                 current_rank: currentRank,
                 desired_rank: desiredRank,
                 initial_rank: currentRank,
+                service_description: item.service, // Save full service description
                 created_at: new Date().toISOString(),
               })
 
