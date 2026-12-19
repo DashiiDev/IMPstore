@@ -487,6 +487,40 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
     { id: "rewards", label: "Recompensas de Temporada" },
     { id: "tournaments", label: "Torneios" },
   ]
+
+  // Check if tournament is locked based on desired rank
+  const isTournamentLocked = (color: string) => {
+    if (!desiredRank) return true
+
+    const rankOrder = [
+      "Bronze 1", "Bronze 2", "Bronze 3",
+      "Silver 1", "Silver 2", "Silver 3",
+      "Gold 1", "Gold 2", "Gold 3",
+      "Platinum 1", "Platinum 2", "Platinum 3",
+      "Diamond 1", "Diamond 2", "Diamond 3",
+      "Champion 1", "Champion 2", "Champion 3",
+      "Grand Champion 1", "Grand Champion 2", "Grand Champion 3",
+      "SSL"
+    ]
+
+    const desiredIndex = rankOrder.indexOf(desiredRank)
+    const championIndex = rankOrder.indexOf("Champion 3")
+    const gcIndex = rankOrder.indexOf("Grand Champion 3")
+    const sslIndex = rankOrder.indexOf("SSL")
+
+    if (color === "green") {
+      // Green is unlocked for Bronze to Champion
+      return desiredIndex > championIndex
+    } else if (color === "red") {
+      // Red is unlocked for GC and above
+      return desiredIndex < gcIndex
+    } else if (color === "pink") {
+      // Pink is unlocked only for SSL
+      return desiredIndex < sslIndex
+    }
+
+    return false
+  }
   
   return (
     <div className="glass rounded-2xl p-6 pb-32 border border-purple-500/20 shadow-[0_10px_30px_-10px_rgba(168,85,247,0.15)]">
@@ -672,7 +706,7 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
               {["Bronze", "Silver", "Gold", "Platinum", "Diamond", "Champion", "GC", "SSL"].map((rank) => (
                 <button 
                   key={rank} 
-                  onClick={() => setTournamentRank(rank)}
+                  onClick={() => setTournamentRank(tournamentRank === rank ? "" : rank)}
                   className={`rank-card p-3 text-sm ${tournamentRank === rank ? 'selected' : ''}`}
                 >
                   <p className="text-white font-medium">{rank}</p>
@@ -694,9 +728,11 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
                 <p className="text-gray-400 text-sm mb-2">Baixo valor financeiro</p>
                 <button 
                   onClick={() => setTournamentColor(tournamentColor === "3 Wins - Green" ? "" : "3 Wins - Green")}
-                  className={`rank-card p-2 w-full text-sm ${tournamentColor === "3 Wins - Green" ? 'selected' : ''}`}
+                  className={`rank-card p-2 w-full text-sm ${tournamentColor === "3 Wins - Green" ? 'selected' : ''} ${isTournamentLocked("green") ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  disabled={isTournamentLocked("green")}
                 >
                   <p className="text-white">$8</p>
+                  {isTournamentLocked("green") && <p className="text-xs text-gray-500 mt-1">🔒 Bloqueado</p>}
                 </button>
               </div>
 
@@ -706,9 +742,11 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
                 <p className="text-gray-400 text-sm mb-2">Premium - $50-$150+ dependendo da temporada</p>
                 <button 
                   onClick={() => setTournamentColor(tournamentColor === "3 Wins - Red" ? "" : "3 Wins - Red")}
-                  className={`rank-card p-2 w-full text-sm ${tournamentColor === "3 Wins - Red" ? 'selected' : ''}`}
+                  className={`rank-card p-2 w-full text-sm ${tournamentColor === "3 Wins - Red" ? 'selected' : ''} ${isTournamentLocked("red") ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  disabled={isTournamentLocked("red")}
                 >
                   <p className="text-white">$45</p>
+                  {isTournamentLocked("red") && <p className="text-xs text-gray-500 mt-1">🔒 Bloqueado</p>}
                 </button>
               </div>
 
@@ -718,9 +756,11 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
                 <p className="text-gray-400 text-sm mb-2">Ultra Premium - $100-$300+ para colecionadores</p>
                 <button 
                   onClick={() => setTournamentColor(tournamentColor === "3 Wins - Pink" ? "" : "3 Wins - Pink")}
-                  className={`rank-card p-2 w-full text-sm ${tournamentColor === "3 Wins - Pink" ? 'selected' : ''}`}
+                  className={`rank-card p-2 w-full text-sm ${tournamentColor === "3 Wins - Pink" ? 'selected' : ''} ${isTournamentLocked("pink") ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  disabled={isTournamentLocked("pink")}
                 >
                   <p className="text-white">$75</p>
+                  {isTournamentLocked("pink") && <p className="text-xs text-gray-500 mt-1">🔒 Bloqueado</p>}
                 </button>
               </div>
             </div>
@@ -767,10 +807,52 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
             
             {/* Total Price */}
             <div className="flex-1 text-right">
-              <span className="text-gray-400 text-sm mr-2">Total:</span>
-              <span className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">
-                {typeof totalPrice === "string" ? totalPrice : `$${totalPrice}`}
-              </span>
+              <div className="space-y-1">
+                {typeof rankPrice === "number" && rankPrice > 0 && (
+                  <div className="flex items-center justify-end gap-2">
+                    <span className="text-gray-400 text-xs">Subir de Rank:</span>
+                    <span className="text-lg font-bold text-white">${rankPrice}</span>
+                  </div>
+                )}
+                {selectedSeasonReward && (
+                  <div className="flex items-center justify-end gap-2">
+                    <span className="text-gray-400 text-xs">Recompensa:</span>
+                    <span className="text-lg font-bold text-purple-400">+${seasonRewardPrices[selectedSeasonReward as keyof typeof seasonRewardPrices] || 0}</span>
+                  </div>
+                )}
+                {tournamentRank && (
+                  <div className="flex items-center justify-end gap-2">
+                    <span className="text-gray-400 text-xs">Torneio (1 Win):</span>
+                    <span className="text-lg font-bold text-purple-400">+$5</span>
+                  </div>
+                )}
+                {tournamentColor && (
+                  <div className="flex items-center justify-end gap-2">
+                    <span className="text-gray-400 text-xs">Torneio (3 Wins):</span>
+                    <span className="text-lg font-bold text-purple-400">
+                      +${tournamentColor.includes("Green") ? 8 : tournamentColor.includes("Red") ? 45 : tournamentColor.includes("Pink") ? 75 : 0}
+                    </span>
+                  </div>
+                )}
+                {duoQueue && (
+                  <div className="flex items-center justify-end gap-2">
+                    <span className="text-gray-400 text-xs">Duo Queue:</span>
+                    <span className="text-lg font-bold text-yellow-400">+30%</span>
+                  </div>
+                )}
+                {expressPriority && (
+                  <div className="flex items-center justify-end gap-2">
+                    <span className="text-gray-400 text-xs">Express:</span>
+                    <span className="text-lg font-bold text-yellow-400">+20%</span>
+                  </div>
+                )}
+                <div className="flex items-center justify-end gap-2 border-t border-gray-700 pt-1">
+                  <span className="text-gray-400 text-sm mr-2">Total:</span>
+                  <span className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">
+                    {typeof totalPrice === "string" ? totalPrice : `$${totalPrice}`}
+                  </span>
+                </div>
+              </div>
             </div>
             
             {/* Add to Cart Button */}
