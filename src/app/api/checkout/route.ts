@@ -6,9 +6,10 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
 export async function POST(req: NextRequest) {
   try {
     console.log("Checkout API called")
-    const { cart, total } = await req.json()
+    const { cart, total, paymentMethod } = await req.json()
     console.log("Cart:", cart)
     console.log("Total:", total)
+    console.log("Payment Method:", paymentMethod)
 
     if (!cart || cart.length === 0) {
       console.log("Cart is empty")
@@ -42,6 +43,7 @@ export async function POST(req: NextRequest) {
       metadata: {
         cartItems: JSON.stringify(cart),
         total: total.toString(),
+        paymentMethod: paymentMethod || 'card',
       },
     })
 
