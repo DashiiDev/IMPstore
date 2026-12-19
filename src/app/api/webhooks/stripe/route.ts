@@ -82,7 +82,11 @@ export async function POST(req: NextRequest) {
             const desiredRank = item.desiredRank || ""
             const game = item.gameName === "Rocket League" ? "rocket-league" : item.gameName === "Rocket League Sideswipe" ? "rocket-league-sideswipe" : "rocket-league"
 
-            console.log('Game:', game, 'Current:', currentRank, 'Desired:', desiredRank)
+            console.log('=== WEBHOOK DEBUG ===')
+            console.log('Item gameName:', item.gameName)
+            console.log('Detected game:', game)
+            console.log('Current:', currentRank, 'Desired:', desiredRank)
+            console.log('=======================')
 
             // Create chat in Supabase
             const { error: chatError } = await supabaseAdmin
