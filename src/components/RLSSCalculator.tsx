@@ -98,7 +98,7 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
     const current = parseRank(currentRank)
     const desired = parseRank(desiredRank)
 
-    // If same rank, price is 0
+    // If same rank and division, price is 0
     if (current.name === desired.name && current.division === desired.division) return 0
 
     // If desired rank is lower than current, price is 0
@@ -109,14 +109,31 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
     if (desiredIndex < currentIndex) return 0
     if (desiredIndex === currentIndex && desired.division < current.division) return 0
 
+    // Calculate total steps (each division is a step, each rank is 5 steps)
+    const currentSteps = currentIndex * 5 + current.division
+    const desiredSteps = desiredIndex * 5 + desired.division
+    const totalSteps = desiredSteps - currentSteps
+
     // Get base price for rank 1 to rank 1
     const basePrice = basePrices[current.name]?.[desired.name] || 0
 
-    // Calculate division difference
-    // Each division adds approximately 20% of the base price
-    const divisionDiff = (desired.division - current.division) * 0.2
+    // If same rank, price is based on division difference
+    if (current.name === desired.name) {
+      const divisionDiff = desired.division - current.division
+      const pricePerDivision = basePrice / 5 // Assume base price is for 5 divisions
+      return Math.round(divisionDiff * pricePerDivision)
+    }
 
-    return Math.max(0, basePrice + basePrice * divisionDiff)
+    // Different ranks: use base price plus division adjustments
+    // If going from a higher division to a lower division of next rank, add small cost
+    if (current.division > 1) {
+      const remainingDivisions = 5 - current.division + 1
+      const pricePerDivision = basePrice / 5
+      return Math.round(basePrice - (current.division - 1) * pricePerDivision)
+    }
+
+    // If going from division 1, use base price
+    return basePrice
   }
 
   const extraServices = {
