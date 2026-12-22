@@ -89,6 +89,9 @@ export default function BoosterPanel() {
 
     setIsLoading(true)
     try {
+      console.log('=== BOOSTER PANEL DEBUG ===')
+      console.log('Selected game:', selectedGame)
+
       // Get all chats filtered by selected game
       const { data: chatsData, error: chatsError } = await supabase
         .from('chats')
@@ -96,16 +99,21 @@ export default function BoosterPanel() {
         .eq('game', selectedGame)
         .order('created_at', { ascending: false })
 
+      console.log('Chats query result:', { chatsData, chatsError })
+
       if (chatsError) {
         console.error('Error loading chats:', chatsError)
         return
       }
 
       if (!chatsData || chatsData.length === 0) {
+        console.log('No chats found for game:', selectedGame)
         setClients([])
         setIsLoading(false)
         return
       }
+
+      console.log('Found chats:', chatsData.length)
 
       // Get last message for each chat
       const clientList: Client[] = await Promise.all(
@@ -118,7 +126,7 @@ export default function BoosterPanel() {
             .limit(1)
 
           const lastMsg = messagesData && messagesData.length > 0 ? messagesData[0] : null
-          
+
           return {
             id: chat.chat_id,
             name: lastMsg?.sender_name || "Customer",
@@ -131,6 +139,7 @@ export default function BoosterPanel() {
         })
       )
 
+      console.log('Client list:', clientList)
       setClients(clientList)
     } catch (error) {
       console.error('Error:', error)
