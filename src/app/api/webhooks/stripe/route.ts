@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import Stripe from "stripe"
 import { headers } from "next/headers"
-import { supabaseAdmin } from "@/lib/supabase"
+import { supabase, supabaseAdmin } from "@/lib/supabase"
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!
@@ -66,8 +66,11 @@ export async function POST(req: NextRequest) {
         const item = JSON.parse(itemData)
         console.log("Item:", item)
 
-        if (!supabaseAdmin) {
-          console.error("Supabase admin client not configured")
+        // Use supabaseAdmin if available, otherwise fall back to supabase
+        const client = supabaseAdmin || supabase
+
+        if (!client) {
+          console.error("Supabase client not configured")
           break
         }
 
@@ -90,7 +93,7 @@ export async function POST(req: NextRequest) {
           console.log('=======================')
 
           // Create chat in Supabase
-          const { error: chatError } = await supabaseAdmin
+          const { error: chatError } = await client
             .from('chats')
             .insert({
               chat_id: chatId,
@@ -115,7 +118,7 @@ export async function POST(req: NextRequest) {
             : ""
 
           // Create initial system message with progression
-          const { error: messageError } = await supabaseAdmin
+          const { error: messageError } = await client
             .from('messages')
             .insert({
               chat_id: chatId,

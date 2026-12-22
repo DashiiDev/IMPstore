@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
-import { supabaseAdmin } from "@/lib/supabase"
+import { supabase, supabaseAdmin } from "@/lib/supabase"
 
 export async function GET(
   req: NextRequest,
@@ -9,22 +9,32 @@ export async function GET(
     const { sessionId } = await params
     const chatId = `chat-${sessionId}`
 
-    console.log("API: Looking for chat ID:", chatId)
+    console.log("=== API CHAT DEBUG ===")
+    console.log("Session ID:", sessionId)
+    console.log("Chat ID:", chatId)
+    console.log("Supabase admin configured:", !!supabaseAdmin)
+    console.log("Supabase configured:", !!supabase)
+    console.log("====================")
 
-    if (!supabaseAdmin) {
-      console.error("Supabase admin client not configured")
+    // Use supabaseAdmin if available, otherwise fall back to supabase
+    const client = supabaseAdmin || supabase
+
+    if (!client) {
+      console.error("Supabase client not configured")
       return NextResponse.json({ error: "Supabase not configured" }, { status: 500 })
     }
 
-    const { data: chats, error } = await supabaseAdmin
+    const { data: chats, error } = await client
       .from('chats')
       .select('*')
       .eq('chat_id', chatId)
       .limit(1)
 
+    console.log("Query result:", { chats, error })
+
     if (error) {
       console.error("Error fetching chat:", error)
-      return NextResponse.json({ error: error.message }, { status: 500 })
+      return NextResponse.json({ error: error.message, details: error }, { status: 500 })
     }
 
     if (chats && chats.length > 0) {
@@ -34,8 +44,8 @@ export async function GET(
 
     console.log("API: No chat found")
     return NextResponse.json({ chat: null })
-  } catch (error) {
+  } catch (error: any) {
     console.error("API error:", error)
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
+    return NextResponse.json({ error: error.message, stack: error.stack }, { status: 500 })
   }
 }
