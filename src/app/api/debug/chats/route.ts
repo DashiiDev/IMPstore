@@ -1,18 +1,16 @@
 import { NextRequest, NextResponse } from "next/server"
-import { supabase, supabaseAdmin } from "@/lib/supabase"
+import { supabase } from "@/lib/supabase"
 
 export async function GET(req: NextRequest) {
   try {
     console.log("=== DEBUG CHATS API ===")
 
-    const client = supabaseAdmin || supabase
-
-    if (!client) {
+    if (!supabase) {
       return NextResponse.json({ error: "Supabase not configured" }, { status: 500 })
     }
 
     // Get ALL chats without filter
-    const { data: chats, error } = await client
+    const { data: chats, error } = await supabase
       .from('chats')
       .select('*')
       .order('created_at', { ascending: false })
