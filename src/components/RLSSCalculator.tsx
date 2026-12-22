@@ -2,14 +2,14 @@
 
 import { useState, useEffect } from "react"
 import Image from "next/image"
-import { useCart } from "@/contexts/CartContext"
+import { useRouter } from "next/navigation"
 
 interface RLSSCalculatorProps {
   onPurchase?: (data: any) => void
 }
 
 export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
-  const { addToCart } = useCart()
+  const router = useRouter()
   const [activeTab, setActiveTab] = useState<"rank" | "extras">("rank")
   const [currentRank, setCurrentRank] = useState("")
   const [desiredRank, setDesiredRank] = useState("")
@@ -157,23 +157,48 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
 
   const totalPrice = calculatePackagePrice()
 
-  const handleAddToCart = () => {
+  const handlePurchase = async () => {
     const packagePrice = calculatePackagePrice()
     const packageDescription = generatePackageDescription()
-    
+
     if (packagePrice === 0 || !packageDescription) return
 
-    addToCart({
-      id: "",
-      game: "rocket-league-sideswipe",
-      gameName: "Rocket League Sideswipe",
-      service: packageDescription,
-      currentRank: currentRank || "",
-      desiredRank: desiredRank || "",
-      mode: gameMode,
-      price: packagePrice,
-      image: "/imgs/RL_Sideswipe_Coverart.png",
-    })
+    try {
+      const response = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          item: {
+            game: "rocket-league-sideswipe",
+            gameName: "Rocket League Sideswipe",
+            service: packageDescription,
+            currentRank: currentRank || "",
+            desiredRank: desiredRank || "",
+            mode: gameMode,
+            price: packagePrice,
+            image: "/imgs/RL_Sideswipe_Coverart.png",
+          },
+          total: packagePrice,
+        }),
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        alert(data.error || "Failed to create checkout session")
+        return
+      }
+
+      const { sessionId } = data
+      const stripe = (window as any).Stripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!)
+      const { error } = await stripe.redirectToCheckout({ sessionId })
+
+      if (error) {
+        alert(error.message || "Failed to redirect to checkout")
+      }
+    } catch (error) {
+      alert("Failed to initiate checkout")
+    }
   }
 
   return (
@@ -350,11 +375,11 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
                 ${totalPrice}
               </span>
               <button
-                onClick={handleAddToCart}
+                onClick={handlePurchase}
                 disabled={!totalPrice || totalPrice === 0}
                 className="btn-primary px-6 py-3 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Adicionar ao Carrinho
+                Purchase
               </button>
             </div>
           </div>

@@ -2,14 +2,14 @@
 
 import { useState, useEffect } from "react"
 import Image from "next/image"
-import { useCart } from "@/contexts/CartContext"
+import { useRouter } from "next/navigation"
 
 interface RLCalculatorProps {
-  onPurchase: (details: any) => void
+  onPurchase?: (details: any) => void
 }
 
 export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
-  const { addToCart } = useCart()
+  const router = useRouter()
   const [activeTab, setActiveTab] = useState<"rank" | "rewards" | "tournaments">("rank")
   const [gameMode, setGameMode] = useState<"2v2" | "3v3" | "1v1">("2v2")
   
@@ -872,32 +872,55 @@ export default function RLCalculator({ onPurchase }: RLCalculatorProps) {
               </div>
             </div>
             
-            {/* Add to Cart Button */}
+            {/* Purchase Button */}
             <button
-              onClick={() => {
+              onClick={async () => {
                 const packagePrice = calculatePackagePrice()
                 const packageDescription = generatePackageDescription()
-                
-                console.log('Adding to cart:', { currentRank, desiredRank, packageDescription, packagePrice })
-                
+
                 if (packagePrice > 0 && packageDescription) {
-                  addToCart({
-                    id: "",
-                    game: "rocket-league",
-                    gameName: "Rocket League",
-                    service: packageDescription,
-                    currentRank: currentRank || "",
-                    desiredRank: desiredRank || "",
-                    mode: gameMode,
-                    price: packagePrice,
-                    image: "/imgs/jogos/rocket_league_steam_d94b86b9da.png",
-                  })
+                  try {
+                    const response = await fetch("/api/checkout", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({
+                        item: {
+                          game: "rocket-league",
+                          gameName: "Rocket League",
+                          service: packageDescription,
+                          currentRank: currentRank || "",
+                          desiredRank: desiredRank || "",
+                          mode: gameMode,
+                          price: packagePrice,
+                          image: "/imgs/jogos/rocket_league_steam_d94b86b9da.png",
+                        },
+                        total: packagePrice,
+                      }),
+                    })
+
+                    const data = await response.json()
+
+                    if (!response.ok) {
+                      alert(data.error || "Failed to create checkout session")
+                      return
+                    }
+
+                    const { sessionId } = data
+                    const stripe = (window as any).Stripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!)
+                    const { error } = await stripe.redirectToCheckout({ sessionId })
+
+                    if (error) {
+                      alert(error.message || "Failed to redirect to checkout")
+                    }
+                  } catch (error) {
+                    alert("Failed to initiate checkout")
+                  }
                 }
               }}
               disabled={calculatePackagePrice() === 0 || !generatePackageDescription()}
               className="btn-primary px-8 py-3 rounded-xl font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Adicionar ao Carrinho
+              Purchase
             </button>
           </div>
         </div>

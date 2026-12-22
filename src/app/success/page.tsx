@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
+import { supabaseAdmin } from "@/lib/supabase"
 
 function SuccessContent() {
   const searchParams = useSearchParams()
@@ -10,23 +11,66 @@ function SuccessContent() {
   const [status, setStatus] = useState<"loading" | "success" | "error">("loading")
 
   useEffect(() => {
-    const sessionIdParam = searchParams.get("session_id")
-    const gameParam = searchParams.get("game") || "rocket-league"
-    if (sessionIdParam) {
+    const fetchChatAndRedirect = async () => {
+      const sessionIdParam = searchParams.get("session_id")
+      if (!sessionIdParam) {
+        setStatus("error")
+        return
+      }
+
       setSessionId(sessionIdParam)
       setStatus("success")
-      
-      // Generate a unique order ID and save to localStorage
-      const orderId = `order-${sessionIdParam}`
-      localStorage.setItem("lastOrderId", orderId)
-      localStorage.setItem("lastOrderGame", gameParam)
-      
+
+      // Wait for webhook to create the chat
+      let retries = 0
+      const maxRetries = 10
+
+      while (retries < maxRetries) {
+        try {
+          if (!supabaseAdmin) {
+            console.error("Supabase admin client not configured")
+            break
+          }
+
+          // Search for chat created by webhook (contains session ID in chat_id)
+          const { data: chats, error } = await supabaseAdmin
+            .from('chats')
+            .select('*')
+            .like('chat_id', `%${sessionIdParam}%`)
+            .limit(1)
+
+          if (error) {
+            console.error("Error fetching chat:", error)
+          }
+
+          if (chats && chats.length > 0) {
+            const chat = chats[0]
+            console.log("Found chat:", chat)
+
+            // Redirect to the chat page based on game
+            setTimeout(() => {
+              router.push(`/chat/${chat.chat_id}`)
+            }, 1000)
+            return
+          }
+
+          // Wait 1 second before retrying
+          await new Promise(resolve => setTimeout(resolve, 1000))
+          retries++
+        } catch (error) {
+          console.error("Error fetching chat:", error)
+          retries++
+        }
+      }
+
+      // If no chat found after retries, redirect to my-chats
+      console.log("No chat found after retries, redirecting to my-chats")
       setTimeout(() => {
-        router.push(`/boosting-status/${orderId}?game=${gameParam}`)
-      }, 2000)
-    } else {
-      setStatus("error")
+        router.push("/my-chats")
+      }, 1000)
     }
+
+    fetchChatAndRedirect()
   }, [searchParams, router])
 
   if (status === "loading") {

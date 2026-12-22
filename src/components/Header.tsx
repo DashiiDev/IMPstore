@@ -5,15 +5,11 @@ import { useSession, signIn } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import Image from "next/image"
 import SettingsIcon from "./SettingsIcon"
-import { useCart } from "@/contexts/CartContext"
-import CartModal from "./CartModal"
 
 export default function Header() {
   const { data: session } = useSession()
   const router = useRouter()
   const [showLoginModal, setShowLoginModal] = useState(false)
-  const [showCartModal, setShowCartModal] = useState(false)
-  const { cartCount } = useCart()
 
   const isBooster = typeof window !== "undefined" && localStorage.getItem("isBooster") === "true"
   const isDev = typeof window !== "undefined" && localStorage.getItem("isDev") === "true"
@@ -56,7 +52,7 @@ export default function Header() {
             </h1>
           </button>
 
-          {/* Right Side - Chat, Cart, User & Settings */}
+          {/* Right Side - Chat, User & Settings */}
           <div className="flex items-center gap-3">
             {session?.user ? (
               <>
@@ -69,19 +65,6 @@ export default function Header() {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                   </svg>
                   <span className="absolute top-0 right-0 w-2 h-2 bg-purple-500 rounded-full badge-pulse"></span>
-                </button>
-
-                {/* Cart Icon */}
-                <button
-                  onClick={() => setShowCartModal(true)}
-                  className="relative p-2 rounded-full glass hover:bg-purple-600/40 transition-all duration-300 group hover:scale-110"
-                >
-                  <svg className="w-5 h-5 text-gray-400 group-hover:text-purple-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 2.707.293 1 0 1.414.414 2.293-.293.707-1 1.707-.184 2.707-.707L17 13h4m-7 0l2 8m2-8h2.5M20 13h2a2 2 0 002-2V7a2 2 0 00-2-2H6a2 2 0 00-2 2v4a2 2 0 002 2zm2 4h10a2 2 0 002-2V9a2 2 0 00-2-2H8a2 2 0 00-2 2v6a2 2 0 002 2z" />
-                  </svg>
-                  <span className="absolute -top-1 -right-1 w-5 h-5 bg-gradient-to-r from-purple-600 to-pink-600 rounded-full text-xs text-white font-bold flex items-center justify-center shadow-[0_0_10px_rgba(168,85,247,0.5)]">
-                    {cartCount}
-                  </span>
                 </button>
 
                 {/* User Profile */}
@@ -112,9 +95,6 @@ export default function Header() {
           </div>
         </div>
       </header>
-
-      {/* Cart Modal */}
-      <CartModal isOpen={showCartModal} onClose={() => setShowCartModal(false)} />
 
       {/* Login Modal */}
       {showLoginModal && (
