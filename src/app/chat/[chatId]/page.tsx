@@ -268,14 +268,44 @@ export default function ChatPage() {
       }
       return rlImages[rank] || "/imgs/Imp/pfp impulse.png"
     } else {
-      // RLSS rank images
+      // RLSS rank images - use division 5 by default if no division specified
       const rlssImages: Record<string, string> = {
         "Bronze": "/imgs/ranks/rlss/Bronze 5.png",
+        "Bronze 1": "/imgs/ranks/rlss/Bronze 1.png",
+        "Bronze 2": "/imgs/ranks/rlss/Bronze 2.png",
+        "Bronze 3": "/imgs/ranks/rlss/Bronze 3.png",
+        "Bronze 4": "/imgs/ranks/rlss/Bronze 4.png",
+        "Bronze 5": "/imgs/ranks/rlss/Bronze 5.png",
         "Silver": "/imgs/ranks/rlss/Silver 5.png",
+        "Silver 1": "/imgs/ranks/rlss/Silver 1.png",
+        "Silver 2": "/imgs/ranks/rlss/Silver 2.png",
+        "Silver 3": "/imgs/ranks/rlss/Silver 3.png",
+        "Silver 4": "/imgs/ranks/rlss/Silver 4.png",
+        "Silver 5": "/imgs/ranks/rlss/Silver 5.png",
         "Gold": "/imgs/ranks/rlss/Gold 5.png",
+        "Gold 1": "/imgs/ranks/rlss/Gold 1.png",
+        "Gold 2": "/imgs/ranks/rlss/Gold 2.png",
+        "Gold 3": "/imgs/ranks/rlss/Gold 3.png",
+        "Gold 4": "/imgs/ranks/rlss/Gold 4.png",
+        "Gold 5": "/imgs/ranks/rlss/Gold 5.png",
         "Platinum": "/imgs/ranks/rlss/Platinum 5.png",
+        "Platinum 1": "/imgs/ranks/rlss/Platinum 1.png",
+        "Platinum 2": "/imgs/ranks/rlss/Platinum 2.png",
+        "Platinum 3": "/imgs/ranks/rlss/Platinum 3.png",
+        "Platinum 4": "/imgs/ranks/rlss/Platinum 4.png",
+        "Platinum 5": "/imgs/ranks/rlss/Platinum 5.png",
         "Diamond": "/imgs/ranks/rlss/Diamond 5.png",
+        "Diamond 1": "/imgs/ranks/rlss/Diamond 1.png",
+        "Diamond 2": "/imgs/ranks/rlss/Diamond 2.png",
+        "Diamond 3": "/imgs/ranks/rlss/Diamond 3.png",
+        "Diamond 4": "/imgs/ranks/rlss/Diamond 4.png",
+        "Diamond 5": "/imgs/ranks/rlss/Diamond 5.png",
         "Champion": "/imgs/ranks/rlss/Champion 5.png",
+        "Champion 1": "/imgs/ranks/rlss/Champion 1.png",
+        "Champion 2": "/imgs/ranks/rlss/Champion 2.png",
+        "Champion 3": "/imgs/ranks/rlss/Champion 3.png",
+        "Champion 4": "/imgs/ranks/rlss/Champion 4.png",
+        "Champion 5": "/imgs/ranks/rlss/Champion 5.png",
         "Grand Champion": "/imgs/ranks/rlss/GC.png",
       }
       return rlssImages[rank] || "/imgs/Imp/pfp impulse.png"
