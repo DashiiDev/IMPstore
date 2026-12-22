@@ -8,66 +8,22 @@ function SuccessContent() {
   const router = useRouter()
   const [sessionId, setSessionId] = useState("")
   const [status, setStatus] = useState<"loading" | "success" | "error">("loading")
-  const [logMessage, setLogMessage] = useState("")
 
   useEffect(() => {
-    const fetchChatAndRedirect = async () => {
-      const sessionIdParam = searchParams.get("session_id")
-      if (!sessionIdParam) {
-        setStatus("error")
-        return
-      }
-
-      setSessionId(sessionIdParam)
-      setStatus("success")
-      setLogMessage("Searching for chat...")
-
-      console.log("Looking for session ID:", sessionIdParam)
-
-      // Wait for webhook to create the chat
-      let retries = 0
-      const maxRetries = 15
-
-      while (retries < maxRetries) {
-        try {
-          setLogMessage(`Searching for chat... (${retries + 1}/${maxRetries})`)
-
-          // Use API route to fetch chat
-          const response = await fetch(`/api/chat/${sessionIdParam}`)
-          const data = await response.json()
-
-          console.log("Chat search result:", data)
-
-          if (data.chat) {
-            console.log("Found chat:", data.chat)
-            setLogMessage("Chat found! Redirecting...")
-
-            // Redirect to the chat page
-            setTimeout(() => {
-              router.push(`/chat/${data.chat.chat_id}`)
-            }, 1000)
-            return
-          }
-
-          // Wait 1 second before retrying
-          await new Promise(resolve => setTimeout(resolve, 1000))
-          retries++
-        } catch (error) {
-          console.error("Error fetching chat:", error)
-          setLogMessage(`Error: ${error}`)
-          retries++
-        }
-      }
-
-      // If no chat found after retries, redirect to my-chats
-      console.log("No chat found after retries, redirecting to my-chats")
-      setLogMessage("No chat found. Redirecting to My Chats...")
-      setTimeout(() => {
-        router.push("/my-chats")
-      }, 2000)
+    const sessionIdParam = searchParams.get("session_id")
+    if (!sessionIdParam) {
+      setStatus("error")
+      return
     }
 
-    fetchChatAndRedirect()
+    setSessionId(sessionIdParam)
+    setStatus("success")
+
+    // Redirect directly to chat after 2 seconds
+    setTimeout(() => {
+      const chatId = `chat-${sessionIdParam}`
+      router.push(`/chat/${chatId}`)
+    }, 2000)
   }, [searchParams, router])
 
   if (status === "loading") {
@@ -129,12 +85,8 @@ function SuccessContent() {
             <p className="text-gray-400 text-sm">Session ID</p>
             <p className="text-white font-mono text-xs">{sessionId}</p>
           </div>
-          <div className="bg-gray-800/50 rounded-xl p-4 mb-6">
-            <p className="text-gray-400 text-sm">Status</p>
-            <p className="text-white font-mono text-xs">{logMessage}</p>
-          </div>
           <div className="animate-pulse">
-            <p className="text-purple-400">Please wait...</p>
+            <p className="text-purple-400">Redirecting to chat...</p>
           </div>
         </div>
       </div>
