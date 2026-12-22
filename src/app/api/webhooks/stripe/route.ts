@@ -38,14 +38,19 @@ const getProgressionList = (game: string, currentRank: string, desiredRank: stri
 
 export async function POST(req: NextRequest) {
   try {
+    console.log("=== WEBHOOK START ===")
     const body = await req.text()
     const headersList = await headers()
     const signature = headersList.get("stripe-signature")!
+
+    console.log("Webhook body length:", body.length)
+    console.log("Webhook signature:", signature ? "present" : "missing")
 
     let event: Stripe.Event
 
     try {
       event = stripe.webhooks.constructEvent(body, signature, webhookSecret)
+      console.log("Webhook event type:", event.type)
     } catch (err) {
       console.error("Webhook signature verification failed:", err)
       return NextResponse.json({ error: "Invalid signature" }, { status: 400 })
@@ -55,11 +60,13 @@ export async function POST(req: NextRequest) {
       case "checkout.session.completed":
         const session = event.data.object as Stripe.Checkout.Session
         console.log("Checkout session completed:", session.id)
+        console.log("Session metadata:", session.metadata)
 
         // Get item from metadata
         const itemData = session.metadata?.item
         if (!itemData) {
           console.error("No item in metadata")
+          console.error("Full metadata:", session.metadata)
           break
         }
 
@@ -93,7 +100,7 @@ export async function POST(req: NextRequest) {
           console.log('=======================')
 
           // Create chat in Supabase
-          const { error: chatError } = await client
+          const { error: chatError, data: chatData } = await client
             .from('chats')
             .insert({
               chat_id: chatId,
@@ -105,11 +112,15 @@ export async function POST(req: NextRequest) {
               service_description: item.service,
               created_at: new Date().toISOString(),
             })
+            .select()
 
           if (chatError) {
             console.error("Error creating chat:", chatError)
+            console.error("Chat error details:", JSON.stringify(chatError))
             break
           }
+
+          console.log("Chat created successfully:", chatData)
 
           // Generate progression list
           const progression = getProgressionList(game, currentRank, desiredRank)
@@ -129,11 +140,14 @@ export async function POST(req: NextRequest) {
 
           if (messageError) {
             console.error("Error creating message:", messageError)
+          } else {
+            console.log("Message created successfully")
           }
 
-          console.log("Chat created successfully:", chatId)
-        } catch (error) {
+          console.log("=== WEBHOOK SUCCESS ===")
+        } catch (error: any) {
           console.error("Error processing item:", error)
+          console.error("Error stack:", error.stack)
         }
 
         break
@@ -145,8 +159,9 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json({ received: true })
-  } catch (error) {
+  } catch (error: any) {
     console.error("Webhook error:", error)
+    console.error("Error stack:", error.stack)
     return NextResponse.json({ error: "Webhook handler failed" }, { status: 500 })
   }
 }
