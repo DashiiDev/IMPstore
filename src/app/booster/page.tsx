@@ -44,7 +44,7 @@ export default function BoosterPanel() {
 
     // Load clients from Supabase
     loadClients()
-    
+
     // Subscribe to new chats
     const channel = supabase
       .channel('chats-changes')
@@ -71,7 +71,7 @@ export default function BoosterPanel() {
     return () => {
       if (supabase) supabase.removeChannel(channel)
     }
-  }, [])
+  }, [selectedGame]) // Reload when game changes
 
   useEffect(() => {
     // Request notification permission
