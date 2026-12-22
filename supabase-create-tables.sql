@@ -32,5 +32,4 @@ ALTER TABLE messages DISABLE ROW LEVEL SECURITY;
 -- Grant permissions
 GRANT ALL ON chats TO anon;
 GRANT ALL ON messages TO anon;
-GRANT ALL ON SEQUENCE messages_id_seq TO anon;
 
