@@ -2,7 +2,6 @@
 
 import { Suspense, useEffect, useState } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
-import { supabaseAdmin } from "@/lib/supabase"
 
 function SuccessContent() {
   const searchParams = useSearchParams()
@@ -23,9 +22,7 @@ function SuccessContent() {
       setStatus("success")
       setLogMessage("Searching for chat...")
 
-      // Direct chat ID based on session ID
-      const chatId = `chat-${sessionIdParam}`
-      console.log("Looking for chat ID:", chatId)
+      console.log("Looking for session ID:", sessionIdParam)
 
       // Wait for webhook to create the chat
       let retries = 0
@@ -33,36 +30,21 @@ function SuccessContent() {
 
       while (retries < maxRetries) {
         try {
-          if (!supabaseAdmin) {
-            console.error("Supabase admin client not configured")
-            setLogMessage("Supabase not configured")
-            break
-          }
-
           setLogMessage(`Searching for chat... (${retries + 1}/${maxRetries})`)
 
-          // Search for exact chat ID
-          const { data: chats, error } = await supabaseAdmin
-            .from('chats')
-            .select('*')
-            .eq('chat_id', chatId)
-            .limit(1)
+          // Use API route to fetch chat
+          const response = await fetch(`/api/chat/${sessionIdParam}`)
+          const data = await response.json()
 
-          if (error) {
-            console.error("Error fetching chat:", error)
-            setLogMessage(`Error: ${error.message}`)
-          }
+          console.log("Chat search result:", data)
 
-          console.log("Chat search result:", chats, error)
-
-          if (chats && chats.length > 0) {
-            const chat = chats[0]
-            console.log("Found chat:", chat)
+          if (data.chat) {
+            console.log("Found chat:", data.chat)
             setLogMessage("Chat found! Redirecting...")
 
             // Redirect to the chat page
             setTimeout(() => {
-              router.push(`/chat/${chat.chat_id}`)
+              router.push(`/chat/${data.chat.chat_id}`)
             }, 1000)
             return
           }
