@@ -9,6 +9,7 @@ function SuccessContent() {
   const router = useRouter()
   const [sessionId, setSessionId] = useState("")
   const [status, setStatus] = useState<"loading" | "success" | "error">("loading")
+  const [logMessage, setLogMessage] = useState("")
 
   useEffect(() => {
     const fetchChatAndRedirect = async () => {
@@ -20,34 +21,46 @@ function SuccessContent() {
 
       setSessionId(sessionIdParam)
       setStatus("success")
+      setLogMessage("Searching for chat...")
+
+      // Direct chat ID based on session ID
+      const chatId = `chat-${sessionIdParam}`
+      console.log("Looking for chat ID:", chatId)
 
       // Wait for webhook to create the chat
       let retries = 0
-      const maxRetries = 10
+      const maxRetries = 15
 
       while (retries < maxRetries) {
         try {
           if (!supabaseAdmin) {
             console.error("Supabase admin client not configured")
+            setLogMessage("Supabase not configured")
             break
           }
 
-          // Search for chat created by webhook (contains session ID in chat_id)
+          setLogMessage(`Searching for chat... (${retries + 1}/${maxRetries})`)
+
+          // Search for exact chat ID
           const { data: chats, error } = await supabaseAdmin
             .from('chats')
             .select('*')
-            .like('chat_id', `%${sessionIdParam}%`)
+            .eq('chat_id', chatId)
             .limit(1)
 
           if (error) {
             console.error("Error fetching chat:", error)
+            setLogMessage(`Error: ${error.message}`)
           }
+
+          console.log("Chat search result:", chats, error)
 
           if (chats && chats.length > 0) {
             const chat = chats[0]
             console.log("Found chat:", chat)
+            setLogMessage("Chat found! Redirecting...")
 
-            // Redirect to the chat page based on game
+            // Redirect to the chat page
             setTimeout(() => {
               router.push(`/chat/${chat.chat_id}`)
             }, 1000)
@@ -59,15 +72,17 @@ function SuccessContent() {
           retries++
         } catch (error) {
           console.error("Error fetching chat:", error)
+          setLogMessage(`Error: ${error}`)
           retries++
         }
       }
 
       // If no chat found after retries, redirect to my-chats
       console.log("No chat found after retries, redirecting to my-chats")
+      setLogMessage("No chat found. Redirecting to My Chats...")
       setTimeout(() => {
         router.push("/my-chats")
-      }, 1000)
+      }, 2000)
     }
 
     fetchChatAndRedirect()
@@ -132,8 +147,12 @@ function SuccessContent() {
             <p className="text-gray-400 text-sm">Session ID</p>
             <p className="text-white font-mono text-xs">{sessionId}</p>
           </div>
+          <div className="bg-gray-800/50 rounded-xl p-4 mb-6">
+            <p className="text-gray-400 text-sm">Status</p>
+            <p className="text-white font-mono text-xs">{logMessage}</p>
+          </div>
           <div className="animate-pulse">
-            <p className="text-purple-400">Opening chat...</p>
+            <p className="text-purple-400">Please wait...</p>
           </div>
         </div>
       </div>

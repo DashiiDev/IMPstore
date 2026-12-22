@@ -72,18 +72,20 @@ export async function POST(req: NextRequest) {
         }
 
         try {
-          // Generate unique chat ID based on game
+          // Generate unique chat ID based on game - use session ID directly
           const game = item.game === "rocket-league" ? "rocket-league" : item.game === "rocket-league-sideswipe" ? "rocket-league-sideswipe" : "rocket-league"
-          const chatId = `chat-${session.id}-${game}-${Date.now()}`
+          const chatId = `chat-${session.id}` // Simple chat ID using session ID
 
           // Parse current and desired rank from item
           const currentRank = item.currentRank || ""
           const desiredRank = item.desiredRank || ""
 
           console.log('=== WEBHOOK DEBUG ===')
+          console.log('Session ID:', session.id)
           console.log('Item game:', item.game)
           console.log('Item gameName:', item.gameName)
           console.log('Detected game:', game)
+          console.log('Chat ID:', chatId)
           console.log('Current:', currentRank, 'Desired:', desiredRank)
           console.log('=======================')
 
