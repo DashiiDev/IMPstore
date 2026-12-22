@@ -23,19 +23,23 @@ export default function ChatPage() {
   const params = useParams()
   const searchParams = useSearchParams()
   const chatId = params.chatId as string
-  const game = searchParams.get("game") || "rocket-league"
+  const [game, setGame] = useState<string>("rocket-league") // Load from Supabase
 
   const [messages, setMessages] = useState<Message[]>([])
   const [newMessage, setNewMessage] = useState("")
   const [userRole, setUserRole] = useState<"dev" | "booster" | "customer">("customer")
   const [unreadCount, setUnreadCount] = useState(0)
   const [isLoading, setIsLoading] = useState(true)
+  const [chatData, setChatData] = useState<any>(null)
   const [boostProgress, setBoostProgress] = useState({
-    currentRank: "Platinum 1",
+    currentRank: "",
     currentDivision: 1,
-    progress: 44,
-    desiredRank: "Grand Champion 2"
+    progress: 0,
+    desiredRank: ""
   })
+
+  // Division options based on game
+  const divisionOptions = game === "rocket-league" ? [1, 2, 3, 4] : [1, 2, 3, 4, 5]
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -129,18 +133,26 @@ export default function ChatPage() {
 
     setIsLoading(true)
     try {
-      // Check if chat exists, if not create it
-      const { data: existingChat } = await supabase
+      // Load chat data first to get the game
+      const { data: existingChat, error: chatError } = await supabase
         .from('chats')
         .select('*')
         .eq('chat_id', chatId)
         .single()
 
-      if (!existingChat) {
-        await supabase.from('chats').insert({
-          chat_id: chatId,
-          game: game,
-          status: 'active'
+      if (chatError) {
+        console.error('Error loading chat:', chatError)
+      } else if (existingChat) {
+        console.log('Chat data:', existingChat)
+        setChatData(existingChat)
+        setGame(existingChat.game || "rocket-league")
+
+        // Set boost progress from chat data
+        setBoostProgress({
+          currentRank: existingChat.current_rank || "",
+          currentDivision: existingChat.current_division || 1,
+          progress: existingChat.progress || 0,
+          desiredRank: existingChat.desired_rank || ""
         })
       }
 
@@ -223,6 +235,51 @@ export default function ChatPage() {
     if (game === "rocket-league-sideswipe") return "Rocket League Sideswipe"
     if (game === "rocket-league") return "Rocket League"
     return "Game"
+  }
+
+  const getRankImage = (rank: string, game: string) => {
+    if (!rank) return "/imgs/Imp/pfp impulse.png"
+
+    if (game === "rocket-league") {
+      // RL rank images
+      const rlImages: Record<string, string> = {
+        "Bronze 1": "/imgs/ranks/rl/Bronze 1 RL.png",
+        "Bronze 2": "/imgs/ranks/rl/Bronze 2 RL.png",
+        "Bronze 3": "/imgs/ranks/rl/Bronze 3 RL.png",
+        "Silver 1": "/imgs/ranks/rl/Silver 1 RL.png",
+        "Silver 2": "/imgs/ranks/rl/Silver 2 RL.png",
+        "Silver 3": "/imgs/ranks/rl/Silver 3 RL.png",
+        "Gold 1": "/imgs/ranks/rl/Gold 1 RL.png",
+        "Gold 2": "/imgs/ranks/rl/Gold 2 RL.png",
+        "Gold 3": "/imgs/ranks/rl/Gold 3 RL.png",
+        "Platinum 1": "/imgs/ranks/rl/Platinum 1 RL.png",
+        "Platinum 2": "/imgs/ranks/rl/Platinum 2 RL.png",
+        "Platinum 3": "/imgs/ranks/rl/Platinum 3 RL.png",
+        "Diamond 1": "/imgs/ranks/rl/Diamond 1 RL.png",
+        "Diamond 2": "/imgs/ranks/rl/Diamond 2 RL.png",
+        "Diamond 3": "/imgs/ranks/rl/Diamond 3 RL.png",
+        "Champion 1": "/imgs/ranks/rl/Champion 1 RL.png",
+        "Champion 2": "/imgs/ranks/rl/Champion 2 RL.png",
+        "Champion 3": "/imgs/ranks/rl/Champion 3 RL.png",
+        "Grand Champion 1": "/imgs/ranks/rl/GC 1 RL.png",
+        "Grand Champion 2": "/imgs/ranks/rl/GC 2 RL.png",
+        "Grand Champion 3": "/imgs/ranks/rl/GC 3 RL.png",
+        "SSL": "/imgs/ranks/rl/SSL RL.png",
+      }
+      return rlImages[rank] || "/imgs/Imp/pfp impulse.png"
+    } else {
+      // RLSS rank images
+      const rlssImages: Record<string, string> = {
+        "Bronze": "/imgs/ranks/rlss/Bronze 5.png",
+        "Silver": "/imgs/ranks/rlss/Silver 5.png",
+        "Gold": "/imgs/ranks/rlss/Gold 5.png",
+        "Platinum": "/imgs/ranks/rlss/Platinum 5.png",
+        "Diamond": "/imgs/ranks/rlss/Diamond 5.png",
+        "Champion": "/imgs/ranks/rlss/Champion 5.png",
+        "Grand Champion": "/imgs/ranks/rlss/GC.png",
+      }
+      return rlssImages[rank] || "/imgs/Imp/pfp impulse.png"
+    }
   }
 
   if (status === "loading" || isLoading) {
@@ -308,7 +365,7 @@ export default function ChatPage() {
                 <div className="flex items-center gap-2">
                   <div className="relative w-12 h-12">
                     <Image
-                      src={`/imgs/ranks/${game === "rocket-league-sideswipe" ? "rlss/" : "rl/"}${boostProgress.currentRank}.png`}
+                      src={getRankImage(boostProgress.currentRank, game)}
                       alt={boostProgress.currentRank}
                       fill
                       className="object-contain"
@@ -317,7 +374,15 @@ export default function ChatPage() {
                   </div>
                   <div>
                     <p className="text-white font-medium">{boostProgress.currentRank}</p>
-                    <p className="text-gray-400 text-xs">Div {boostProgress.currentDivision}</p>
+                    <select
+                      value={boostProgress.currentDivision}
+                      onChange={(e) => setBoostProgress({ ...boostProgress, currentDivision: parseInt(e.target.value) })}
+                      className="bg-gray-700 text-white text-xs rounded px-2 py-1 mt-1"
+                    >
+                      {divisionOptions.map((div) => (
+                        <option key={div} value={div}>Div {div}</option>
+                      ))}
+                    </select>
                   </div>
                 </div>
               </div>
@@ -325,7 +390,7 @@ export default function ChatPage() {
               <div className="mb-4">
                 <p className="text-gray-400 text-sm mb-2">Progress: {boostProgress.progress}%</p>
                 <div className="w-full h-2 bg-gray-700 rounded-full overflow-hidden">
-                  <div 
+                  <div
                     className="h-full bg-gradient-to-r from-purple-600 to-pink-600 transition-all duration-300"
                     style={{ width: `${boostProgress.progress}%` }}
                   />
@@ -337,7 +402,7 @@ export default function ChatPage() {
                 <div className="flex items-center gap-2">
                   <div className="relative w-12 h-12">
                     <Image
-                      src={`/imgs/ranks/${game === "rocket-league-sideswipe" ? "rlss/" : "rl/"}${boostProgress.desiredRank}.png`}
+                      src={getRankImage(boostProgress.desiredRank, game)}
                       alt={boostProgress.desiredRank}
                       fill
                       className="object-contain"
@@ -350,10 +415,19 @@ export default function ChatPage() {
 
               {userRole === "booster" && (
                 <button
-                  onClick={() => {
-                    const newProgress = Math.min(100, boostProgress.progress + 10)
-                    setBoostProgress({ ...boostProgress, progress: newProgress })
-                    handleSendMessage()
+                  onClick={async () => {
+                    // Update progress in Supabase
+                    if (supabase) {
+                      await supabase
+                        .from('chats')
+                        .update({
+                          current_rank: boostProgress.currentRank,
+                          current_division: boostProgress.currentDivision,
+                          progress: boostProgress.progress,
+                        })
+                        .eq('chat_id', chatId)
+                    }
+                    setBoostProgress({ ...boostProgress, progress: Math.min(100, boostProgress.progress + 10) })
                   }}
                   className="w-full btn-primary py-2 text-sm"
                 >
