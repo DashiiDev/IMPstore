@@ -19,23 +19,22 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
   const [selectedExtra, setSelectedExtra] = useState("")
   const [fixedRankPrice, setFixedRankPrice] = useState(0) // Fixed price from rank boost
 
-  // Rank Atual - sem Grand Champion
-  const currentRanks = [
-    "Bronze", "Silver", "Gold", "Platinum", "Diamond", "Champion"
-  ]
+  // Generate ranks with divisions 1-5
+  const rankNames = ["Bronze", "Silver", "Gold", "Platinum", "Diamond", "Champion"]
+  const currentRanks = rankNames.flatMap(rank => 
+    [1, 2, 3, 4, 5].map(div => `${rank} ${div}`)
+  )
 
-  // Rank Desejado - com Grand Champion
+  // Desired ranks include Grand Champion
   const desiredRanks = [
-    "Bronze", "Silver", "Gold", "Platinum", "Diamond", "Champion", "Grand Champion"
+    ...rankNames.flatMap(rank => [1, 2, 3, 4, 5].map(div => `${rank} ${div}`)),
+    "Grand Champion"
   ]
 
   const rankImages: Record<string, string> = {
-    "Bronze": "/imgs/ranks/rlss/Bronze 5.png",
-    "Silver": "/imgs/ranks/rlss/Silver 5.png",
-    "Gold": "/imgs/ranks/rlss/Gold 5.png",
-    "Platinum": "/imgs/ranks/rlss/Platinum 5.png",
-    "Diamond": "/imgs/ranks/rlss/Diamond 5.png",
-    "Champion": "/imgs/ranks/rlss/Champion 5.png",
+    ...rankNames.flatMap(rank => 
+      [1, 2, 3, 4, 5].map(div => ({ [`${rank} ${div}`]: `/imgs/ranks/rlss/${rank} ${div}.png` }))
+    ).reduce((acc, obj) => ({ ...acc, ...obj }), {}),
     "Grand Champion": "/imgs/ranks/rlss/GC.png",
   }
 
@@ -50,31 +49,74 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
     return "#FFFFFF"
   }
 
-  const rlssPrices: Record<string, Record<string, Record<string, number>>> = {
-    "1s": {
-      "Bronze": { "Silver": 0, "Gold": 0, "Platinum": 6, "Diamond": 8, "Champion": 13, "Grand Champion": 20 },
-      "Silver": { "Gold": 0, "Platinum": 4, "Diamond": 6, "Champion": 11, "Grand Champion": 18 },
-      "Gold": { "Platinum": 2, "Diamond": 4, "Champion": 9, "Grand Champion": 16 },
-      "Platinum": { "Diamond": 2, "Champion": 7, "Grand Champion": 14 },
-      "Diamond": { "Champion": 5, "Grand Champion": 12 },
-      "Champion": { "Grand Champion": 7 },
-    },
-    "2s": {
-      "Bronze": { "Silver": 0, "Gold": 0, "Platinum": 4, "Diamond": 6, "Champion": 10, "Grand Champion": 16 },
-      "Silver": { "Gold": 0, "Platinum": 4, "Diamond": 6, "Champion": 8, "Grand Champion": 14 },
-      "Gold": { "Platinum": 2, "Diamond": 4, "Champion": 6, "Grand Champion": 12 },
-      "Platinum": { "Diamond": 2, "Champion": 4, "Grand Champion": 10 },
-      "Diamond": { "Champion": 2, "Grand Champion": 8 },
-      "Champion": { "Grand Champion": 6 },
-    },
-    "Heatseeker": {
-      "Bronze": { "Silver": 0, "Gold": 0, "Platinum": 4, "Diamond": 6, "Champion": 8, "Grand Champion": 14 },
-      "Silver": { "Gold": 0, "Platinum": 4, "Diamond": 6, "Champion": 8, "Grand Champion": 12 },
-      "Gold": { "Platinum": 2, "Diamond": 4, "Champion": 6, "Grand Champion": 10 },
-      "Platinum": { "Diamond": 2, "Champion": 4, "Grand Champion": 8 },
-      "Diamond": { "Champion": 2, "Grand Champion": 6 },
-      "Champion": { "Grand Champion": 4 },
-    },
+  // Base prices for 1s mode (from rank 1 to rank 1)
+  const basePrices1s: Record<string, Record<string, number>> = {
+    "Bronze": { "Silver": 0, "Gold": 0, "Platinum": 6, "Diamond": 8, "Champion": 13, "Grand Champion": 20 },
+    "Silver": { "Gold": 0, "Platinum": 4, "Diamond": 6, "Champion": 11, "Grand Champion": 18 },
+    "Gold": { "Platinum": 2, "Diamond": 4, "Champion": 9, "Grand Champion": 16 },
+    "Platinum": { "Diamond": 2, "Champion": 7, "Grand Champion": 14 },
+    "Diamond": { "Champion": 5, "Grand Champion": 12 },
+    "Champion": { "Grand Champion": 7 },
+  }
+
+  // Base prices for 2s mode (discounted)
+  const basePrices2s: Record<string, Record<string, number>> = {
+    "Bronze": { "Silver": 0, "Gold": 0, "Platinum": 4, "Diamond": 6, "Champion": 10, "Grand Champion": 16 },
+    "Silver": { "Gold": 0, "Platinum": 4, "Diamond": 6, "Champion": 8, "Grand Champion": 14 },
+    "Gold": { "Platinum": 2, "Diamond": 4, "Champion": 6, "Grand Champion": 12 },
+    "Platinum": { "Diamond": 2, "Champion": 4, "Grand Champion": 10 },
+    "Diamond": { "Champion": 2, "Grand Champion": 8 },
+    "Champion": { "Grand Champion": 6 },
+  }
+
+  // Base prices for Heatseeker mode
+  const basePricesHeatseeker: Record<string, Record<string, number>> = {
+    "Bronze": { "Silver": 0, "Gold": 0, "Platinum": 4, "Diamond": 6, "Champion": 8, "Grand Champion": 14 },
+    "Silver": { "Gold": 0, "Platinum": 4, "Diamond": 6, "Champion": 8, "Grand Champion": 12 },
+    "Gold": { "Platinum": 2, "Diamond": 4, "Champion": 6, "Grand Champion": 10 },
+    "Platinum": { "Diamond": 2, "Champion": 4, "Grand Champion": 8 },
+    "Diamond": { "Champion": 2, "Grand Champion": 6 },
+    "Champion": { "Grand Champion": 4 },
+  }
+
+  // Helper to extract rank name and division
+  const parseRank = (rank: string) => {
+    if (rank === "Grand Champion") return { name: "Champion", division: 6 }
+    const match = rank.match(/^(Bronze|Silver|Gold|Platinum|Diamond|Champion) (\d+)$/)
+    if (match) {
+      return { name: match[1], division: parseInt(match[2]) }
+    }
+    return { name: rank, division: 1 }
+  }
+
+  // Calculate price based on divisions
+  const calculatePriceWithDivisions = (
+    currentRank: string,
+    desiredRank: string,
+    basePrices: Record<string, Record<string, number>>
+  ) => {
+    const current = parseRank(currentRank)
+    const desired = parseRank(desiredRank)
+
+    // If same rank, price is 0
+    if (current.name === desired.name && current.division === desired.division) return 0
+
+    // If desired rank is lower than current, price is 0
+    const rankOrder = ["Bronze", "Silver", "Gold", "Platinum", "Diamond", "Champion"]
+    const currentIndex = rankOrder.indexOf(current.name)
+    const desiredIndex = rankOrder.indexOf(desired.name)
+
+    if (desiredIndex < currentIndex) return 0
+    if (desiredIndex === currentIndex && desired.division < current.division) return 0
+
+    // Get base price for rank 1 to rank 1
+    const basePrice = basePrices[current.name]?.[desired.name] || 0
+
+    // Calculate division difference
+    // Each division adds approximately 20% of the base price
+    const divisionDiff = (desired.division - current.division) * 0.2
+
+    return Math.max(0, basePrice + basePrice * divisionDiff)
   }
 
   const extraServices = {
@@ -87,10 +129,13 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
   const calculatePrice = () => {
     if (activeTab === "rank") {
       if (!currentRank || !desiredRank || currentRank === desiredRank) return 0
-      const modePrices = rlssPrices[gameMode as keyof typeof rlssPrices]
-      if (!modePrices || !modePrices[currentRank as keyof typeof modePrices]) return 0
-      const price = modePrices[currentRank as keyof typeof modePrices][desiredRank as keyof typeof modePrices[keyof typeof modePrices]]
-      return typeof price === "number" ? price : 0
+
+      let basePrices: Record<string, Record<string, number>>
+      if (gameMode === "1s") basePrices = basePrices1s
+      else if (gameMode === "2s") basePrices = basePrices2s
+      else basePrices = basePricesHeatseeker
+
+      return calculatePriceWithDivisions(currentRank, desiredRank, basePrices)
     } else if (activeTab === "extras") {
       return extraServices[selectedExtra as keyof typeof extraServices] || 0
     }
@@ -100,13 +145,13 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
   // Update fixed rank price when rank selection changes
   useEffect(() => {
     if (activeTab === "rank" && currentRank && desiredRank && currentRank !== desiredRank) {
-      const modePrices = rlssPrices[gameMode as keyof typeof rlssPrices]
-      if (modePrices && modePrices[currentRank as keyof typeof modePrices]) {
-        const price = modePrices[currentRank as keyof typeof modePrices][desiredRank as keyof typeof modePrices[keyof typeof modePrices]]
-        if (typeof price === "number") {
-          setFixedRankPrice(price)
-        }
-      }
+      let basePrices: Record<string, Record<string, number>>
+      if (gameMode === "1s") basePrices = basePrices1s
+      else if (gameMode === "2s") basePrices = basePrices2s
+      else basePrices = basePricesHeatseeker
+
+      const price = calculatePriceWithDivisions(currentRank, desiredRank, basePrices)
+      setFixedRankPrice(price)
     }
   }, [currentRank, desiredRank, gameMode, activeTab])
 
