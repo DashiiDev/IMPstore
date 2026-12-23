@@ -40,7 +40,7 @@ export default function ChatPage() {
 
   // Division options based on game
   const divisionOptions = game === "rocket-league" ? [1, 2, 3, 4] : [1, 2, 3, 4, 5]
-  const messagesEndRef = useRef<HTMLDivElement>(null)
+  const messagesContainerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (status === "unauthenticated") {
@@ -49,7 +49,10 @@ export default function ChatPage() {
   }, [status, router])
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
+    // Scroll to bottom when messages change
+    if (messagesContainerRef.current) {
+      messagesContainerRef.current.scrollTop = messagesContainerRef.current.scrollHeight
+    }
   }, [messages])
 
   useEffect(() => {
@@ -470,7 +473,7 @@ export default function ChatPage() {
         )}
 
         {/* Messages */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-3">
+        <div ref={messagesContainerRef} className="flex-1 overflow-y-auto p-4 space-y-3">
           {messages.length === 0 ? (
             <div className="text-center py-20">
               <div className="w-16 h-16 bg-[#1a1a1a] rounded-full flex items-center justify-center mx-auto mb-4">
@@ -518,7 +521,6 @@ export default function ChatPage() {
               </div>
             ))
           )}
-          <div ref={messagesEndRef} />
         </div>
       </div>
 
