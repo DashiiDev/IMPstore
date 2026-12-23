@@ -4,7 +4,7 @@ export default function Footer() {
   return (
     <footer className="bg-[#1f2023] border-t border-[#404249] py-8 mt-auto">
       <div className="max-w-6xl mx-auto px-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Brand */}
           <div>
             <h3 className="text-white font-bold text-lg mb-4">IMPulse Store</h3>
@@ -30,6 +30,33 @@ export default function Footer() {
               <li>
                 <Link href="/refunds" className="text-gray-400 hover:text-purple-400 text-sm transition-colors">
                   Refund Policy
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Quick Links */}
+          <div>
+            <h4 className="text-white font-semibold mb-4">Quick Links</h4>
+            <ul className="space-y-2">
+              <li>
+                <Link href="/about" className="text-gray-400 hover:text-purple-400 text-sm transition-colors">
+                  About Us
+                </Link>
+              </li>
+              <li>
+                <Link href="/how-it-works" className="text-gray-400 hover:text-purple-400 text-sm transition-colors">
+                  How It Works
+                </Link>
+              </li>
+              <li>
+                <Link href="/faq" className="text-gray-400 hover:text-purple-400 text-sm transition-colors">
+                  FAQ
+                </Link>
+              </li>
+              <li>
+                <Link href="/contact" className="text-gray-400 hover:text-purple-400 text-sm transition-colors">
+                  Contact
                 </Link>
               </li>
             </ul>
