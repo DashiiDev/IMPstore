@@ -72,7 +72,7 @@ export default function Header() {
               }}
               transition={{ type: "spring", stiffness: 300 }}
             >
-              IMPulse Store
+              Impulse Store
             </motion.h1>
           </motion.button>
 

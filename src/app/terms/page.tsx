@@ -9,12 +9,12 @@ export default function TermsPage() {
         <div className="space-y-6 text-gray-300">
           <section>
             <h2 className="text-2xl font-semibold text-white mb-4">1. Acceptance of Terms</h2>
-            <p>By accessing and using IMPulse Store, you agree to be bound by these Terms of Service. If you do not agree to these terms, please do not use our service.</p>
+            <p>By accessing and using Impulse Store, you agree to be bound by these Terms of Service. If you do not agree to these terms, please do not use our service.</p>
           </section>
 
           <section>
             <h2 className="text-2xl font-semibold text-white mb-4">2. Services</h2>
-            <p>IMPulse Store provides game boosting services for Rocket League and Rocket League Sideswipe. These services include rank boosting, account leveling, and related gaming services.</p>
+            <p>Impulse Store provides game boosting services for Rocket League and Rocket League Sideswipe. These services include rank boosting, account leveling, and related gaming services.</p>
           </section>
 
           <section>
@@ -34,7 +34,7 @@ export default function TermsPage() {
 
           <section>
             <h2 className="text-2xl font-semibold text-white mb-4">5. Disclaimer</h2>
-            <p>IMPulse Store is not affiliated with, endorsed by, or connected to Psyonix, Epic Games, or Rocket League. All game trademarks and assets belong to their respective owners.</p>
+            <p>Impulse Store is not affiliated with, endorsed by, or connected to Psyonix, Epic Games, or Rocket League. All game trademarks and assets belong to their respective owners.</p>
           </section>
 
           <section>

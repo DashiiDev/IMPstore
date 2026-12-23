@@ -3,14 +3,14 @@ export default function AboutPage() {
     <div className="min-h-screen bg-[#313338] text-white">
       <div className="max-w-4xl mx-auto px-6 py-12">
         <h1 className="text-4xl font-bold mb-8 bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
-          About IMPulse Store
+          About Impulse Store
         </h1>
-        
+
         <div className="space-y-8 text-gray-300">
           <section>
             <h2 className="text-2xl font-semibold text-white mb-4">Who We Are</h2>
             <p>
-              IMPulse Store is a professional game boosting service dedicated to helping Rocket League and Rocket League Sideswipe players achieve their rank goals. We are a team of experienced boosters passionate about helping players climb the competitive ladder.
+              Impulse Store is a professional game boosting service dedicated to helping Rocket League and Rocket League Sideswipe players achieve their rank goals. We are a team of experienced boosters passionate about helping players climb the competitive ladder.
             </p>
           </section>
 

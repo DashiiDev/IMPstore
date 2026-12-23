@@ -11,7 +11,7 @@ export default function Footer() {
           {/* Brand */}
           <StaggerItem>
             <div>
-              <h3 className="text-white font-bold text-lg mb-4">IMPulse Store</h3>
+              <h3 className="text-white font-bold text-lg mb-4">Impulse Store</h3>
               <p className="text-gray-400 text-sm">
                 Professional boosting services for Rocket League and Rocket League Sideswipe.
               </p>
@@ -76,7 +76,7 @@ export default function Footer() {
             <div>
               <h4 className="text-white font-semibold mb-4">Disclaimer</h4>
               <p className="text-gray-400 text-xs">
-                IMPulse Store is not affiliated with, endorsed by, or connected to Psyonix, Epic Games, or Rocket League. All game trademarks and assets belong to their respective owners.
+                Impulse Store is not affiliated with, endorsed by, or connected to Psyonix, Epic Games, or Rocket League. All game trademarks and assets belong to their respective owners.
               </p>
             </div>
           </StaggerItem>
@@ -84,7 +84,7 @@ export default function Footer() {
 
         <div className="mt-8 pt-6 border-t border-[#404249] text-center">
           <p className="text-gray-500 text-sm">
-            © {new Date().getFullYear()} IMPulse Store. All rights reserved.
+            © {new Date().getFullYear()} Impulse Store. All rights reserved.
           </p>
         </div>
       </div>

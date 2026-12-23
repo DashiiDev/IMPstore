@@ -29,14 +29,14 @@ export default function HomeHeader() {
             <div className="relative w-10 h-10 group-hover:drop-shadow-[0_0_20px_rgba(168,85,247,0.8)] transition-all duration-300">
               <Image
                 src="/imgs/Imp/pfp impulse.png"
-                alt="IMPulse Store"
+                alt="Impulse Store"
                 fill
                 className="rounded-full object-cover"
                 unoptimized
               />
             </div>
             <h1 className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-purple-400 group-hover:drop-shadow-[0_0_15px_rgba(168,85,247,0.6)] transition-all duration-300">
-              IMPulse Store
+              Impulse Store
             </h1>
           </button>
 

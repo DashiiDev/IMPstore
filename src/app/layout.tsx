@@ -18,7 +18,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "IMPulse Store - Professional Boosting",
+  title: "Impulse Store - Professional Boosting",
   description: "Professional boosting services for Rocket League and Rocket League Sideswipe",
 };
 
