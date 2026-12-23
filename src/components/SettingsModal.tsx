@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react"
 import { useSession, signOut } from "next-auth/react"
 import { useRouter } from "next/navigation"
+import { motion, AnimatePresence } from "framer-motion"
 
 interface SettingsModalProps {
   isOpen: boolean
@@ -58,15 +59,24 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   if (!isOpen) return null
 
   return (
-    <>
-      {/* Backdrop overlay escuro */}
-      <div
-        className="fixed inset-0 z-[9998] bg-black/95"
+    <AnimatePresence>
+      {/* Backdrop overlay escuro com blur */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.3 }}
+        className="fixed inset-0 z-[9998] bg-black/80 backdrop-blur-sm"
         onClick={onClose}
       />
       {/* Modal */}
       <div className="fixed inset-0 z-[9999] flex items-start justify-center pt-32 p-4 pointer-events-none">
-        <div className="bg-[#0f0f0f] rounded-2xl p-6 max-w-md w-full max-h-[80vh] overflow-y-auto border border-purple-500/50 shadow-2xl pointer-events-auto">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9, y: -20 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.9, y: -20 }}
+          transition={{ duration: 0.3, ease: "easeOut" }}
+          className="bg-[#0f0f0f]/95 rounded-2xl p-6 max-w-md w-full max-h-[80vh] overflow-y-auto border border-purple-500/50 shadow-2xl pointer-events-auto backdrop-blur-md">
         {/* Header */}
         <div className="flex justify-between items-center mb-6">
           <h2 className="text-2xl font-bold text-white">Configurações</h2>
@@ -200,8 +210,8 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
         >
           Sair da Conta
         </button>
+      </motion.div>
       </div>
-      </div>
-    </>
+    </AnimatePresence>
   )
 }
