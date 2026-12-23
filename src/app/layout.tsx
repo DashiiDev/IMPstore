@@ -4,6 +4,7 @@ import "./globals.css";
 import { Providers } from "@/components/providers";
 import Script from "next/script";
 import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 
 
 const geistSans = Geist({
@@ -32,7 +33,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <div className="dynamic-bg" />
         <Providers>
           <Header />
-          {children}
+          <main className="flex-1">{children}</main>
+          <Footer />
         </Providers>
       </body>
     </html>
