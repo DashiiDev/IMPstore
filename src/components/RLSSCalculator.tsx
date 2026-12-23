@@ -49,70 +49,61 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
     return "#FFFFFF"
   }
 
-  // Detailed division prices for 1s mode
-  const divisionPrices1s: Record<string, Record<string, number>> = {
-    // Platinum divisions
-    "Platinum 1": { "Platinum 2": 0.30, "Platinum 3": 0.65, "Platinum 4": 1.05, "Platinum 5": 1.50, "Diamond 1": 2.00 },
-    "Platinum 2": { "Platinum 3": 0.35, "Platinum 4": 0.75, "Platinum 5": 1.20, "Diamond 1": 1.70 },
-    "Platinum 3": { "Platinum 4": 0.40, "Platinum 5": 0.85, "Diamond 1": 1.35 },
-    "Platinum 4": { "Platinum 5": 0.45, "Diamond 1": 0.95 },
-    "Platinum 5": { "Diamond 1": 0.50 },
-    // Diamond divisions
-    "Diamond 1": { "Diamond 2": 0.80, "Diamond 3": 1.70, "Diamond 4": 2.70, "Diamond 5": 3.80, "Champion 1": 5.00 },
-    "Diamond 2": { "Diamond 3": 0.90, "Diamond 4": 1.90, "Diamond 5": 3.00, "Champion 1": 4.20 },
-    "Diamond 3": { "Diamond 4": 1.00, "Diamond 5": 2.10, "Champion 1": 3.30 },
-    "Diamond 4": { "Diamond 5": 1.10, "Champion 1": 2.30 },
-    "Diamond 5": { "Champion 1": 1.20 },
-    // Champion divisions
-    "Champion 1": { "Champion 2": 1.15, "Champion 3": 2.40, "Champion 4": 3.80, "Champion 5": 5.35, "Grand Champion": 7.00 },
-    "Champion 2": { "Champion 3": 1.25, "Champion 4": 2.65, "Champion 5": 4.20, "Grand Champion": 5.85 },
-    "Champion 3": { "Champion 4": 1.40, "Champion 5": 2.95, "Grand Champion": 4.60 },
-    "Champion 4": { "Champion 5": 1.55, "Grand Champion": 3.20 },
-    "Champion 5": { "Grand Champion": 1.65 },
+  // Cumulative prices for 1s mode (from rank 1 to rank 1)
+  const cumulativePrices1s: Record<string, Record<string, number>> = {
+    "Platinum 1": { "Diamond 1": 2.00, "Champion 1": 7.00, "Grand Champion": 14.00 },
+    "Platinum 2": { "Diamond 1": 1.70, "Champion 1": 6.70, "Grand Champion": 13.70 },
+    "Platinum 3": { "Diamond 1": 1.35, "Champion 1": 6.35, "Grand Champion": 13.35 },
+    "Platinum 4": { "Diamond 1": 0.95, "Champion 1": 5.95, "Grand Champion": 12.95 },
+    "Platinum 5": { "Diamond 1": 0.50, "Champion 1": 5.50, "Grand Champion": 12.50 },
+    "Diamond 1": { "Champion 1": 5.00, "Grand Champion": 12.00 },
+    "Diamond 2": { "Champion 1": 4.20, "Grand Champion": 11.20 },
+    "Diamond 3": { "Champion 1": 3.30, "Grand Champion": 10.30 },
+    "Diamond 4": { "Champion 1": 2.30, "Grand Champion": 9.30 },
+    "Diamond 5": { "Champion 1": 1.20, "Grand Champion": 8.20 },
+    "Champion 1": { "Grand Champion": 7.00 },
+    "Champion 2": { "Grand Champion": 6.70 },
+    "Champion 3": { "Grand Champion": 6.60 },
+    "Champion 4": { "Grand Champion": 6.70 },
+    "Champion 5": { "Grand Champion": 7.00 },
   }
 
-  // Detailed division prices for 2s mode
-  const divisionPrices2s: Record<string, Record<string, number>> = {
-    // Platinum divisions
-    "Platinum 1": { "Platinum 2": 0.30, "Platinum 3": 0.65, "Platinum 4": 1.05, "Platinum 5": 1.50, "Diamond 1": 2.00 },
-    "Platinum 2": { "Platinum 3": 0.35, "Platinum 4": 0.75, "Platinum 5": 1.20, "Diamond 1": 1.70 },
-    "Platinum 3": { "Platinum 4": 0.40, "Platinum 5": 0.85, "Diamond 1": 1.35 },
-    "Platinum 4": { "Platinum 5": 0.45, "Diamond 1": 0.95 },
-    "Platinum 5": { "Diamond 1": 0.50 },
-    // Diamond divisions
-    "Diamond 1": { "Diamond 2": 0.30, "Diamond 3": 0.65, "Diamond 4": 1.05, "Diamond 5": 1.50, "Champion 1": 2.00 },
-    "Diamond 2": { "Diamond 3": 0.35, "Diamond 4": 0.75, "Diamond 5": 1.20, "Champion 1": 1.70 },
-    "Diamond 3": { "Diamond 4": 0.40, "Diamond 5": 0.85, "Champion 1": 1.35 },
-    "Diamond 4": { "Diamond 5": 0.45, "Champion 1": 0.95 },
-    "Diamond 5": { "Champion 1": 0.50 },
-    // Champion divisions
-    "Champion 1": { "Champion 2": 1.00, "Champion 3": 2.10, "Champion 4": 3.30, "Champion 5": 4.60, "Grand Champion": 6.00 },
-    "Champion 2": { "Champion 3": 1.10, "Champion 4": 2.30, "Champion 5": 3.60, "Grand Champion": 5.00 },
-    "Champion 3": { "Champion 4": 1.20, "Champion 5": 2.50, "Grand Champion": 3.90 },
-    "Champion 4": { "Champion 5": 1.30, "Grand Champion": 2.70 },
-    "Champion 5": { "Grand Champion": 1.40 },
+  // Cumulative prices for 2s mode
+  const cumulativePrices2s: Record<string, Record<string, number>> = {
+    "Platinum 1": { "Diamond 1": 2.00, "Champion 1": 4.00, "Grand Champion": 10.00 },
+    "Platinum 2": { "Diamond 1": 1.70, "Champion 1": 3.70, "Grand Champion": 9.70 },
+    "Platinum 3": { "Diamond 1": 1.35, "Champion 1": 3.35, "Grand Champion": 9.35 },
+    "Platinum 4": { "Diamond 1": 0.95, "Champion 1": 2.95, "Grand Champion": 8.95 },
+    "Platinum 5": { "Diamond 1": 0.50, "Champion 1": 2.50, "Grand Champion": 8.50 },
+    "Diamond 1": { "Champion 1": 2.00, "Grand Champion": 8.00 },
+    "Diamond 2": { "Champion 1": 1.70, "Grand Champion": 7.70 },
+    "Diamond 3": { "Champion 1": 1.35, "Grand Champion": 7.35 },
+    "Diamond 4": { "Champion 1": 0.95, "Grand Champion": 6.95 },
+    "Diamond 5": { "Champion 1": 0.50, "Grand Champion": 6.50 },
+    "Champion 1": { "Grand Champion": 6.00 },
+    "Champion 2": { "Grand Champion": 5.70 },
+    "Champion 3": { "Grand Champion": 5.60 },
+    "Champion 4": { "Grand Champion": 5.70 },
+    "Champion 5": { "Grand Champion": 6.00 },
   }
 
-  // Detailed division prices for Heatseeker mode
-  const divisionPricesHeatseeker: Record<string, Record<string, number>> = {
-    // Platinum divisions
-    "Platinum 1": { "Platinum 2": 0.30, "Platinum 3": 0.65, "Platinum 4": 1.05, "Platinum 5": 1.50, "Diamond 1": 2.00 },
-    "Platinum 2": { "Platinum 3": 0.35, "Platinum 4": 0.75, "Platinum 5": 1.20, "Diamond 1": 1.70 },
-    "Platinum 3": { "Platinum 4": 0.40, "Platinum 5": 0.85, "Diamond 1": 1.35 },
-    "Platinum 4": { "Platinum 5": 0.45, "Diamond 1": 0.95 },
-    "Platinum 5": { "Diamond 1": 0.50 },
-    // Diamond divisions
-    "Diamond 1": { "Diamond 2": 0.30, "Diamond 3": 0.65, "Diamond 4": 1.05, "Diamond 5": 1.50, "Champion 1": 2.00 },
-    "Diamond 2": { "Diamond 3": 0.35, "Diamond 4": 0.75, "Diamond 5": 1.20, "Champion 1": 1.70 },
-    "Diamond 3": { "Diamond 4": 0.40, "Diamond 5": 0.85, "Champion 1": 1.35 },
-    "Diamond 4": { "Diamond 5": 0.45, "Champion 1": 0.95 },
-    "Diamond 5": { "Champion 1": 0.50 },
-    // Champion divisions
-    "Champion 1": { "Champion 2": 0.60, "Champion 3": 1.30, "Champion 4": 2.10, "Champion 5": 3.00, "Grand Champion": 4.00 },
-    "Champion 2": { "Champion 3": 0.70, "Champion 4": 1.50, "Champion 5": 2.40, "Grand Champion": 3.40 },
-    "Champion 3": { "Champion 4": 0.80, "Champion 5": 1.70, "Grand Champion": 2.70 },
-    "Champion 4": { "Champion 5": 0.90, "Grand Champion": 2.00 },
-    "Champion 5": { "Grand Champion": 1.00 },
+  // Cumulative prices for Heatseeker mode
+  const cumulativePricesHeatseeker: Record<string, Record<string, number>> = {
+    "Platinum 1": { "Diamond 1": 2.00, "Champion 1": 4.00, "Grand Champion": 8.00 },
+    "Platinum 2": { "Diamond 1": 1.70, "Champion 1": 3.70, "Grand Champion": 7.70 },
+    "Platinum 3": { "Diamond 1": 1.35, "Champion 1": 3.35, "Grand Champion": 7.35 },
+    "Platinum 4": { "Diamond 1": 0.95, "Champion 1": 2.95, "Grand Champion": 6.95 },
+    "Platinum 5": { "Diamond 1": 0.50, "Champion 1": 2.50, "Grand Champion": 6.50 },
+    "Diamond 1": { "Champion 1": 2.00, "Grand Champion": 6.00 },
+    "Diamond 2": { "Champion 1": 1.70, "Grand Champion": 5.70 },
+    "Diamond 3": { "Champion 1": 1.35, "Grand Champion": 5.35 },
+    "Diamond 4": { "Champion 1": 0.95, "Grand Champion": 4.95 },
+    "Diamond 5": { "Champion 1": 0.50, "Grand Champion": 4.50 },
+    "Champion 1": { "Grand Champion": 4.00 },
+    "Champion 2": { "Grand Champion": 3.70 },
+    "Champion 3": { "Grand Champion": 3.60 },
+    "Champion 4": { "Grand Champion": 3.70 },
+    "Champion 5": { "Grand Champion": 4.00 },
   }
 
   // Helper to extract rank name and division
@@ -125,11 +116,11 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
     return { name: rank, division: 1 }
   }
 
-  // Calculate price based on detailed division table
+  // Calculate price based on cumulative table
   const calculatePriceWithDivisions = (
     currentRank: string,
     desiredRank: string,
-    divisionPrices: Record<string, Record<string, number>>
+    cumulativePrices: Record<string, Record<string, number>>
   ) => {
     const current = parseRank(currentRank)
     const desired = parseRank(desiredRank)
@@ -149,12 +140,13 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
     if (currentIndex <= 2 && desiredIndex <= 2) return 0
     if (currentIndex <= 2 && desired.name === "Platinum" && desired.division === 1) return 0
 
-    // Check if we have exact division pricing
-    if (divisionPrices[currentRank]?.[desiredRank]) {
-      return divisionPrices[currentRank][desiredRank]
+    // Check if we have exact cumulative pricing
+    if (cumulativePrices[currentRank]?.[desiredRank]) {
+      return cumulativePrices[currentRank][desiredRank]
     }
 
-    // Calculate cumulative price if we don't have exact match
+    // If not in table, calculate using cumulative approach
+    // Start from current rank and add up to desired rank
     let totalPrice = 0
     let currentPos = currentRank
 
@@ -162,8 +154,25 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
       const currentParsed = parseRank(currentPos)
       const nextPos = getNextRank(currentParsed)
 
-      if (divisionPrices[currentPos]?.[nextPos]) {
-        totalPrice += divisionPrices[currentPos][nextPos]
+      // Check if we have cumulative price from currentPos to target
+      if (cumulativePrices[currentPos]?.[desiredRank]) {
+        totalPrice = cumulativePrices[currentPos][desiredRank]
+        break
+      }
+
+      // Otherwise, add the incremental price
+      // For same rank, use difference from cumulative table
+      if (currentParsed.name === parseRank(nextPos).name) {
+        // Calculate difference from cumulative table
+        if (cumulativePrices[currentPos]?.[nextPos]) {
+          totalPrice += cumulativePrices[currentPos][nextPos]
+        }
+      } else {
+        // Different rank, use cumulative price to next rank 1
+        const nextRankBase = `${parseRank(nextPos).name} 1`
+        if (cumulativePrices[currentPos]?.[nextRankBase]) {
+          totalPrice += cumulativePrices[currentPos][nextRankBase]
+        }
       }
 
       currentPos = nextPos
@@ -199,12 +208,12 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
     if (activeTab === "rank") {
       if (!currentRank || !desiredRank || currentRank === desiredRank) return 0
 
-      let divisionPrices: Record<string, Record<string, number>>
-      if (gameMode === "1s") divisionPrices = divisionPrices1s
-      else if (gameMode === "2s") divisionPrices = divisionPrices2s
-      else divisionPrices = divisionPricesHeatseeker
+      let cumulativePrices: Record<string, Record<string, number>>
+      if (gameMode === "1s") cumulativePrices = cumulativePrices1s
+      else if (gameMode === "2s") cumulativePrices = cumulativePrices2s
+      else cumulativePrices = cumulativePricesHeatseeker
 
-      return calculatePriceWithDivisions(currentRank, desiredRank, divisionPrices)
+      return calculatePriceWithDivisions(currentRank, desiredRank, cumulativePrices)
     } else if (activeTab === "extras") {
       return extraServices[selectedExtra as keyof typeof extraServices] || 0
     }
@@ -214,12 +223,12 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
   // Update fixed rank price when rank selection changes
   useEffect(() => {
     if (activeTab === "rank" && currentRank && desiredRank && currentRank !== desiredRank) {
-      let divisionPrices: Record<string, Record<string, number>>
-      if (gameMode === "1s") divisionPrices = divisionPrices1s
-      else if (gameMode === "2s") divisionPrices = divisionPrices2s
-      else divisionPrices = divisionPricesHeatseeker
+      let cumulativePrices: Record<string, Record<string, number>>
+      if (gameMode === "1s") cumulativePrices = cumulativePrices1s
+      else if (gameMode === "2s") cumulativePrices = cumulativePrices2s
+      else cumulativePrices = cumulativePricesHeatseeker
 
-      const price = calculatePriceWithDivisions(currentRank, desiredRank, divisionPrices)
+      const price = calculatePriceWithDivisions(currentRank, desiredRank, cumulativePrices)
       setFixedRankPrice(price)
     }
   }, [currentRank, desiredRank, gameMode, activeTab])
