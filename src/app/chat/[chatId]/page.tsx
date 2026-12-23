@@ -241,7 +241,7 @@ export default function ChatPage() {
     if (!rank) return "/imgs/Imp/pfp impulse.png"
 
     if (game === "rocket-league") {
-      // RL rank images
+      // RL rank images - use available files
       const rlImages: Record<string, string> = {
         "Bronze 1": "/imgs/ranks/rl/Bronze 1 RL.png",
         "Bronze 2": "/imgs/ranks/rl/Bronze 2 RL.png",
@@ -261,6 +261,7 @@ export default function ChatPage() {
         "Champion 1": "/imgs/ranks/rl/Champion 1 RL.png",
         "Champion 2": "/imgs/ranks/rl/Champion 2 RL.png",
         "Champion 3": "/imgs/ranks/rl/Champion 3 RL.png",
+        "Grand Champion": "/imgs/ranks/rl/Grand Champion 1 RL.png",
         "Grand Champion 1": "/imgs/ranks/rl/GC 1 RL.png",
         "Grand Champion 2": "/imgs/ranks/rl/GC 2 RL.png",
         "Grand Champion 3": "/imgs/ranks/rl/GC 3 RL.png",
