@@ -66,7 +66,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
       />
       {/* Modal */}
       <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 pointer-events-none">
-        <div className="bg-[#0f0f0f] rounded-2xl p-6 max-w-md w-full max-h-[80vh] overflow-y-auto border border-purple-500/50 shadow-2xl pointer-events-auto">
+        <div className="bg-[#0f0f0f] rounded-2xl p-6 max-w-md w-full max-h-[80vh] overflow-y-auto border border-purple-500/50 shadow-2xl pointer-events-auto mt-20">
         {/* Header */}
         <div className="flex justify-between items-center mb-6">
           <h2 className="text-2xl font-bold text-white">Configurações</h2>
