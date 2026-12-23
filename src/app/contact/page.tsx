@@ -36,10 +36,10 @@ export default function ContactPage() {
                 For general inquiries, partnership opportunities, or detailed questions:
               </p>
               <a
-                href="mailto:support@impulsestore.vercel.app"
+                href="mailto:impulse.elojob@gmail.com"
                 className="text-purple-400 hover:text-purple-300 transition-colors"
               >
-                support@impulsestore.vercel.app
+                impulse.elojob@gmail.com
               </a>
               <p className="text-gray-400 text-sm mt-4">
                 Response time: 24-48 hours
