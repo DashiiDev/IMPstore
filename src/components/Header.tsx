@@ -5,6 +5,7 @@ import { useSession, signIn } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import Image from "next/image"
 import SettingsIcon from "./SettingsIcon"
+import { motion } from "framer-motion"
 
 export default function Header() {
   const { data: session } = useSession()
@@ -20,25 +21,42 @@ export default function Header() {
 
   return (
     <>
-      <header className="fixed top-0 left-0 right-0 z-50 bg-[#0B0813]/95 backdrop-blur-xl border-b border-purple-500/30 shadow-[0_10px_30px_-10px_rgba(168,85,247,0.3)]">
+      <header className="fixed top-0 left-0 right-0 z-50 bg-gradient-to-r from-[#0B0813]/95 via-purple-900/20 to-[#0B0813]/95 backdrop-blur-xl border-b border-purple-500/20">
         <div className="container mx-auto px-4 py-3 flex justify-between items-center">
           {/* Left Side - Back Button */}
-          <button
+          <motion.button
             onClick={() => router.push("/")}
-            className="flex items-center gap-2 px-4 py-2 rounded-full glass hover:bg-purple-600/40 transition-all duration-300 group"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            className="flex items-center gap-2 px-4 py-2 rounded-full glass hover:bg-purple-600/30 transition-all duration-300 group"
           >
-            <svg className="w-5 h-5 text-gray-400 group-hover:text-purple-400 group-hover:-translate-x-[-2px] transition-all duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <motion.svg
+              className="w-5 h-5 text-gray-400 group-hover:text-purple-400 transition-colors"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              whileHover={{ x: -2 }}
+              transition={{ type: "spring", stiffness: 300 }}
+            >
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-            </svg>
+            </motion.svg>
             <span className="text-sm font-medium text-gray-400 group-hover:text-white transition-colors duration-300">Voltar</span>
-          </button>
+          </motion.button>
 
           {/* Center - Logo */}
-          <button
+          <motion.button
             onClick={() => router.push("/")}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
             className="flex items-center gap-3 group"
           >
-            <div className="relative w-10 h-10 group-hover:drop-shadow-[0_0_20px_rgba(168,85,247,0.8)] transition-all duration-300">
+            <motion.div
+              className="relative w-10 h-10"
+              whileHover={{
+                boxShadow: "0 0 30px rgba(168, 85, 247, 0.6)",
+              }}
+              transition={{ type: "spring", stiffness: 300 }}
+            >
               <Image
                 src="/imgs/Imp/pfp impulse.png"
                 alt="IMPulse Store"
@@ -46,30 +64,57 @@ export default function Header() {
                 className="rounded-full object-cover"
                 unoptimized
               />
-            </div>
-            <h1 className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-purple-400 group-hover:drop-shadow-[0_0_15px_rgba(168,85,247,0.6)] transition-all duration-300">
+            </motion.div>
+            <motion.h1
+              className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-purple-400"
+              whileHover={{
+                textShadow: "0 0 20px rgba(168, 85, 247, 0.8)",
+              }}
+              transition={{ type: "spring", stiffness: 300 }}
+            >
               IMPulse Store
-            </h1>
-          </button>
+            </motion.h1>
+          </motion.button>
 
           {/* Right Side - Chat, User & Settings */}
           <div className="flex items-center gap-3">
             {session?.user ? (
               <>
                 {/* Chat Icon */}
-                <button
+                <motion.button
                   onClick={() => router.push(isBooster || isDev ? "/booster" : "/my-chats")}
-                  className="relative p-2 rounded-full glass hover:bg-purple-600/40 transition-all duration-300 group hover:scale-110"
+                  whileHover={{ scale: 1.1 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="relative p-2 rounded-full glass hover:bg-purple-600/30 transition-all duration-300 group"
                 >
-                  <svg className="w-5 h-5 text-gray-400 group-hover:text-purple-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <motion.svg
+                    className="w-5 h-5 text-gray-400 group-hover:text-purple-400 transition-colors"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    whileHover={{
+                      filter: "drop-shadow(0 0 8px rgba(168, 85, 247, 0.8))",
+                    }}
+                    transition={{ type: "spring", stiffness: 300 }}
+                  >
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                  </svg>
+                  </motion.svg>
                   <span className="absolute top-0 right-0 w-2 h-2 bg-purple-500 rounded-full badge-pulse"></span>
-                </button>
+                </motion.button>
 
                 {/* User Profile */}
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full glass hover:bg-purple-600/40 transition-all duration-300 cursor-pointer">
-                  <div className="relative w-8 h-8 ring-2 ring-purple-500/50 rounded-full">
+                <motion.div
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="flex items-center gap-2 px-3 py-1.5 rounded-full glass hover:bg-purple-600/30 transition-all duration-300 cursor-pointer"
+                >
+                  <motion.div
+                    className="relative w-8 h-8 ring-2 ring-purple-500/50 rounded-full"
+                    whileHover={{
+                      boxShadow: "0 0 20px rgba(168, 85, 247, 0.6)",
+                    }}
+                    transition={{ type: "spring", stiffness: 300 }}
+                  >
                     <Image
                       src={session.user.image || ""}
                       alt={session.user.name || "User"}
@@ -77,19 +122,30 @@ export default function Header() {
                       className="rounded-full object-cover"
                       unoptimized
                     />
-                  </div>
-                  <span className="text-white text-sm font-medium hidden sm:block">
+                  </motion.div>
+                  <motion.span
+                    className="text-white text-sm font-medium hidden sm:block text-transparent bg-clip-text bg-gradient-to-r from-purple-300 to-pink-300"
+                    whileHover={{
+                      textShadow: "0 0 15px rgba(168, 85, 247, 0.8)",
+                    }}
+                    transition={{ type: "spring", stiffness: 300 }}
+                  >
                     {session.user.name}
-                  </span>
-                </div>
+                  </motion.span>
+                </motion.div>
               </>
             ) : (
-              <button
+              <motion.button
                 onClick={() => setShowLoginModal(true)}
+                whileHover={{ 
+                  scale: 1.05,
+                  boxShadow: "0 0 25px rgba(168, 85, 247, 0.6)",
+                }}
+                whileTap={{ scale: 0.95 }}
                 className="btn-primary px-6 py-2 text-sm"
               >
                 Login
-              </button>
+              </motion.button>
             )}
             <SettingsIcon />
           </div>
