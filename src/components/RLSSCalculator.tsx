@@ -55,76 +55,91 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
       "Grand Champion": 20,
       "Champion 5": 8, "Champion 4": 8, "Champion 3": 8, "Champion 2": 8, "Champion 1": 8,
       "Diamond 5": 3, "Diamond 4": 3, "Diamond 3": 3, "Diamond 2": 3, "Diamond 1": 3,
+      "Platinum 5": 0.50, "Platinum 4": 0.45, "Platinum 3": 0.40, "Platinum 2": 0.35, "Platinum 1": 0,
     },
     "Bronze 4": {
       "Grand Champion": 21.15,
       "Champion 5": 9.15, "Champion 4": 9.13, "Champion 3": 9.11, "Champion 2": 9.09, "Champion 1": 9.07,
       "Diamond 5": 4.15, "Diamond 4": 4.13, "Diamond 3": 4.11, "Diamond 2": 4.09, "Diamond 1": 4.07,
+      "Platinum 5": 0.60, "Platinum 4": 0.55, "Platinum 3": 0.50, "Platinum 2": 0.45, "Platinum 1": 0,
     },
     "Bronze 3": {
       "Grand Champion": 21.25,
       "Champion 5": 9.25, "Champion 4": 9.23, "Champion 3": 9.21, "Champion 2": 9.19, "Champion 1": 9.17,
       "Diamond 5": 4.25, "Diamond 4": 4.23, "Diamond 3": 4.21, "Diamond 2": 4.19, "Diamond 1": 4.17,
+      "Platinum 5": 0.70, "Platinum 4": 0.65, "Platinum 3": 0.60, "Platinum 2": 0.55, "Platinum 1": 0,
     },
     "Bronze 2": {
       "Grand Champion": 21.35,
       "Champion 5": 9.35, "Champion 4": 9.33, "Champion 3": 9.31, "Champion 2": 9.29, "Champion 1": 9.27,
       "Diamond 5": 4.35, "Diamond 4": 4.33, "Diamond 3": 4.31, "Diamond 2": 4.29, "Diamond 1": 4.27,
+      "Platinum 5": 0.80, "Platinum 4": 0.75, "Platinum 3": 0.70, "Platinum 2": 0.65, "Platinum 1": 0,
     },
     "Bronze 1": {
       "Grand Champion": 21.45,
       "Champion 5": 9.45, "Champion 4": 9.43, "Champion 3": 9.41, "Champion 2": 9.39, "Champion 1": 9.37,
       "Diamond 5": 4.45, "Diamond 4": 4.43, "Diamond 3": 4.41, "Diamond 2": 4.39, "Diamond 1": 4.37,
+      "Platinum 5": 0.90, "Platinum 4": 0.85, "Platinum 3": 0.80, "Platinum 2": 0.75, "Platinum 1": 0,
     },
     "Silver 5": {
       "Grand Champion": 18,
       "Champion 5": 7, "Champion 4": 7, "Champion 3": 7, "Champion 2": 7, "Champion 1": 7,
       "Diamond 5": 2, "Diamond 4": 2, "Diamond 3": 2, "Diamond 2": 2, "Diamond 1": 2,
+      "Platinum 5": 0.50, "Platinum 4": 0.45, "Platinum 3": 0.40, "Platinum 2": 0.35, "Platinum 1": 0,
     },
     "Silver 4": {
       "Grand Champion": 19.15,
       "Champion 5": 8.15, "Champion 4": 8.13, "Champion 3": 8.11, "Champion 2": 8.09, "Champion 1": 8.07,
       "Diamond 5": 3.15, "Diamond 4": 3.13, "Diamond 3": 3.11, "Diamond 2": 3.09, "Diamond 1": 3.07,
+      "Platinum 5": 0.60, "Platinum 4": 0.55, "Platinum 3": 0.50, "Platinum 2": 0.45, "Platinum 1": 0,
     },
     "Silver 3": {
       "Grand Champion": 19.25,
       "Champion 5": 8.25, "Champion 4": 8.23, "Champion 3": 8.21, "Champion 2": 8.19, "Champion 1": 8.17,
       "Diamond 5": 3.25, "Diamond 4": 3.23, "Diamond 3": 3.21, "Diamond 2": 3.19, "Diamond 1": 3.17,
+      "Platinum 5": 0.70, "Platinum 4": 0.65, "Platinum 3": 0.60, "Platinum 2": 0.55, "Platinum 1": 0,
     },
     "Silver 2": {
       "Grand Champion": 19.35,
       "Champion 5": 8.35, "Champion 4": 8.33, "Champion 3": 8.31, "Champion 2": 8.29, "Champion 1": 8.27,
       "Diamond 5": 3.35, "Diamond 4": 3.33, "Diamond 3": 3.31, "Diamond 2": 3.29, "Diamond 1": 3.27,
+      "Platinum 5": 0.80, "Platinum 4": 0.75, "Platinum 3": 0.70, "Platinum 2": 0.65, "Platinum 1": 0,
     },
     "Silver 1": {
       "Grand Champion": 19.45,
       "Champion 5": 8.45, "Champion 4": 8.43, "Champion 3": 8.41, "Champion 2": 8.39, "Champion 1": 8.37,
       "Diamond 5": 3.45, "Diamond 4": 3.43, "Diamond 3": 3.41, "Diamond 2": 3.39, "Diamond 1": 3.37,
+      "Platinum 5": 0.90, "Platinum 4": 0.85, "Platinum 3": 0.80, "Platinum 2": 0.75, "Platinum 1": 0,
     },
     "Gold 5": {
       "Grand Champion": 16,
       "Champion 5": 6, "Champion 4": 6, "Champion 3": 6, "Champion 2": 6, "Champion 1": 6,
       "Diamond 5": 1.5, "Diamond 4": 1.5, "Diamond 3": 1.5, "Diamond 2": 1.5, "Diamond 1": 1.5,
+      "Platinum 5": 0.50, "Platinum 4": 0.45, "Platinum 3": 0.40, "Platinum 2": 0.35, "Platinum 1": 0,
     },
     "Gold 4": {
       "Grand Champion": 17.15,
       "Champion 5": 7.15, "Champion 4": 7.13, "Champion 3": 7.11, "Champion 2": 7.09, "Champion 1": 7.07,
       "Diamond 5": 2.65, "Diamond 4": 2.63, "Diamond 3": 2.61, "Diamond 2": 2.59, "Diamond 1": 2.57,
+      "Platinum 5": 0.60, "Platinum 4": 0.55, "Platinum 3": 0.50, "Platinum 2": 0.45, "Platinum 1": 0,
     },
     "Gold 3": {
       "Grand Champion": 17.25,
       "Champion 5": 7.25, "Champion 4": 7.23, "Champion 3": 7.21, "Champion 2": 7.19, "Champion 1": 7.17,
       "Diamond 5": 2.75, "Diamond 4": 2.73, "Diamond 3": 2.71, "Diamond 2": 2.69, "Diamond 1": 2.67,
+      "Platinum 5": 0.70, "Platinum 4": 0.65, "Platinum 3": 0.60, "Platinum 2": 0.55, "Platinum 1": 0,
     },
     "Gold 2": {
       "Grand Champion": 17.35,
       "Champion 5": 7.35, "Champion 4": 7.33, "Champion 3": 7.31, "Champion 2": 7.29, "Champion 1": 7.27,
       "Diamond 5": 2.85, "Diamond 4": 2.83, "Diamond 3": 2.81, "Diamond 2": 2.79, "Diamond 1": 2.77,
+      "Platinum 5": 0.80, "Platinum 4": 0.75, "Platinum 3": 0.70, "Platinum 2": 0.65, "Platinum 1": 0,
     },
     "Gold 1": {
       "Grand Champion": 17.45,
       "Champion 5": 7.45, "Champion 4": 7.43, "Champion 3": 7.41, "Champion 2": 7.39, "Champion 1": 7.37,
       "Diamond 5": 2.95, "Diamond 4": 2.93, "Diamond 3": 2.91, "Diamond 2": 2.89, "Diamond 1": 2.87,
+      "Platinum 5": 0.90, "Platinum 4": 0.85, "Platinum 3": 0.80, "Platinum 2": 0.75, "Platinum 1": 0,
     },
     "Platinum 5": {
       "Grand Champion": 14,
@@ -135,21 +150,25 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
       "Grand Champion": 15.15,
       "Champion 5": 6.15, "Champion 4": 6.13, "Champion 3": 6.11, "Champion 2": 6.09, "Champion 1": 6.07,
       "Diamond 5": 1.65, "Diamond 4": 1.63, "Diamond 3": 1.61, "Diamond 2": 1.59, "Diamond 1": 1.57,
+      "Platinum 5": 0.10, "Platinum 4": 0, "Platinum 3": 0, "Platinum 2": 0, "Platinum 1": 0,
     },
     "Platinum 3": {
       "Grand Champion": 15.25,
       "Champion 5": 6.25, "Champion 4": 6.23, "Champion 3": 6.21, "Champion 2": 6.19, "Champion 1": 6.17,
       "Diamond 5": 1.75, "Diamond 4": 1.73, "Diamond 3": 1.71, "Diamond 2": 1.69, "Diamond 1": 1.67,
+      "Platinum 5": 0.20, "Platinum 4": 0.10, "Platinum 3": 0, "Platinum 2": 0, "Platinum 1": 0,
     },
     "Platinum 2": {
       "Grand Champion": 15.35,
       "Champion 5": 6.35, "Champion 4": 6.33, "Champion 3": 6.31, "Champion 2": 6.29, "Champion 1": 6.27,
       "Diamond 5": 1.85, "Diamond 4": 1.83, "Diamond 3": 1.81, "Diamond 2": 1.79, "Diamond 1": 1.77,
+      "Platinum 5": 0.30, "Platinum 4": 0.20, "Platinum 3": 0.10, "Platinum 2": 0, "Platinum 1": 0,
     },
     "Platinum 1": {
       "Grand Champion": 15.45,
       "Champion 5": 6.45, "Champion 4": 6.43, "Champion 3": 6.41, "Champion 2": 6.39, "Champion 1": 6.37,
       "Diamond 5": 1.95, "Diamond 4": 1.93, "Diamond 3": 1.91, "Diamond 2": 1.89, "Diamond 1": 1.87,
+      "Platinum 5": 0.40, "Platinum 4": 0.30, "Platinum 3": 0.20, "Platinum 2": 0.10, "Platinum 1": 0,
     },
     "Diamond 5": {
       "Grand Champion": 12,
@@ -184,76 +203,91 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
       "Grand Champion": 16,
       "Champion 5": 6, "Champion 4": 6, "Champion 3": 6, "Champion 2": 6, "Champion 1": 6,
       "Diamond 5": 2.4, "Diamond 4": 2.4, "Diamond 3": 2.4, "Diamond 2": 2.4, "Diamond 1": 2.4,
+      "Platinum 5": 1.20, "Platinum 4": 1.15, "Platinum 3": 1.10, "Platinum 2": 1.05, "Platinum 1": 0,
     },
     "Bronze 4": {
       "Grand Champion": 17.15,
       "Champion 5": 7.15, "Champion 4": 7.13, "Champion 3": 7.11, "Champion 2": 7.09, "Champion 1": 7.07,
       "Diamond 5": 3.55, "Diamond 4": 3.53, "Diamond 3": 3.51, "Diamond 2": 3.49, "Diamond 1": 3.47,
+      "Platinum 5": 1.30, "Platinum 4": 1.25, "Platinum 3": 1.20, "Platinum 2": 1.15, "Platinum 1": 0,
     },
     "Bronze 3": {
       "Grand Champion": 17.25,
       "Champion 5": 7.25, "Champion 4": 7.23, "Champion 3": 7.21, "Champion 2": 7.19, "Champion 1": 7.17,
       "Diamond 5": 3.65, "Diamond 4": 3.63, "Diamond 3": 3.61, "Diamond 2": 3.59, "Diamond 1": 3.57,
+      "Platinum 5": 1.40, "Platinum 4": 1.35, "Platinum 3": 1.30, "Platinum 2": 1.25, "Platinum 1": 0,
     },
     "Bronze 2": {
       "Grand Champion": 17.35,
       "Champion 5": 7.35, "Champion 4": 7.33, "Champion 3": 7.31, "Champion 2": 7.29, "Champion 1": 7.27,
       "Diamond 5": 3.75, "Diamond 4": 3.73, "Diamond 3": 3.71, "Diamond 2": 3.69, "Diamond 1": 3.67,
+      "Platinum 5": 1.50, "Platinum 4": 1.45, "Platinum 3": 1.40, "Platinum 2": 1.35, "Platinum 1": 0,
     },
     "Bronze 1": {
       "Grand Champion": 17.45,
       "Champion 5": 7.45, "Champion 4": 7.43, "Champion 3": 7.41, "Champion 2": 7.39, "Champion 1": 7.37,
       "Diamond 5": 3.85, "Diamond 4": 3.83, "Diamond 3": 3.81, "Diamond 2": 3.79, "Diamond 1": 3.77,
+      "Platinum 5": 1.60, "Platinum 4": 1.55, "Platinum 3": 1.50, "Platinum 2": 1.45, "Platinum 1": 0,
     },
     "Silver 5": {
       "Grand Champion": 14,
       "Champion 5": 5, "Champion 4": 5, "Champion 3": 5, "Champion 2": 5, "Champion 1": 5,
       "Diamond 5": 2, "Diamond 4": 2, "Diamond 3": 2, "Diamond 2": 2, "Diamond 1": 2,
+      "Platinum 5": 1.20, "Platinum 4": 1.15, "Platinum 3": 1.10, "Platinum 2": 1.05, "Platinum 1": 0,
     },
     "Silver 4": {
       "Grand Champion": 15.15,
       "Champion 5": 6.15, "Champion 4": 6.13, "Champion 3": 6.11, "Champion 2": 6.09, "Champion 1": 6.07,
       "Diamond 5": 3.15, "Diamond 4": 3.13, "Diamond 3": 3.11, "Diamond 2": 3.09, "Diamond 1": 3.07,
+      "Platinum 5": 1.30, "Platinum 4": 1.25, "Platinum 3": 1.20, "Platinum 2": 1.15, "Platinum 1": 0,
     },
     "Silver 3": {
       "Grand Champion": 15.25,
       "Champion 5": 6.25, "Champion 4": 6.23, "Champion 3": 6.21, "Champion 2": 6.19, "Champion 1": 6.17,
       "Diamond 5": 3.25, "Diamond 4": 3.23, "Diamond 3": 3.21, "Diamond 2": 3.19, "Diamond 1": 3.17,
+      "Platinum 5": 1.40, "Platinum 4": 1.35, "Platinum 3": 1.30, "Platinum 2": 1.25, "Platinum 1": 0,
     },
     "Silver 2": {
       "Grand Champion": 15.35,
       "Champion 5": 6.35, "Champion 4": 6.33, "Champion 3": 6.31, "Champion 2": 6.29, "Champion 1": 6.27,
       "Diamond 5": 3.35, "Diamond 4": 3.33, "Diamond 3": 3.31, "Diamond 2": 3.29, "Diamond 1": 3.27,
+      "Platinum 5": 1.50, "Platinum 4": 1.45, "Platinum 3": 1.40, "Platinum 2": 1.35, "Platinum 1": 0,
     },
     "Silver 1": {
       "Grand Champion": 15.45,
       "Champion 5": 6.45, "Champion 4": 6.43, "Champion 3": 6.41, "Champion 2": 6.39, "Champion 1": 6.37,
       "Diamond 5": 3.45, "Diamond 4": 3.43, "Diamond 3": 3.41, "Diamond 2": 3.39, "Diamond 1": 3.37,
+      "Platinum 5": 1.60, "Platinum 4": 1.55, "Platinum 3": 1.50, "Platinum 2": 1.45, "Platinum 1": 0,
     },
     "Gold 5": {
       "Grand Champion": 12,
       "Champion 5": 4, "Champion 4": 4, "Champion 3": 4, "Champion 2": 4, "Champion 1": 4,
       "Diamond 5": 1.6, "Diamond 4": 1.6, "Diamond 3": 1.6, "Diamond 2": 1.6, "Diamond 1": 1.6,
+      "Platinum 5": 1.20, "Platinum 4": 1.15, "Platinum 3": 1.10, "Platinum 2": 1.05, "Platinum 1": 0,
     },
     "Gold 4": {
       "Grand Champion": 13.15,
       "Champion 5": 5.15, "Champion 4": 5.13, "Champion 3": 5.11, "Champion 2": 5.09, "Champion 1": 5.07,
       "Diamond 5": 2.75, "Diamond 4": 2.73, "Diamond 3": 2.71, "Diamond 2": 2.69, "Diamond 1": 2.67,
+      "Platinum 5": 1.30, "Platinum 4": 1.25, "Platinum 3": 1.20, "Platinum 2": 1.15, "Platinum 1": 0,
     },
     "Gold 3": {
       "Grand Champion": 13.25,
       "Champion 5": 5.25, "Champion 4": 5.23, "Champion 3": 5.21, "Champion 2": 5.19, "Champion 1": 5.17,
       "Diamond 5": 2.85, "Diamond 4": 2.83, "Diamond 3": 2.81, "Diamond 2": 2.79, "Diamond 1": 2.77,
+      "Platinum 5": 1.40, "Platinum 4": 1.35, "Platinum 3": 1.30, "Platinum 2": 1.25, "Platinum 1": 0,
     },
     "Gold 2": {
       "Grand Champion": 13.35,
       "Champion 5": 5.35, "Champion 4": 5.33, "Champion 3": 5.31, "Champion 2": 5.29, "Champion 1": 5.27,
       "Diamond 5": 2.95, "Diamond 4": 2.93, "Diamond 3": 2.91, "Diamond 2": 2.89, "Diamond 1": 2.87,
+      "Platinum 5": 1.50, "Platinum 4": 1.45, "Platinum 3": 1.40, "Platinum 2": 1.35, "Platinum 1": 0,
     },
     "Gold 1": {
       "Grand Champion": 13.45,
       "Champion 5": 5.45, "Champion 4": 5.43, "Champion 3": 5.41, "Champion 2": 5.39, "Champion 1": 5.37,
       "Diamond 5": 3.05, "Diamond 4": 3.03, "Diamond 3": 3.01, "Diamond 2": 2.99, "Diamond 1": 2.97,
+      "Platinum 5": 1.60, "Platinum 4": 1.55, "Platinum 3": 1.50, "Platinum 2": 1.45, "Platinum 1": 0,
     },
     "Platinum 5": {
       "Grand Champion": 10,
@@ -264,21 +298,25 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
       "Grand Champion": 11.15,
       "Champion 5": 4.15, "Champion 4": 4.13, "Champion 3": 4.11, "Champion 2": 4.09, "Champion 1": 4.07,
       "Diamond 5": 2.35, "Diamond 4": 2.33, "Diamond 3": 2.31, "Diamond 2": 2.29, "Diamond 1": 2.27,
+      "Platinum 5": 0.10, "Platinum 4": 0, "Platinum 3": 0, "Platinum 2": 0, "Platinum 1": 0,
     },
     "Platinum 3": {
       "Grand Champion": 11.25,
       "Champion 5": 4.25, "Champion 4": 4.23, "Champion 3": 4.21, "Champion 2": 4.19, "Champion 1": 4.17,
       "Diamond 5": 2.45, "Diamond 4": 2.43, "Diamond 3": 2.41, "Diamond 2": 2.39, "Diamond 1": 2.37,
+      "Platinum 5": 0.20, "Platinum 4": 0.10, "Platinum 3": 0, "Platinum 2": 0, "Platinum 1": 0,
     },
     "Platinum 2": {
       "Grand Champion": 11.35,
       "Champion 5": 4.35, "Champion 4": 4.33, "Champion 3": 4.31, "Champion 2": 4.29, "Champion 1": 4.27,
       "Diamond 5": 2.55, "Diamond 4": 2.53, "Diamond 3": 2.51, "Diamond 2": 2.49, "Diamond 1": 2.47,
+      "Platinum 5": 0.30, "Platinum 4": 0.20, "Platinum 3": 0.10, "Platinum 2": 0, "Platinum 1": 0,
     },
     "Platinum 1": {
       "Grand Champion": 11.45,
       "Champion 5": 4.45, "Champion 4": 4.43, "Champion 3": 4.41, "Champion 2": 4.39, "Champion 1": 4.37,
       "Diamond 5": 2.65, "Diamond 4": 2.63, "Diamond 3": 2.61, "Diamond 2": 2.59, "Diamond 1": 2.57,
+      "Platinum 5": 0.40, "Platinum 4": 0.30, "Platinum 3": 0.20, "Platinum 2": 0.10, "Platinum 1": 0,
     },
     "Diamond 5": {
       "Grand Champion": 8,
@@ -313,76 +351,91 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
       "Grand Champion": 14,
       "Champion 5": 5.6, "Champion 4": 5.6, "Champion 3": 5.6, "Champion 2": 5.6, "Champion 1": 5.6,
       "Diamond 5": 2.24, "Diamond 4": 2.24, "Diamond 3": 2.24, "Diamond 2": 2.24, "Diamond 1": 2.24,
+      "Platinum 5": 1.28, "Platinum 4": 1.23, "Platinum 3": 1.18, "Platinum 2": 1.13, "Platinum 1": 0,
     },
     "Bronze 4": {
       "Grand Champion": 15.15,
       "Champion 5": 6.75, "Champion 4": 6.73, "Champion 3": 6.71, "Champion 2": 6.69, "Champion 1": 6.67,
       "Diamond 5": 3.39, "Diamond 4": 3.37, "Diamond 3": 3.35, "Diamond 2": 3.33, "Diamond 1": 3.31,
+      "Platinum 5": 1.38, "Platinum 4": 1.33, "Platinum 3": 1.28, "Platinum 2": 1.23, "Platinum 1": 0,
     },
     "Bronze 3": {
       "Grand Champion": 15.25,
       "Champion 5": 6.85, "Champion 4": 6.83, "Champion 3": 6.81, "Champion 2": 6.79, "Champion 1": 6.77,
       "Diamond 5": 3.49, "Diamond 4": 3.47, "Diamond 3": 3.45, "Diamond 2": 3.43, "Diamond 1": 3.41,
+      "Platinum 5": 1.48, "Platinum 4": 1.43, "Platinum 3": 1.38, "Platinum 2": 1.33, "Platinum 1": 0,
     },
     "Bronze 2": {
       "Grand Champion": 15.35,
       "Champion 5": 6.95, "Champion 4": 6.93, "Champion 3": 6.91, "Champion 2": 6.89, "Champion 1": 6.87,
       "Diamond 5": 3.59, "Diamond 4": 3.57, "Diamond 3": 3.55, "Diamond 2": 3.53, "Diamond 1": 3.51,
+      "Platinum 5": 1.58, "Platinum 4": 1.53, "Platinum 3": 1.48, "Platinum 2": 1.43, "Platinum 1": 0,
     },
     "Bronze 1": {
       "Grand Champion": 15.45,
       "Champion 5": 7.05, "Champion 4": 7.03, "Champion 3": 7.01, "Champion 2": 6.99, "Champion 1": 6.97,
       "Diamond 5": 3.69, "Diamond 4": 3.67, "Diamond 3": 3.65, "Diamond 2": 3.63, "Diamond 1": 3.61,
+      "Platinum 5": 1.68, "Platinum 4": 1.63, "Platinum 3": 1.58, "Platinum 2": 1.53, "Platinum 1": 0,
     },
     "Silver 5": {
       "Grand Champion": 12,
       "Champion 5": 4.8, "Champion 4": 4.8, "Champion 3": 4.8, "Champion 2": 4.8, "Champion 1": 4.8,
       "Diamond 5": 1.92, "Diamond 4": 1.92, "Diamond 3": 1.92, "Diamond 2": 1.92, "Diamond 1": 1.92,
+      "Platinum 5": 1.28, "Platinum 4": 1.23, "Platinum 3": 1.18, "Platinum 2": 1.13, "Platinum 1": 0,
     },
     "Silver 4": {
       "Grand Champion": 13.15,
       "Champion 5": 5.95, "Champion 4": 5.93, "Champion 3": 5.91, "Champion 2": 5.89, "Champion 1": 5.87,
       "Diamond 5": 3.07, "Diamond 4": 3.05, "Diamond 3": 3.03, "Diamond 2": 3.01, "Diamond 1": 2.99,
+      "Platinum 5": 1.38, "Platinum 4": 1.33, "Platinum 3": 1.28, "Platinum 2": 1.23, "Platinum 1": 0,
     },
     "Silver 3": {
       "Grand Champion": 13.25,
       "Champion 5": 6.05, "Champion 4": 6.03, "Champion 3": 6.01, "Champion 2": 5.99, "Champion 1": 5.97,
       "Diamond 5": 3.17, "Diamond 4": 3.15, "Diamond 3": 3.13, "Diamond 2": 3.11, "Diamond 1": 3.09,
+      "Platinum 5": 1.48, "Platinum 4": 1.43, "Platinum 3": 1.38, "Platinum 2": 1.33, "Platinum 1": 0,
     },
     "Silver 2": {
       "Grand Champion": 13.35,
       "Champion 5": 6.15, "Champion 4": 6.13, "Champion 3": 6.11, "Champion 2": 6.09, "Champion 1": 6.07,
       "Diamond 5": 3.27, "Diamond 4": 3.25, "Diamond 3": 3.23, "Diamond 2": 3.21, "Diamond 1": 3.19,
+      "Platinum 5": 1.58, "Platinum 4": 1.53, "Platinum 3": 1.48, "Platinum 2": 1.43, "Platinum 1": 0,
     },
     "Silver 1": {
       "Grand Champion": 13.45,
       "Champion 5": 6.25, "Champion 4": 6.23, "Champion 3": 6.21, "Champion 2": 6.19, "Champion 1": 6.17,
       "Diamond 5": 3.37, "Diamond 4": 3.35, "Diamond 3": 3.33, "Diamond 2": 3.31, "Diamond 1": 3.29,
+      "Platinum 5": 1.68, "Platinum 4": 1.63, "Platinum 3": 1.58, "Platinum 2": 1.53, "Platinum 1": 0,
     },
     "Gold 5": {
       "Grand Champion": 10,
       "Champion 5": 4, "Champion 4": 4, "Champion 3": 4, "Champion 2": 4, "Champion 1": 4,
       "Diamond 5": 1.6, "Diamond 4": 1.6, "Diamond 3": 1.6, "Diamond 2": 1.6, "Diamond 1": 1.6,
+      "Platinum 5": 1.28, "Platinum 4": 1.23, "Platinum 3": 1.18, "Platinum 2": 1.13, "Platinum 1": 0,
     },
     "Gold 4": {
       "Grand Champion": 11.15,
       "Champion 5": 5.15, "Champion 4": 5.13, "Champion 3": 5.11, "Champion 2": 5.09, "Champion 1": 5.07,
       "Diamond 5": 2.75, "Diamond 4": 2.73, "Diamond 3": 2.71, "Diamond 2": 2.69, "Diamond 1": 2.67,
+      "Platinum 5": 1.38, "Platinum 4": 1.33, "Platinum 3": 1.28, "Platinum 2": 1.23, "Platinum 1": 0,
     },
     "Gold 3": {
       "Grand Champion": 11.25,
       "Champion 5": 5.25, "Champion 4": 5.23, "Champion 3": 5.21, "Champion 2": 5.19, "Champion 1": 5.17,
       "Diamond 5": 2.85, "Diamond 4": 2.83, "Diamond 3": 2.81, "Diamond 2": 2.79, "Diamond 1": 2.77,
+      "Platinum 5": 1.48, "Platinum 4": 1.43, "Platinum 3": 1.38, "Platinum 2": 1.33, "Platinum 1": 0,
     },
     "Gold 2": {
       "Grand Champion": 11.35,
       "Champion 5": 5.35, "Champion 4": 5.33, "Champion 3": 5.31, "Champion 2": 5.29, "Champion 1": 5.27,
       "Diamond 5": 2.95, "Diamond 4": 2.93, "Diamond 3": 2.91, "Diamond 2": 2.89, "Diamond 1": 2.87,
+      "Platinum 5": 1.58, "Platinum 4": 1.53, "Platinum 3": 1.48, "Platinum 2": 1.43, "Platinum 1": 0,
     },
     "Gold 1": {
       "Grand Champion": 11.45,
       "Champion 5": 5.45, "Champion 4": 5.43, "Champion 3": 5.41, "Champion 2": 5.39, "Champion 1": 5.37,
       "Diamond 5": 3.05, "Diamond 4": 3.03, "Diamond 3": 3.01, "Diamond 2": 2.99, "Diamond 1": 2.97,
+      "Platinum 5": 1.68, "Platinum 4": 1.63, "Platinum 3": 1.58, "Platinum 2": 1.53, "Platinum 1": 0,
     },
     "Platinum 5": {
       "Grand Champion": 8,
@@ -393,21 +446,25 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
       "Grand Champion": 9.15,
       "Champion 5": 4.35, "Champion 4": 4.33, "Champion 3": 4.31, "Champion 2": 4.29, "Champion 1": 4.27,
       "Diamond 5": 2.43, "Diamond 4": 2.41, "Diamond 3": 2.39, "Diamond 2": 2.37, "Diamond 1": 2.35,
+      "Platinum 5": 0.10, "Platinum 4": 0, "Platinum 3": 0, "Platinum 2": 0, "Platinum 1": 0,
     },
     "Platinum 3": {
       "Grand Champion": 9.25,
       "Champion 5": 4.45, "Champion 4": 4.43, "Champion 3": 4.41, "Champion 2": 4.39, "Champion 1": 4.37,
       "Diamond 5": 2.53, "Diamond 4": 2.51, "Diamond 3": 2.49, "Diamond 2": 2.47, "Diamond 1": 2.45,
+      "Platinum 5": 0.20, "Platinum 4": 0.10, "Platinum 3": 0, "Platinum 2": 0, "Platinum 1": 0,
     },
     "Platinum 2": {
       "Grand Champion": 9.35,
       "Champion 5": 4.55, "Champion 4": 4.53, "Champion 3": 4.51, "Champion 2": 4.49, "Champion 1": 4.47,
       "Diamond 5": 2.63, "Diamond 4": 2.61, "Diamond 3": 2.59, "Diamond 2": 2.57, "Diamond 1": 2.55,
+      "Platinum 5": 0.30, "Platinum 4": 0.20, "Platinum 3": 0.10, "Platinum 2": 0, "Platinum 1": 0,
     },
     "Platinum 1": {
       "Grand Champion": 9.45,
       "Champion 5": 4.65, "Champion 4": 4.63, "Champion 3": 4.61, "Champion 2": 4.59, "Champion 1": 4.57,
       "Diamond 5": 2.73, "Diamond 4": 2.71, "Diamond 3": 2.69, "Diamond 2": 2.67, "Diamond 1": 2.65,
+      "Platinum 5": 0.40, "Platinum 4": 0.30, "Platinum 3": 0.20, "Platinum 2": 0.10, "Platinum 1": 0,
     },
     "Diamond 5": {
       "Grand Champion": 6,
@@ -466,9 +523,11 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
     if (desiredIndex < currentIndex) return 0
     if (desiredIndex === currentIndex && desired.division < current.division) return 0
 
-    // Bronze, Silver, Gold to Platinum 1 or below is FREE
-    if (currentIndex <= 2 && desiredIndex <= 2) return 0
+    // Bronze, Silver, Gold to Platinum 1 is FREE
     if (currentIndex <= 2 && desired.name === "Platinum" && desired.division === 1) return 0
+
+    // Bronze, Silver, Gold between each other is FREE
+    if (currentIndex <= 2 && desiredIndex <= 2) return 0
 
     // Check if we have exact price in table
     if (priceTable[currentRank]?.[desiredRank]) {
