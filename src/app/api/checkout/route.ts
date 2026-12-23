@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from "next/server"
 import Stripe from "stripe"
+import { createClient } from "@supabase/supabase-js"
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.SUPABASE_SERVICE_ROLE_KEY!
+)
 
 export async function POST(req: NextRequest) {
   try {
@@ -13,6 +18,44 @@ export async function POST(req: NextRequest) {
     if (!item) {
       console.log("No item provided")
       return NextResponse.json({ error: "No item provided" }, { status: 400 })
+    }
+
+    // Handle free checkout (total = 0)
+    if (total === 0) {
+      console.log("Free checkout - creating chat directly without Stripe")
+      
+      const chatId = crypto.randomUUID()
+      const game = item.game === "rocket-league-sideswipe" ? "rocket-league-sideswipe" : "rocket-league"
+      
+      const chatData = {
+        chat_id: chatId,
+        game: game,
+        status: "pending",
+        current_rank: item.currentRank || "",
+        desired_rank: item.desiredRank || "",
+        initial_rank: item.currentRank || "",
+        current_division: item.currentDivision || "",
+        progress: "0%",
+        service_description: item.service || "",
+        created_at: new Date().toISOString(),
+      }
+
+      console.log("Creating chat:", chatData)
+      const { error: chatError } = await supabase
+        .from("chats")
+        .insert(chatData)
+
+      if (chatError) {
+        console.error("Error creating chat:", chatError)
+        return NextResponse.json({ error: "Failed to create chat" }, { status: 500 })
+      }
+
+      console.log("Chat created successfully:", chatId)
+      return NextResponse.json({ 
+        freeCheckout: true,
+        chatId: chatId,
+        redirectUrl: `/chat/${chatId}`
+      })
     }
 
     console.log("Creating line item...")

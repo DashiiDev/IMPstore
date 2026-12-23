@@ -652,7 +652,7 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
     const packagePrice = calculatePackagePrice()
     const packageDescription = generatePackageDescription()
 
-    if (packagePrice === 0 || !packageDescription) return
+    if (!packageDescription) return
 
     try {
       const response = await fetch("/api/checkout", {
@@ -680,6 +680,13 @@ export default function RLSSCalculator({ onPurchase }: RLSSCalculatorProps) {
         return
       }
 
+      // Handle free checkout
+      if (data.freeCheckout) {
+        window.location.href = data.redirectUrl
+        return
+      }
+
+      // Handle Stripe checkout
       const { sessionId } = data
       const stripe = (window as any).Stripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!)
       const { error } = await stripe.redirectToCheckout({ sessionId })
