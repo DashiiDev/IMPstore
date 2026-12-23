@@ -42,6 +42,8 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
     const newStatus = !isDev
     setIsDev(newStatus)
     localStorage.setItem("isDev", newStatus.toString())
+    // Force page reload to apply changes
+    window.location.reload()
   }
 
   const toggleBooster = () => {
@@ -49,6 +51,8 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
     const newStatus = !isBooster
     setIsBooster(newStatus)
     localStorage.setItem("isBooster", newStatus.toString())
+    // Force page reload to apply changes
+    window.location.reload()
   }
 
   if (!isOpen) return null
