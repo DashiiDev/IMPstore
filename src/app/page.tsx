@@ -43,37 +43,37 @@ export default function Home() {
     <div className="min-h-screen pt-20 relative">
       <FloatingBackground />
       {/* Hero Section */}
-      <section className="py-24 px-4 relative z-10">
+      <section className="py-12 md:py-24 px-4 relative z-10">
         <div className="container mx-auto text-center max-w-4xl">
           <FadeIn>
-            <h1 className="text-5xl md:text-7xl font-bold text-white mb-6">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-bold text-white mb-4 md:mb-6">
               Professional <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">Boosting</span>
             </h1>
           </FadeIn>
           <FadeIn delay={0.2}>
-            <p className="text-xl text-gray-400 mb-12">
+            <p className="text-sm sm:text-base md:text-xl text-gray-400 mb-8 md:mb-12 px-2">
               Fast, secure, and guaranteed results for Rocket League and Rocket League Sideswipe
             </p>
           </FadeIn>
 
           {/* Features */}
-          <StaggerContainer className="flex justify-center gap-6 flex-wrap mb-16">
+          <StaggerContainer className="flex justify-center gap-4 md:gap-6 flex-wrap mb-12 md:mb-16">
             <StaggerItem>
               <div className="flex items-center gap-2 text-gray-300">
                 <div className="w-2 h-2 bg-green-500 rounded-full" />
-                <span className="text-sm">100% Secure</span>
+                <span className="text-xs sm:text-sm">100% Secure</span>
               </div>
             </StaggerItem>
             <StaggerItem>
               <div className="flex items-center gap-2 text-gray-300">
                 <div className="w-2 h-2 bg-blue-500 rounded-full" />
-                <span className="text-sm">Fast Delivery</span>
+                <span className="text-xs sm:text-sm">Fast Delivery</span>
               </div>
             </StaggerItem>
             <StaggerItem>
               <div className="flex items-center gap-2 text-gray-300">
                 <div className="w-2 h-2 bg-purple-500 rounded-full" />
-                <span className="text-sm">No Ban Risk</span>
+                <span className="text-xs sm:text-sm">No Ban Risk</span>
               </div>
             </StaggerItem>
           </StaggerContainer>
@@ -81,9 +81,9 @@ export default function Home() {
       </section>
 
       {/* Games Section */}
-      <section className="py-12 px-4 relative z-10">
+      <section className="py-8 md:py-12 px-4 relative z-10">
         <div className="container mx-auto max-w-5xl">
-          <StaggerContainer className="grid md:grid-cols-2 gap-8">
+          <StaggerContainer className="grid md:grid-cols-2 gap-4 md:gap-8">
             {games.map((game, index) => (
               <StaggerItem key={game.id}>
                 <HoverCard
@@ -92,7 +92,7 @@ export default function Home() {
                     session ? '' : 'opacity-50'
                   }`}
                 >
-                  <div className={`relative h-80 transition-all duration-200 ease-out ${session ? '' : 'grayscale'}`}>
+                  <div className={`relative h-48 sm:h-64 md:h-80 transition-all duration-200 ease-out ${session ? '' : 'grayscale'}`}>
                     <Image
                       src={game.image}
                       alt={game.name}
@@ -106,10 +106,10 @@ export default function Home() {
                       session ? 'group-hover:border-purple-500/40 group-hover:shadow-[0_0_30px_rgba(168,85,247,0.3)]' : ''
                     }`} />
                   </div>
-                  <div className="absolute bottom-0 left-0 right-0 p-6">
-                    <h3 className="text-2xl font-bold text-white mb-2">{game.name}</h3>
-                    <p className="text-gray-400 text-sm mb-4">{game.description}</p>
-                    <span className="inline-block px-4 py-2 bg-purple-600 text-white text-sm rounded-full font-semibold">
+                  <div className="absolute bottom-0 left-0 right-0 p-4 md:p-6">
+                    <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-white mb-1 md:mb-2">{game.name}</h3>
+                    <p className="text-gray-400 text-xs sm:text-sm mb-2 md:mb-4">{game.description}</p>
+                    <span className="inline-block px-3 py-1.5 md:px-4 md:py-2 bg-purple-600 text-white text-xs sm:text-sm rounded-full font-semibold">
                       Boosting
                     </span>
                   </div>
