@@ -97,6 +97,8 @@ export async function POST(req: NextRequest) {
     const baseUrl = process.env.NEXTAUTH_URL || "https://impulsestore.vercel.app"
     console.log("Base URL:", baseUrl)
 
+    const authSession = await getServerSession()
+
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
       line_items: [lineItem],
@@ -105,6 +107,8 @@ export async function POST(req: NextRequest) {
       metadata: {
         item: JSON.stringify(item),
         total: total.toString(),
+        customer_email: authSession?.user?.email || "",
+        customer_name: authSession?.user?.name || "",
       },
     })
 

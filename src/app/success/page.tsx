@@ -19,26 +19,27 @@ function SuccessContent() {
     setSessionId(sessionIdParam)
     setStatus("success")
 
-    // Wait for webhook to create chat, then redirect
-    const checkChatExists = async () => {
-      const chatId = `chat-${sessionIdParam}`
+    // Ask the server to verify payment and create the chat if needed, then redirect
+    const ensureChat = async () => {
       try {
-        const response = await fetch(`/api/chat-access/${chatId}`)
+        const response = await fetch(`/api/ensure-chat?session_id=${sessionIdParam}`)
         if (response.ok) {
-          // Chat exists, redirect
-          router.push(`/chat/${chatId}`)
-        } else {
-          // Chat not found yet, retry after 1 second
-          setTimeout(checkChatExists, 1000)
+          const data = await response.json()
+          if (data.ready && data.chatId) {
+            router.push(`/chat/${data.chatId}`)
+            return
+          }
         }
+        // Not ready yet, retry after 2 seconds
+        setTimeout(ensureChat, 2000)
       } catch (error) {
         // Retry on error
-        setTimeout(checkChatExists, 1000)
+        setTimeout(ensureChat, 2000)
       }
     }
 
-    // Start checking after 2 seconds
-    setTimeout(checkChatExists, 2000)
+    // Start checking after 1 second
+    setTimeout(ensureChat, 1000)
   }, [searchParams, router])
 
   if (status === "loading") {
