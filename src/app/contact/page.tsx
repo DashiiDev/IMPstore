@@ -1,3 +1,5 @@
+import SupportChatButton from "@/components/SupportChatButton"
+
 export default function ContactPage() {
   return (
     <div className="min-h-screen bg-[#313338] text-white">
@@ -20,12 +22,7 @@ export default function ContactPage() {
               <p className="text-gray-300 mb-4">
                 The fastest way to get help is through our live chat system. Available 24/7 for all customers.
               </p>
-              <a
-                href="/my-chats"
-                className="inline-block px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white rounded-lg font-semibold transition-colors"
-              >
-                Open Support Chat
-              </a>
+              <SupportChatButton />
             </div>
           </section>
 

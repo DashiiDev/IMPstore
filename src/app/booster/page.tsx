@@ -66,7 +66,8 @@ export default function BoosterPanel() {
         return
       }
 
-      const chatsData = data.chats.filter((c: any) => c.game === selectedGame)
+      // Boosting chats filtered by game + all support chats
+      const chatsData = data.chats.filter((c: any) => c.game === selectedGame || c.game === 'support')
 
       if (chatsData.length === 0) {
         setClients([])
@@ -264,10 +265,12 @@ export default function BoosterPanel() {
                 </div>
               ) : (
                 <div className="space-y-2">
-                  {clients.filter(c => c.game === selectedGame).map((client) => (
+                  {clients.filter(c => c.game === selectedGame || c.game === 'support').map((client) => (
                     <div
                       key={client.id}
-                      onClick={() => router.push(`/boosting-status/${client.id}?game=${client.game}`)}
+                      onClick={() => client.game === 'support'
+                        ? router.push(`/chat/${client.id}`)
+                        : router.push(`/boosting-status/${client.id}?game=${client.game}`)}
                       className="flex items-center gap-3 p-3 glass rounded-lg cursor-pointer hover:bg-gray-700 transition-colors border border-gray-700 relative"
                     >
                       <div className="w-10 h-10 bg-purple-600 rounded-full flex items-center justify-center text-white font-bold text-sm">

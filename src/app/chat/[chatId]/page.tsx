@@ -240,7 +240,8 @@ export default function ChatPage() {
   const getGameName = (game: string) => {
     if (game === "rocket-league-sideswipe") return "Rocket League Sideswipe"
     if (game === "rocket-league") return "Rocket League"
-    return "Game"
+    if (game === "support") return "Support Chat"
+    return "Chat"
   }
 
   const getRankImage = (rank: string, game: string) => {
