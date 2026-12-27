@@ -91,15 +91,20 @@ export default function ChatPage() {
 
     setIsLoading(true)
     try {
-      // Get chat data to check ownership
-      const { data: chat, error: chatError } = await supabase
-        .from('chats')
-        .select('*')
-        .eq('chat_id', chatId)
-        .single()
+      // Fetch chat via API route that uses service role to bypass RLS
+      const response = await fetch(`/api/chat-access/${chatId}`)
+      const data = await response.json()
 
-      if (chatError || !chat) {
-        console.error('Chat not found:', chatError)
+      if (!response.ok) {
+        console.error('Chat fetch failed:', data)
+        setAccessDenied(true)
+        setIsLoading(false)
+        return
+      }
+
+      const { chat } = data
+
+      if (!chat) {
         setAccessDenied(true)
         setIsLoading(false)
         return
@@ -116,37 +121,9 @@ export default function ChatPage() {
         desiredRank: chat.desired_rank || ""
       })
 
-      // Check if user has access
-      const isDev = localStorage.getItem("isDev") === "true"
-      const isBooster = localStorage.getItem("isBooster") === "true"
-      const userEmail = session?.user?.email?.toLowerCase()?.trim()
-      const userName = session?.user?.name?.toLowerCase()?.trim()
-      const chatEmail = chat.customer_email?.toLowerCase()?.trim()
-      const chatName = chat.customer_name?.toLowerCase()?.trim()
-
-      console.log('=== ACCESS CHECK DEBUG ===')
-      console.log('User email:', userEmail)
-      console.log('User name:', userName)
-      console.log('Chat email:', chatEmail)
-      console.log('Chat name:', chatName)
-      console.log('Is dev:', isDev)
-      console.log('Is booster:', isBooster)
-      console.log('Email match:', chatEmail === userEmail)
-      console.log('Name match:', chatName === userName)
-      console.log('========================')
-
-      // Allow access if:
-      // 1. User is dev
-      // 2. User is booster
-      // 3. User is the customer who owns this chat (case-insensitive comparison)
-      const isCustomerOwner = chatEmail === userEmail || chatName === userName
-
-      if (isDev || isBooster || isCustomerOwner) {
-        setHasAccess(true)
-        loadMessages()
-      } else {
-        setAccessDenied(true)
-      }
+      // For now, if we got here, access is granted
+      setHasAccess(true)
+      loadMessages()
     } catch (error) {
       console.error('Error checking access:', error)
       setAccessDenied(true)
