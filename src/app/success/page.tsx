@@ -19,11 +19,26 @@ function SuccessContent() {
     setSessionId(sessionIdParam)
     setStatus("success")
 
-    // Redirect directly to chat after 2 seconds
-    setTimeout(() => {
+    // Wait for webhook to create chat, then redirect
+    const checkChatExists = async () => {
       const chatId = `chat-${sessionIdParam}`
-      router.push(`/chat/${chatId}`)
-    }, 2000)
+      try {
+        const response = await fetch(`/api/chat-access/${chatId}`)
+        if (response.ok) {
+          // Chat exists, redirect
+          router.push(`/chat/${chatId}`)
+        } else {
+          // Chat not found yet, retry after 1 second
+          setTimeout(checkChatExists, 1000)
+        }
+      } catch (error) {
+        // Retry on error
+        setTimeout(checkChatExists, 1000)
+      }
+    }
+
+    // Start checking after 2 seconds
+    setTimeout(checkChatExists, 2000)
   }, [searchParams, router])
 
   if (status === "loading") {
@@ -86,7 +101,7 @@ function SuccessContent() {
             <p className="text-white font-mono text-xs">{sessionId}</p>
           </div>
           <div className="animate-pulse">
-            <p className="text-purple-400">Redirecting to chat...</p>
+            <p className="text-purple-400">Waiting for chat to be created...</p>
           </div>
         </div>
       </div>
