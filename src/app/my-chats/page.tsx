@@ -82,7 +82,7 @@ export default function MyChatsPage() {
       
       // If customer, only show their own chats
       if (userRole === "customer") {
-        query = query.or(`customer_email.eq.${session?.user?.email},customer_name.eq.${session?.user?.name}`)
+        query = query.eq('customer_email', session?.user?.email || '')
       }
       
       // For boosters/devs, show all chats
