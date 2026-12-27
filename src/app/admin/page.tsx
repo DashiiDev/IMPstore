@@ -4,7 +4,6 @@ import { useState, useEffect } from "react"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import Image from "next/image"
-import { supabase } from "@/lib/supabase"
 import { getRankImage } from "@/lib/ranks"
 
 interface CompletedOrder {
@@ -35,33 +34,29 @@ export default function AdminPanel() {
   }, [router])
 
   useEffect(() => {
-    if (!supabase || !isAdmin) return
+    if (!isAdmin) return
 
     loadCompletedOrders()
-    
-    const channel = supabase
-      .channel('completed-orders')
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chats' }, () => loadCompletedOrders())
-      .subscribe()
-
-    return () => {
-      if (supabase) supabase.removeChannel(channel)
-    }
+    const interval = setInterval(loadCompletedOrders, 10000)
+    return () => clearInterval(interval)
   }, [isAdmin])
 
   const loadCompletedOrders = async () => {
-    if (!supabase) return
-
     setIsLoading(true)
     try {
-      const { data: chatsData } = await supabase
-        .from('chats')
-        .select('*')
-        .eq('status', 'completed')
-        .order('created_at', { ascending: false })
+      const response = await fetch('/api/my-chats', {
+        headers: {
+          'x-is-dev': (localStorage.getItem("isDev") === "true").toString(),
+          'x-is-booster': (localStorage.getItem("isBooster") === "true").toString(),
+        }
+      })
+      const data = await response.json()
 
-      if (chatsData) {
-        const orders: CompletedOrder[] = chatsData.map(chat => ({
+      if (!response.ok || !data.chats) return
+
+      const orders: CompletedOrder[] = data.chats
+        .filter((chat: any) => chat.status === 'completed')
+        .map((chat: any) => ({
           id: chat.chat_id,
           customerName: chat.customer_name || "Customer",
           game: chat.game,
@@ -71,8 +66,7 @@ export default function AdminPanel() {
           progress: 100,
           completedAt: new Date(chat.created_at),
         }))
-        setCompletedOrders(orders)
-      }
+      setCompletedOrders(orders)
     } catch (error) {
       console.error('Error:', error)
     } finally {

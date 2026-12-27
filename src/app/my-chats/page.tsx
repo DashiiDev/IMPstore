@@ -4,7 +4,6 @@ import { useState, useEffect } from "react"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import Image from "next/image"
-import { supabase } from "@/lib/supabase"
 
 interface Chat {
   id: string
@@ -40,13 +39,7 @@ export default function MyChatsPage() {
   }, [])
 
   useEffect(() => {
-    if (!supabase) {
-      console.error('Supabase is not configured')
-      setIsLoading(false)
-      return
-    }
-
-    // Load chats from API (permissions enforced server-side)
+    // Load chats via permission-checked API
     loadChats()
   }, [userRole])
 

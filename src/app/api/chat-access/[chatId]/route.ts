@@ -74,6 +74,9 @@ export async function POST(
       return NextResponse.json({ error: "Empty message" }, { status: 400 })
     }
 
+    const isProgressUpdate = body.isProgressUpdate === true
+    const progressData = body.progressData ?? null
+
     const session = await getServerSession()
     const userEmail = session?.user?.email?.toLowerCase()?.trim()
     const isDev = userEmail === 'm4sterhelisond4shii28113579@gmail.com' ||
@@ -99,6 +102,8 @@ export async function POST(
         sender_image: session?.user?.image || '',
         sender_role: senderRole,
         text,
+        is_progress_update: isProgressUpdate,
+        progress_data: isProgressUpdate ? progressData : null,
         created_at: new Date().toISOString(),
       })
       .select()
@@ -149,7 +154,11 @@ export async function PATCH(
     if (typeof body.current_rank === 'string') updates.current_rank = body.current_rank
     if (typeof body.current_division === 'number') updates.current_division = body.current_division
     if (typeof body.progress === 'number') updates.progress = body.progress
+    if (typeof body.current_progress === 'number') updates.current_progress = body.current_progress
     if (typeof body.status === 'string') updates.status = body.status
+    if (typeof body.final_rank === 'string') updates.final_rank = body.final_rank
+    if (typeof body.final_division === 'number') updates.final_division = body.final_division
+    if (typeof body.service_description === 'string') updates.service_description = body.service_description
 
     const { error: updateError } = await supabaseAdmin
       .from('chats')
@@ -164,6 +173,51 @@ export async function PATCH(
     return NextResponse.json({ ok: true })
   } catch (error: any) {
     console.error('Chat access PATCH error:', error)
+    return NextResponse.json({ error: "Server error" }, { status: 500 })
+  }
+}
+
+export async function DELETE(
+  req: NextRequest,
+  { params }: { params: Promise<{ chatId: string }> }
+) {
+  try {
+    const { chatId } = await params
+    const { error } = await checkChatAccess(chatId, req)
+    if (error) return error
+
+    const session = await getServerSession()
+    const userEmail = session?.user?.email?.toLowerCase()?.trim()
+    const isDev = userEmail === 'm4sterhelisond4shii28113579@gmail.com' ||
+      session?.user?.name?.toLowerCase()?.trim() === 'whoisdsh'
+    const isDevLocal = req.headers.get('x-is-dev') === 'true'
+    const isBoosterLocal = req.headers.get('x-is-booster') === 'true'
+
+    const { data: boosterProfile } = await supabaseAdmin
+      .from('profiles')
+      .select('role')
+      .eq('email', userEmail)
+      .single()
+    const isBooster = boosterProfile?.role === 'booster' || boosterProfile?.role === 'dev'
+
+    if (!(isDev || isDevLocal || isBooster || isBoosterLocal)) {
+      return NextResponse.json({ error: "Only boosters/devs can delete chats" }, { status: 403 })
+    }
+
+    await supabaseAdmin.from('messages').delete().eq('chat_id', chatId)
+    const { error: deleteError } = await supabaseAdmin
+      .from('chats')
+      .delete()
+      .eq('chat_id', chatId)
+
+    if (deleteError) {
+      console.error('Error deleting chat:', deleteError)
+      return NextResponse.json({ error: "Failed to delete" }, { status: 500 })
+    }
+
+    return NextResponse.json({ ok: true })
+  } catch (error: any) {
+    console.error('Chat access DELETE error:', error)
     return NextResponse.json({ error: "Server error" }, { status: 500 })
   }
 }

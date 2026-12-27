@@ -4,7 +4,6 @@ import { useState, useEffect } from "react"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import Image from "next/image"
-import { supabase } from "@/lib/supabase"
 
 interface Client {
   id: string
@@ -36,41 +35,10 @@ export default function BoosterPanel() {
   }, [router])
 
   useEffect(() => {
-    if (!supabase) {
-      console.error('Supabase is not configured')
-      setIsLoading(false)
-      return
-    }
-
-    // Load clients from Supabase
+    // Load clients via permission-checked API, then poll for updates
     loadClients()
-
-    // Subscribe to new chats
-    const channel = supabase
-      .channel('chats-changes')
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'chats'
-        },
-        () => loadClients()
-      )
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'messages'
-        },
-        () => loadClients()
-      )
-      .subscribe()
-
-    return () => {
-      if (supabase) supabase.removeChannel(channel)
-    }
+    const interval = setInterval(loadClients, 5000)
+    return () => clearInterval(interval)
   }, [selectedGame]) // Reload when game changes
 
   useEffect(() => {
@@ -80,66 +48,45 @@ export default function BoosterPanel() {
     }
   }, [])
 
-  const loadClients = async () => {
-    if (!supabase) {
-      console.error('Supabase is not configured')
-      setIsLoading(false)
-      return
-    }
+  const authHeaders = () => ({
+    'x-is-dev': (localStorage.getItem("isDev") === "true").toString(),
+    'x-is-booster': (localStorage.getItem("isBooster") === "true").toString(),
+  })
 
+  const loadClients = async () => {
     setIsLoading(true)
     try {
-      console.log('=== BOOSTER PANEL DEBUG ===')
-      console.log('Selected game:', selectedGame)
+      const response = await fetch('/api/my-chats', { headers: authHeaders() })
+      const data = await response.json()
 
-      // Get all chats filtered by selected game
-      const { data: chatsData, error: chatsError } = await supabase
-        .from('chats')
-        .select('*')
-        .eq('game', selectedGame)
-        .order('created_at', { ascending: false })
-
-      console.log('Chats query result:', { chatsData, chatsError })
-
-      if (chatsError) {
-        console.error('Error loading chats:', chatsError)
-        return
-      }
-
-      if (!chatsData || chatsData.length === 0) {
-        console.log('No chats found for game:', selectedGame)
+      if (!response.ok || !data.chats) {
+        console.error('Failed to load chats:', data)
         setClients([])
         setIsLoading(false)
         return
       }
 
-      console.log('Found chats:', chatsData.length)
+      const chatsData = data.chats.filter((c: any) => c.game === selectedGame)
 
-      // Get last message for each chat
-      const clientList: Client[] = await Promise.all(
-        chatsData.map(async (chat) => {
-          const { data: messagesData } = await supabase!
-            .from('messages')
-            .select('*')
-            .eq('chat_id', chat.chat_id)
-            .order('created_at', { ascending: false })
-            .limit(1)
+      if (chatsData.length === 0) {
+        setClients([])
+        setIsLoading(false)
+        return
+      }
 
-          const lastMsg = messagesData && messagesData.length > 0 ? messagesData[0] : null
+      const clientList: Client[] = chatsData.map((chat: any) => {
+        const lastMsg = chat.last_message
+        return {
+          id: chat.chat_id,
+          name: lastMsg?.sender_name || chat.customer_name || "Customer",
+          game: chat.game,
+          status: chat.status as "pending" | "active" | "completed",
+          lastMessage: lastMsg?.text || "No messages yet",
+          lastMessageTime: lastMsg ? new Date(lastMsg.created_at) : new Date(chat.created_at),
+          unread: 0,
+        }
+      })
 
-          return {
-            id: chat.chat_id,
-            name: lastMsg?.sender_name || "Customer",
-            game: chat.game,
-            status: chat.status as "pending" | "active" | "completed",
-            lastMessage: lastMsg?.text || "No messages yet",
-            lastMessageTime: lastMsg ? new Date(lastMsg.created_at) : new Date(chat.created_at),
-            unread: 0,
-          }
-        })
-      )
-
-      console.log('Client list:', clientList)
       setClients(clientList)
     } catch (error) {
       console.error('Error:', error)
@@ -162,10 +109,14 @@ export default function BoosterPanel() {
 
   const handleDeleteChat = async (clientId: string, e: React.MouseEvent) => {
     e.stopPropagation()
-    if (!supabase) return
     try {
-      await supabase.from('chats').delete().eq('chat_id', clientId)
-      setClients(clients.filter(c => c.id !== clientId))
+      const response = await fetch(`/api/chat-access/${clientId}`, {
+        method: 'DELETE',
+        headers: authHeaders(),
+      })
+      if (response.ok) {
+        setClients(clients.filter(c => c.id !== clientId))
+      }
     } catch (error) {
       console.error('Error deleting chat:', error)
     }
@@ -173,17 +124,22 @@ export default function BoosterPanel() {
 
   const handleCloseChat = async (clientId: string, e: React.MouseEvent) => {
     e.stopPropagation()
-    if (!supabase) return
-    
+
     if (!confirm("Are you sure you want to close this chat? The customer will still be able to access it, but it will be marked as completed.")) {
       return
     }
-    
+
     try {
-      await supabase.from('chats').update({ status: 'completed' }).eq('chat_id', clientId)
-      setClients(clients.map(c => 
-        c.id === clientId ? { ...c, status: "completed" } : c
-      ))
+      const response = await fetch(`/api/chat-access/${clientId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
+        body: JSON.stringify({ status: 'completed' }),
+      })
+      if (response.ok) {
+        setClients(clients.map(c =>
+          c.id === clientId ? { ...c, status: "completed" } : c
+        ))
+      }
     } catch (error) {
       console.error('Error closing chat:', error)
     }

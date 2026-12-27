@@ -4,7 +4,6 @@ import { useState, useEffect, useRef } from "react"
 import { useSession } from "next-auth/react"
 import { useRouter, useParams } from "next/navigation"
 import Image from "next/image"
-import { supabase } from "@/lib/supabase"
 import { calculateProgress, calculateRLProgress, calculateRLSSProgress, rankOrder, rlRankOrder, rlssRankOrder, getRankImage, normalizeRankName } from "@/lib/ranks"
 
 interface Message {
@@ -125,162 +124,41 @@ export default function BoostingStatusPage() {
     checkAccess()
   }, [orderId])
 
-  useEffect(() => {
-    if (!supabase || accessState !== "ok") return
+  const authHeaders = () => ({
+    'x-is-dev': (localStorage.getItem("isDev") === "true").toString(),
+    'x-is-booster': (localStorage.getItem("isBooster") === "true").toString(),
+  })
 
-    loadMessages()
-    
-    // Subscribe to new messages in real-time
-    const channel = supabase
-      .channel(`chat:${orderId}`)
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'messages',
-          filter: `chat_id=eq.${orderId}`
-        },
-        (payload) => {
-          console.log('New message:', payload)
-          const newMsg = payload.new as any
-          const message: Message = {
-            id: newMsg.id,
-            sender: newMsg.sender,
-            text: newMsg.text,
-            timestamp: new Date(newMsg.created_at),
-            senderName: newMsg.sender_name,
-            senderImage: newMsg.sender_image,
-            senderRole: newMsg.sender_role as "dev" | "booster" | "customer",
-            game: game,
-            isProgressUpdate: newMsg.is_progress_update,
-            progressData: typeof newMsg.progress_data === 'string' ? JSON.parse(newMsg.progress_data) : newMsg.progress_data,
-          }
-          
-          setMessages(prev => [...prev, message])
-          
-          if (message.isProgressUpdate && message.progressData) {
-            setProgress(message.progressData.percentage)
-            setCurrentRank(message.progressData.currentRank)
-            setDesiredRank(message.progressData.desiredRank)
-          }
-        }
-      )
-      .on(
-        'postgres_changes',
-        {
-          event: 'UPDATE',
-          schema: 'public',
-          table: 'chats',
-          filter: `chat_id=eq.${orderId}`
-        },
-        (payload) => {
-          console.log('Chat updated:', payload)
-          const updatedChat = payload.new as any
-          
-          // Update progress data from chat with normalization
-          if (updatedChat.current_rank) setCurrentRank(normalizeRankName(updatedChat.current_rank))
-          if (updatedChat.desired_rank) setDesiredRank(normalizeRankName(updatedChat.desired_rank))
-          if (updatedChat.current_division) setCurrentDivision(updatedChat.current_division)
-          if (updatedChat.current_progress !== null) setCurrentProgress(updatedChat.current_progress)
-          if (updatedChat.initial_rank) setInitialRank(normalizeRankName(updatedChat.initial_rank))
-          if (updatedChat.status) setOrderStatus(updatedChat.status)
-          if (updatedChat.service_description) setServiceDescription(updatedChat.service_description)
-          
-          // Recalculate progress with division
-          if (updatedChat.initial_rank && updatedChat.current_rank && updatedChat.desired_rank) {
-            const progressFn = game === "rocket-league" ? calculateRLProgress : calculateRLSSProgress
-            const calculatedProgress = progressFn(
-              normalizeRankName(updatedChat.initial_rank),
-              normalizeRankName(updatedChat.current_rank),
-              normalizeRankName(updatedChat.desired_rank),
-              updatedChat.current_division || 1
-            )
-            setProgress(calculatedProgress)
-          }
-        }
-      )
-      .subscribe((status) => {
-        console.log('Subscription status:', status)
-      })
+  const applyChatData = (chat: any) => {
+    setOrderStatus(chat.status as "pending" | "active" | "completed")
+    if (chat.current_rank) setCurrentRank(normalizeRankName(chat.current_rank))
+    if (chat.desired_rank) setDesiredRank(normalizeRankName(chat.desired_rank))
+    if (chat.current_division) setCurrentDivision(chat.current_division)
+    if (chat.current_progress !== null && chat.current_progress !== undefined) setCurrentProgress(chat.current_progress)
+    if (chat.initial_rank) setInitialRank(normalizeRankName(chat.initial_rank))
+    if (chat.service_description) setServiceDescription(chat.service_description)
 
-    return () => {
-      console.log('Unsubscribing...')
-      if (supabase) supabase.removeChannel(channel)
+    if (chat.initial_rank && chat.current_rank && chat.desired_rank) {
+      const progressFn = game === "rocket-league" ? calculateRLProgress : calculateRLSSProgress
+      setProgress(progressFn(
+        normalizeRankName(chat.initial_rank),
+        normalizeRankName(chat.current_rank),
+        normalizeRankName(chat.desired_rank),
+        chat.current_division || 1
+      ))
     }
-  }, [orderId, game, accessState])
+  }
 
   const loadMessages = async () => {
-    if (!supabase) return
-
     try {
-      console.log('Loading chat for:', orderId)
-      
-      const { data: existingChat, error: chatError } = await supabase
-        .from('chats')
-        .select('*')
-        .eq('chat_id', orderId)
-        .maybeSingle()
+      const response = await fetch(`/api/chat-access/${orderId}`, { headers: authHeaders() })
+      if (!response.ok) return
+      const data = await response.json()
 
-      console.log('Existing chat:', existingChat, 'Error:', chatError)
+      if (data.chat) applyChatData(data.chat)
 
-      if (existingChat) {
-        setOrderStatus(existingChat.status as "pending" | "active" | "completed")
-        // Load progress data from chat with normalization
-        if (existingChat.current_rank) setCurrentRank(normalizeRankName(existingChat.current_rank))
-        if (existingChat.desired_rank) setDesiredRank(normalizeRankName(existingChat.desired_rank))
-        if (existingChat.current_division) setCurrentDivision(existingChat.current_division)
-        if (existingChat.current_progress !== null) setCurrentProgress(existingChat.current_progress)
-        if (existingChat.initial_rank) setInitialRank(normalizeRankName(existingChat.initial_rank))
-        if (existingChat.service_description) setServiceDescription(existingChat.service_description)
-        
-        // Calculate progress if we have all data
-        if (existingChat.initial_rank && existingChat.current_rank && existingChat.desired_rank) {
-          const progressFn = game === "rocket-league" ? calculateRLProgress : calculateRLSSProgress
-          const calculatedProgress = progressFn(
-            normalizeRankName(existingChat.initial_rank),
-            normalizeRankName(existingChat.current_rank),
-            normalizeRankName(existingChat.desired_rank)
-          )
-          setProgress(calculatedProgress)
-        }
-      } else {
-        // Create chat if it doesn't exist
-        console.log('Creating new chat...')
-        const boostingDetails = localStorage.getItem("boostingDetails")
-        const details = boostingDetails ? JSON.parse(boostingDetails) : {}
-        
-        const { error: createError } = await supabase.from('chats').insert({
-          chat_id: orderId,
-          game: game,
-          status: 'pending',
-          current_rank: details.currentRank || "",
-          desired_rank: details.desiredRank || "",
-          current_division: details.currentDivision || 1,
-          current_progress: details.currentProgress || 0,
-          initial_rank: details.currentRank || "",
-        })
-        console.log('Create error:', createError)
-        
-        if (!createError) {
-          setCurrentRank(details.currentRank || "")
-          setDesiredRank(details.desiredRank || "")
-          setCurrentDivision(details.currentDivision || 1)
-          setCurrentProgress(details.currentProgress || 0)
-          setInitialRank(details.currentRank || "")
-        }
-      }
-
-      const { data: messagesData } = await supabase
-        .from('messages')
-        .select('*')
-        .eq('chat_id', orderId)
-        .order('created_at', { ascending: true })
-
-      console.log('Messages:', messagesData)
-
-      if (messagesData) {
-        const formattedMessages: Message[] = messagesData.map(msg => ({
+      if (data.messages) {
+        const formattedMessages: Message[] = data.messages.map((msg: any) => ({
           id: msg.id,
           sender: msg.sender as "customer" | "booster" | "dev",
           text: msg.text,
@@ -293,10 +171,9 @@ export default function BoostingStatusPage() {
           progressData: typeof msg.progress_data === 'string' ? JSON.parse(msg.progress_data) : msg.progress_data,
         }))
         setMessages(formattedMessages)
-        
-        // Find latest progress update
+
         const latestProgress = formattedMessages.filter(m => m.isProgressUpdate && m.progressData).pop()
-        if (latestProgress && latestProgress.progressData) {
+        if (latestProgress?.progressData) {
           setProgress(latestProgress.progressData.percentage)
           setCurrentRank(latestProgress.progressData.currentRank)
           setDesiredRank(latestProgress.progressData.desiredRank)
@@ -307,82 +184,72 @@ export default function BoostingStatusPage() {
     }
   }
 
+  useEffect(() => {
+    if (accessState !== "ok") return
+
+    loadMessages()
+    const interval = setInterval(loadMessages, 4000)
+    return () => clearInterval(interval)
+  }, [orderId, game, accessState])
+
   const handleSendMessage = async () => {
     if (!newMessage.trim()) return
-    if (!supabase) return
-
-    const messageData = {
-      chat_id: orderId,
-      sender: userRole === "customer" ? "customer" : userRole === "booster" ? "booster" : "dev",
-      text: newMessage,
-      sender_name: session?.user?.name || (userRole === "booster" ? "Booster" : userRole === "dev" ? "Dev" : "Customer"),
-      sender_image: session?.user?.image || "",
-      sender_role: userRole,
-      is_progress_update: false,
-    }
 
     try {
-      const { error } = await supabase.from('messages').insert(messageData)
-      if (!error) setNewMessage("")
+      const response = await fetch(`/api/chat-access/${orderId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
+        body: JSON.stringify({ text: newMessage }),
+      })
+      if (response.ok) setNewMessage("")
     } catch (error) {
       console.error('Error:', error)
     }
   }
 
   const handleAcceptOrder = async () => {
-    console.log('handleAcceptOrder called!')
-    if (!supabase) {
-      console.log('Supabase is null')
-      return
-    }
-
-    console.log('Accepting order:', orderId)
-    
     try {
-      const { error } = await supabase.from('chats').update({ status: 'active' }).eq('chat_id', orderId)
-      console.log('Update error:', error)
-      
-      if (!error) {
-        setOrderStatus("active")
-        console.log('Order accepted successfully')
-      }
+      const response = await fetch(`/api/chat-access/${orderId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
+        body: JSON.stringify({ status: 'active' }),
+      })
+      if (response.ok) setOrderStatus("active")
     } catch (error) {
       console.error('Error:', error)
     }
   }
 
   const handleProgressUpdate = async (percentage: number, rank: string, division: number) => {
-    if (!supabase) return
-
     const progressFn = game === "rocket-league" ? calculateRLProgress : calculateRLSSProgress
     const actualProgress = progressFn(initialRank, rank, desiredRank, division)
 
-    // Update chat table
-    await supabase.from('chats').update({
-      current_rank: rank,
-      current_division: division,
-      current_progress: actualProgress
-    }).eq('chat_id', orderId)
-
-    const messageData = {
-      chat_id: orderId,
-      sender: "booster",
-      text: `Progress updated to ${actualProgress}% - Current rank: ${rank} Div ${division}`,
-      sender_name: session?.user?.name || "Booster",
-      sender_image: session?.user?.image || "",
-      sender_role: "booster",
-      is_progress_update: true,
-      progress_data: JSON.stringify({
-        currentRank: rank,
-        desiredRank: desiredRank,
-        percentage: actualProgress,
-        division: division,
-      }),
-    }
-
     try {
-      const { error } = await supabase.from('messages').insert(messageData)
-      if (!error) {
+      await fetch(`/api/chat-access/${orderId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
+        body: JSON.stringify({
+          current_rank: rank,
+          current_division: division,
+          current_progress: actualProgress,
+        }),
+      })
+
+      const response = await fetch(`/api/chat-access/${orderId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
+        body: JSON.stringify({
+          text: `Progress updated to ${actualProgress}% - Current rank: ${rank} Div ${division}`,
+          isProgressUpdate: true,
+          progressData: {
+            currentRank: rank,
+            desiredRank: desiredRank,
+            percentage: actualProgress,
+            division: division,
+          },
+        }),
+      })
+      if (response.ok) {
         setProgress(actualProgress)
         setCurrentRank(rank)
         setCurrentDivision(division)
@@ -394,37 +261,33 @@ export default function BoostingStatusPage() {
   }
 
   const handleCompleteBoost = async () => {
-    if (!supabase) return
-
     try {
-      // Update chat status to completed and save final rank
-      await supabase.from('chats').update({
-        status: 'completed',
-        final_rank: currentRank,
-        final_division: currentDivision,
-        customer_name: session?.user?.name || "Customer"
-      }).eq('chat_id', orderId)
-
-      // Send completion message
-      const messageData = {
-        chat_id: orderId,
-        sender: "booster",
-        text: `Boost completed! Final rank: ${currentRank} Div ${currentDivision}`,
-        sender_name: session?.user?.name || "Booster",
-        sender_image: session?.user?.image || "",
-        sender_role: "booster",
-        is_progress_update: true,
-        progress_data: JSON.stringify({
-          currentRank: currentRank,
-          desiredRank: desiredRank,
-          percentage: 100,
-          division: currentDivision,
-          isCompleted: true,
+      await fetch(`/api/chat-access/${orderId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
+        body: JSON.stringify({
+          status: 'completed',
+          final_rank: currentRank,
+          final_division: currentDivision,
         }),
-      }
+      })
 
-      await supabase.from('messages').insert(messageData)
-      
+      await fetch(`/api/chat-access/${orderId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
+        body: JSON.stringify({
+          text: `Boost completed! Final rank: ${currentRank} Div ${currentDivision}`,
+          isProgressUpdate: true,
+          progressData: {
+            currentRank: currentRank,
+            desiredRank: desiredRank,
+            percentage: 100,
+            division: currentDivision,
+            isCompleted: true,
+          },
+        }),
+      })
+
       setOrderStatus("completed")
       setShowCompleteModal(false)
     } catch (error) {
