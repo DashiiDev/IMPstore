@@ -23,9 +23,14 @@ export async function POST(req: NextRequest) {
 
     // Handle free checkout (total = 0)
     if (total === 0) {
+      console.log("=== FREE CHECKOUT DEBUG ===")
       console.log("Free checkout - creating chat directly without Stripe")
       
       const session = await getServerSession()
+      console.log("Session:", session)
+      console.log("User email:", session?.user?.email)
+      console.log("User name:", session?.user?.name)
+      
       const chatId = crypto.randomUUID()
       const game = item.game === "rocket-league-sideswipe" ? "rocket-league-sideswipe" : "rocket-league"
       
@@ -44,17 +49,24 @@ export async function POST(req: NextRequest) {
         created_at: new Date().toISOString(),
       }
 
-      console.log("Creating chat:", chatData)
-      const { error: chatError } = await supabase
+      console.log("Chat data to insert:", chatData)
+      console.log("Chat ID:", chatId)
+      
+      const { error: chatError, data: insertedChat } = await supabase
         .from("chats")
         .insert(chatData)
+        .select()
 
       if (chatError) {
         console.error("Error creating chat:", chatError)
-        return NextResponse.json({ error: "Failed to create chat" }, { status: 500 })
+        console.error("Error details:", JSON.stringify(chatError))
+        return NextResponse.json({ error: "Failed to create chat", details: chatError }, { status: 500 })
       }
 
       console.log("Chat created successfully:", chatId)
+      console.log("Inserted chat data:", insertedChat)
+      console.log("======================")
+      
       return NextResponse.json({ 
         freeCheckout: true,
         chatId: chatId,
