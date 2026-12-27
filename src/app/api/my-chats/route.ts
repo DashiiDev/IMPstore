@@ -30,14 +30,23 @@ export async function GET(req: NextRequest) {
       .single()
     
     const isBooster = boosterProfile?.role === 'booster' || boosterProfile?.role === 'dev'
+    
+    // Also check localStorage flags via headers
+    const isDevLocal = req.headers.get('x-is-dev') === 'true'
+    const isBoosterLocal = req.headers.get('x-is-booster') === 'true'
+    
+    const hasFullAccess = isDev || isDevLocal || isBooster || isBoosterLocal
 
     console.log('Is dev:', isDev)
     console.log('Is booster:', isBooster)
+    console.log('Is dev (localStorage):', isDevLocal)
+    console.log('Is booster (localStorage):', isBoosterLocal)
+    console.log('Has full access:', hasFullAccess)
 
     let query = supabaseAdmin.from('chats').select('*')
 
-    // If user is NOT dev or booster, only show their own chats
-    if (!isDev && !isBooster) {
+    // If user does NOT have full access (not dev/booster), only show their own chats
+    if (!hasFullAccess) {
       query = query.or(`customer_email.eq.${userEmail},customer_name.eq.${userName}`)
     }
 

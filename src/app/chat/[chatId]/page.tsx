@@ -89,8 +89,17 @@ export default function ChatPage() {
   const checkAccessPermissions = async () => {
     setIsLoading(true)
     try {
+      // Get user role flags from localStorage
+      const isDev = localStorage.getItem("isDev") === "true"
+      const isBooster = localStorage.getItem("isBooster") === "true"
+      
       // Fetch chat via API route that handles permissions
-      const response = await fetch(`/api/chat-access/${chatId}`)
+      const response = await fetch(`/api/chat-access/${chatId}`, {
+        headers: {
+          'x-is-dev': isDev.toString(),
+          'x-is-booster': isBooster.toString(),
+        }
+      })
       const data = await response.json()
 
       if (!response.ok) {

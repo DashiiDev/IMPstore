@@ -50,8 +50,7 @@ export async function GET(
     
     const isCustomerOwner = chatEmail === userEmail || chatName === userName
     
-    // Boosters and devs have access to all chats
-    // Check if user is booster (we'll need to check this properly)
+    // Check if user is booster or dev
     const { data: boosterProfile } = await supabaseAdmin
       .from('profiles')
       .select('role')
@@ -60,11 +59,17 @@ export async function GET(
     
     const isBooster = boosterProfile?.role === 'booster' || boosterProfile?.role === 'dev'
     
-    const hasAccess = isDev || isBooster || isCustomerOwner
+    // Also check localStorage flags via headers (for compatibility)
+    const isDevLocal = req.headers.get('x-is-dev') === 'true'
+    const isBoosterLocal = req.headers.get('x-is-booster') === 'true'
+    
+    const hasAccess = isDev || isDevLocal || isBooster || isBoosterLocal || isCustomerOwner
 
     console.log('Access check:')
-    console.log('Is dev:', isDev)
-    console.log('Is booster:', isBooster)
+    console.log('Is dev (email):', isDev)
+    console.log('Is dev (localStorage):', isDevLocal)
+    console.log('Is booster (profile):', isBooster)
+    console.log('Is booster (localStorage):', isBoosterLocal)
     console.log('Is customer owner:', isCustomerOwner)
     console.log('Has access:', hasAccess)
 

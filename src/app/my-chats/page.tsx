@@ -69,16 +69,19 @@ export default function MyChatsPage() {
   }, [userRole])
 
   const loadChats = async () => {
-    if (!supabase) {
-      console.error('Supabase is not configured')
-      setIsLoading(false)
-      return
-    }
-
     setIsLoading(true)
     try {
+      // Get user role flags from localStorage
+      const isDev = localStorage.getItem("isDev") === "true"
+      const isBooster = localStorage.getItem("isBooster") === "true"
+      
       // Fetch chats via API route that handles permissions
-      const response = await fetch('/api/my-chats')
+      const response = await fetch('/api/my-chats', {
+        headers: {
+          'x-is-dev': isDev.toString(),
+          'x-is-booster': isBooster.toString(),
+        }
+      })
       const data = await response.json()
 
       if (!response.ok) {
