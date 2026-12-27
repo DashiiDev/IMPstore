@@ -110,6 +110,8 @@ export async function POST(req: NextRequest) {
               desired_rank: desiredRank,
               initial_rank: currentRank,
               service_description: item.service,
+              customer_email: session.customer_details?.email || "",
+              customer_name: session.customer_details?.name || "",
               created_at: new Date().toISOString(),
             })
             .select()

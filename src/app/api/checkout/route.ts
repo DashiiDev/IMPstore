@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import Stripe from "stripe"
 import { createClient } from "@supabase/supabase-js"
+import { getServerSession } from "next-auth"
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
 const supabase = createClient(
@@ -24,6 +25,7 @@ export async function POST(req: NextRequest) {
     if (total === 0) {
       console.log("Free checkout - creating chat directly without Stripe")
       
+      const session = await getServerSession()
       const chatId = crypto.randomUUID()
       const game = item.game === "rocket-league-sideswipe" ? "rocket-league-sideswipe" : "rocket-league"
       
@@ -37,6 +39,8 @@ export async function POST(req: NextRequest) {
         current_division: item.currentDivision || "",
         progress: "0%",
         service_description: item.service || "",
+        customer_email: session?.user?.email || "",
+        customer_name: session?.user?.name || "",
         created_at: new Date().toISOString(),
       }
 
