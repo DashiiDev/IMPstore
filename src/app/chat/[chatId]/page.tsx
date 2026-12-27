@@ -87,11 +87,9 @@ export default function ChatPage() {
   }, [chatId, userRole])
 
   const checkAccessPermissions = async () => {
-    if (!supabase) return
-
     setIsLoading(true)
     try {
-      // Fetch chat via API route that uses service role to bypass RLS
+      // Fetch chat via API route that handles permissions
       const response = await fetch(`/api/chat-access/${chatId}`)
       const data = await response.json()
 
@@ -102,7 +100,7 @@ export default function ChatPage() {
         return
       }
 
-      const { chat } = data
+      const { chat, messages } = data
 
       if (!chat) {
         setAccessDenied(true)
@@ -121,13 +119,26 @@ export default function ChatPage() {
         desiredRank: chat.desired_rank || ""
       })
 
-      // For now, if we got here, access is granted
+      // Set messages if provided
+      if (messages && Array.isArray(messages)) {
+        const formattedMessages: Message[] = messages.map((msg: any) => ({
+          id: msg.id,
+          sender: msg.sender as "customer" | "booster" | "dev",
+          text: msg.text,
+          timestamp: new Date(msg.created_at),
+          senderName: msg.sender_name || undefined,
+          senderImage: msg.sender_image || undefined,
+          senderRole: msg.sender_role as "dev" | "booster" | "customer" | undefined,
+          game: game,
+        }))
+        setMessages(formattedMessages)
+      }
+
       setHasAccess(true)
-      loadMessages()
+      setIsLoading(false)
     } catch (error) {
       console.error('Error checking access:', error)
       setAccessDenied(true)
-    } finally {
       setIsLoading(false)
     }
   }

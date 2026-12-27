@@ -77,21 +77,18 @@ export default function MyChatsPage() {
 
     setIsLoading(true)
     try {
-      // Build query based on user role
-      let query = supabase.from('chats').select('*')
-      
-      // If customer, only show their own chats
-      if (userRole === "customer") {
-        query = query.eq('customer_email', session?.user?.email || '')
-      }
-      
-      // For boosters/devs, show all chats
-      const { data: chatsData, error: chatsError } = await query.order('created_at', { ascending: false })
+      // Fetch chats via API route that handles permissions
+      const response = await fetch('/api/my-chats')
+      const data = await response.json()
 
-      if (chatsError) {
-        console.error('Error loading chats:', chatsError)
+      if (!response.ok) {
+        console.error('Failed to load chats:', data)
+        setChats([])
+        setIsLoading(false)
         return
       }
+
+      const { chats: chatsData, userRole: apiUserRole } = data
 
       if (!chatsData || chatsData.length === 0) {
         setChats([])
@@ -101,7 +98,7 @@ export default function MyChatsPage() {
 
       // Get last message for each chat
       const chatList: Chat[] = await Promise.all(
-        chatsData.map(async (chat) => {
+        chatsData.map(async (chat: any) => {
           const { data: messagesData } = await supabase!
             .from('messages')
             .select('*')

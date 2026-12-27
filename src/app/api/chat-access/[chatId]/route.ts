@@ -15,16 +15,19 @@ export async function GET(
     const { chatId } = await params
     const session = await getServerSession()
 
-    console.log('=== CHAT API DEBUG ===')
+    console.log('=== CHAT ACCESS API ===')
     console.log('Chat ID:', chatId)
-    console.log('Session:', session)
-    console.log('User email:', session?.user?.email)
-    console.log('User name:', session?.user?.name)
+    console.log('Session user:', session?.user?.email, session?.user?.name)
 
     if (!session?.user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
+    // Check user role
+    const userEmail = session.user.email?.toLowerCase()?.trim()
+    const userName = session.user.name?.toLowerCase()?.trim()
+    const isDev = userEmail === 'm4sterhelisond4shii28113579@gmail.com' || userName === 'whoisdsh'
+    
     // Use service role to bypass RLS
     const { data: chat, error: chatError } = await supabaseAdmin
       .from('chats')
@@ -34,39 +37,59 @@ export async function GET(
 
     if (chatError || !chat) {
       console.error('Chat not found:', chatError)
-      return NextResponse.json({ error: "Chat not found", details: chatError }, { status: 404 })
+      return NextResponse.json({ error: "Chat not found" }, { status: 404 })
     }
 
     console.log('Chat found:', chat)
+    console.log('Chat customer_email:', chat.customer_email)
+    console.log('Chat customer_name:', chat.customer_name)
 
-    // Check permissions
-    const userEmail = session.user.email?.toLowerCase()?.trim()
-    const userName = session.user.name?.toLowerCase()?.trim()
+    // Check if user has access
     const chatEmail = chat.customer_email?.toLowerCase()?.trim()
     const chatName = chat.customer_name?.toLowerCase()?.trim()
+    
+    const isCustomerOwner = chatEmail === userEmail || chatName === userName
+    
+    // Boosters and devs have access to all chats
+    // Check if user is booster (we'll need to check this properly)
+    const { data: boosterProfile } = await supabaseAdmin
+      .from('profiles')
+      .select('role')
+      .eq('email', userEmail)
+      .single()
+    
+    const isBooster = boosterProfile?.role === 'booster' || boosterProfile?.role === 'dev'
+    
+    const hasAccess = isDev || isBooster || isCustomerOwner
 
     console.log('Access check:')
-    console.log('User email:', userEmail)
-    console.log('Chat email:', chatEmail)
-    console.log('User name:', userName)
-    console.log('Chat name:', chatName)
-    console.log('Email match:', chatEmail === userEmail)
-    console.log('Name match:', chatName === userName)
-
-    // For now, allow access to verify it works
-    // We can add more checks later if needed
-    const hasAccess = true // Temporary: allow all access to test
+    console.log('Is dev:', isDev)
+    console.log('Is booster:', isBooster)
+    console.log('Is customer owner:', isCustomerOwner)
+    console.log('Has access:', hasAccess)
 
     if (!hasAccess) {
       return NextResponse.json({ error: "Access denied" }, { status: 403 })
     }
 
-    console.log('Access granted')
+    // Load messages
+    const { data: messages, error: messagesError } = await supabaseAdmin
+      .from('messages')
+      .select('*')
+      .eq('chat_id', chatId)
+      .order('created_at', { ascending: true })
+
+    if (messagesError) {
+      console.error('Error loading messages:', messagesError)
+      return NextResponse.json({ error: "Failed to load messages" }, { status: 500 })
+    }
+
+    console.log('Messages loaded:', messages?.length)
     console.log('======================')
 
-    return NextResponse.json({ chat, hasAccess: true })
+    return NextResponse.json({ chat, messages, hasAccess: true })
   } catch (error) {
-    console.error('Chat API error:', error)
+    console.error('Chat access API error:', error)
     return NextResponse.json({ error: "Server error", details: error }, { status: 500 })
   }
 }
