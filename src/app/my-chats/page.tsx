@@ -21,12 +21,23 @@ export default function MyChatsPage() {
   const router = useRouter()
   const [chats, setChats] = useState<Chat[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [userRole, setUserRole] = useState<"customer" | "booster" | "dev">("customer")
 
   useEffect(() => {
     if (status === "unauthenticated") {
       router.push("/")
     }
   }, [status, router])
+
+  useEffect(() => {
+    // Check user role
+    const isDev = localStorage.getItem("isDev") === "true"
+    const isBooster = localStorage.getItem("isBooster") === "true"
+    
+    if (isDev) setUserRole("dev")
+    else if (isBooster) setUserRole("booster")
+    else setUserRole("customer")
+  }, [])
 
   useEffect(() => {
     if (!supabase) {
@@ -55,7 +66,7 @@ export default function MyChatsPage() {
     return () => {
       if (supabase) supabase.removeChannel(channel)
     }
-  }, [])
+  }, [userRole])
 
   const loadChats = async () => {
     if (!supabase) {
@@ -66,11 +77,16 @@ export default function MyChatsPage() {
 
     setIsLoading(true)
     try {
-      // Get all chats
-      const { data: chatsData, error: chatsError } = await supabase
-        .from('chats')
-        .select('*')
-        .order('created_at', { ascending: false })
+      // Build query based on user role
+      let query = supabase.from('chats').select('*')
+      
+      // If customer, only show their own chats
+      if (userRole === "customer") {
+        query = query.or(`customer_email.eq.${session?.user?.email},customer_name.eq.${session?.user?.name}`)
+      }
+      
+      // For boosters/devs, show all chats
+      const { data: chatsData, error: chatsError } = await query.order('created_at', { ascending: false })
 
       if (chatsError) {
         console.error('Error loading chats:', chatsError)
