@@ -18,6 +18,10 @@ export async function GET(
     console.log('=== CHAT ACCESS API ===')
     console.log('Chat ID:', chatId)
     console.log('Session user:', session?.user?.email, session?.user?.name)
+    console.log('Headers:', {
+      'x-is-dev': req.headers.get('x-is-dev'),
+      'x-is-booster': req.headers.get('x-is-booster'),
+    })
 
     if (!session?.user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
@@ -43,6 +47,8 @@ export async function GET(
     console.log('Chat found:', chat)
     console.log('Chat customer_email:', chat.customer_email)
     console.log('Chat customer_name:', chat.customer_name)
+    console.log('Chat status:', chat.status)
+    console.log('Chat created_at:', chat.created_at)
 
     // Check if user has access
     const chatEmail = chat.customer_email?.toLowerCase()?.trim()
@@ -65,13 +71,19 @@ export async function GET(
     
     const hasAccess = isDev || isDevLocal || isBooster || isBoosterLocal || isCustomerOwner
 
-    console.log('Access check:')
+    console.log('=== ACCESS CHECK DEBUG ===')
+    console.log('User email:', userEmail)
+    console.log('User name:', userName)
+    console.log('Chat email:', chatEmail)
+    console.log('Chat name:', chatName)
     console.log('Is dev (email):', isDev)
     console.log('Is dev (localStorage):', isDevLocal)
     console.log('Is booster (profile):', isBooster)
     console.log('Is booster (localStorage):', isBoosterLocal)
     console.log('Is customer owner:', isCustomerOwner)
+    console.log('Booster profile:', boosterProfile)
     console.log('Has access:', hasAccess)
+    console.log('========================')
 
     if (!hasAccess) {
       return NextResponse.json({ error: "Access denied" }, { status: 403 })
