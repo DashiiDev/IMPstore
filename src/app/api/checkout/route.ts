@@ -42,7 +42,6 @@ export async function POST(req: NextRequest) {
         desired_rank: item.desiredRank || "",
         initial_rank: item.currentRank || "",
         current_division: typeof item.currentDivision === "number" ? item.currentDivision : 1,
-        progress: 0,
         current_progress: 0,
         service_description: item.service || "",
         customer_email: session?.user?.email || "",

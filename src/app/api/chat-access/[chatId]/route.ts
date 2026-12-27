@@ -153,7 +153,6 @@ export async function PATCH(
     const updates: Record<string, any> = {}
     if (typeof body.current_rank === 'string') updates.current_rank = body.current_rank
     if (typeof body.current_division === 'number') updates.current_division = body.current_division
-    if (typeof body.progress === 'number') updates.progress = body.progress
     if (typeof body.current_progress === 'number') updates.current_progress = body.current_progress
     if (typeof body.status === 'string') updates.status = body.status
     if (typeof body.final_rank === 'string') updates.final_rank = body.final_rank

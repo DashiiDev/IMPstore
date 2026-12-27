@@ -485,7 +485,7 @@ export default function ChatPage() {
                       body: JSON.stringify({
                         current_rank: boostProgress.currentRank,
                         current_division: boostProgress.currentDivision,
-                        progress: newProgress,
+                        current_progress: newProgress,
                       }),
                     })
                     setBoostProgress({ ...boostProgress, progress: newProgress })

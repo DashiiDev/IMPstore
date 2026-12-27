@@ -40,7 +40,6 @@ export async function GET() {
         initial_rank: "",
         current_division: 1,
         current_progress: 0,
-        progress: 0,
         service_description: "Support Chat",
         customer_email: session.user.email,
         customer_name: session.user.name || "",
