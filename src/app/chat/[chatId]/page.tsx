@@ -31,6 +31,8 @@ export default function ChatPage() {
   const [unreadCount, setUnreadCount] = useState(0)
   const [isLoading, setIsLoading] = useState(true)
   const [chatData, setChatData] = useState<any>(null)
+  const [hasAccess, setHasAccess] = useState(false)
+  const [accessDenied, setAccessDenied] = useState(false)
   const [boostProgress, setBoostProgress] = useState({
     currentRank: "",
     currentDivision: 1,
@@ -80,7 +82,68 @@ export default function ChatPage() {
       return
     }
 
-    loadMessages()
+    // Check access permissions before loading
+    checkAccessPermissions()
+  }, [chatId, userRole])
+
+  const checkAccessPermissions = async () => {
+    if (!supabase) return
+
+    setIsLoading(true)
+    try {
+      // Get chat data to check ownership
+      const { data: chat, error: chatError } = await supabase
+        .from('chats')
+        .select('*')
+        .eq('chat_id', chatId)
+        .single()
+
+      if (chatError || !chat) {
+        console.error('Chat not found:', chatError)
+        setAccessDenied(true)
+        setIsLoading(false)
+        return
+      }
+
+      setChatData(chat)
+      setGame(chat.game || "rocket-league")
+
+      // Set boost progress from chat data
+      setBoostProgress({
+        currentRank: chat.current_rank || "",
+        currentDivision: chat.current_division || 1,
+        progress: chat.progress || 0,
+        desiredRank: chat.desired_rank || ""
+      })
+
+      // Check if user has access
+      const isDev = localStorage.getItem("isDev") === "true"
+      const isBooster = localStorage.getItem("isBooster") === "true"
+      const userEmail = session?.user?.email
+      const userName = session?.user?.name
+
+      // Allow access if:
+      // 1. User is dev
+      // 2. User is booster
+      // 3. User is the customer who owns this chat
+      const isCustomerOwner = chat.customer_email === userEmail || chat.customer_name === userName
+
+      if (isDev || isBooster || isCustomerOwner) {
+        setHasAccess(true)
+        loadMessages()
+      } else {
+        setAccessDenied(true)
+      }
+    } catch (error) {
+      console.error('Error checking access:', error)
+      setAccessDenied(true)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    if (!hasAccess || !supabase) return
     
     // Subscribe to new messages in real-time
     const channel = supabase
@@ -125,7 +188,7 @@ export default function ChatPage() {
     return () => {
       if (supabase) supabase.removeChannel(channel)
     }
-  }, [chatId, userRole, game])
+  }, [chatId, userRole, game, hasAccess])
 
   const loadMessages = async () => {
     if (!supabase) {
@@ -136,29 +199,6 @@ export default function ChatPage() {
 
     setIsLoading(true)
     try {
-      // Load chat data first to get the game
-      const { data: existingChat, error: chatError } = await supabase
-        .from('chats')
-        .select('*')
-        .eq('chat_id', chatId)
-        .single()
-
-      if (chatError) {
-        console.error('Error loading chat:', chatError)
-      } else if (existingChat) {
-        console.log('Chat data:', existingChat)
-        setChatData(existingChat)
-        setGame(existingChat.game || "rocket-league")
-
-        // Set boost progress from chat data
-        setBoostProgress({
-          currentRank: existingChat.current_rank || "",
-          currentDivision: existingChat.current_division || 1,
-          progress: existingChat.progress || 0,
-          desiredRank: existingChat.desired_rank || ""
-        })
-      }
-
       // Load messages
       const { data: messagesData, error } = await supabase
         .from('messages')
@@ -320,6 +360,30 @@ export default function ChatPage() {
     return (
       <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center">
         <div className="text-white text-2xl font-semibold">Loading...</div>
+      </div>
+    )
+  }
+
+  if (accessDenied) {
+    return (
+      <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center p-4">
+        <div className="max-w-md w-full text-center">
+          <div className="w-20 h-20 bg-red-600/20 rounded-full flex items-center justify-center mx-auto mb-6">
+            <svg className="w-10 h-10 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+          <h1 className="text-2xl font-bold text-white mb-4">Access Denied</h1>
+          <p className="text-gray-400 mb-6">
+            You don't have permission to access this chat. Only the customer who placed the order, boosters, and developers can access this conversation.
+          </p>
+          <button
+            onClick={() => router.push("/")}
+            className="px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-semibold transition-colors"
+          >
+            Return to Home
+          </button>
+        </div>
       </div>
     )
   }
