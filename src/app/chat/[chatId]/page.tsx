@@ -152,114 +152,74 @@ export default function ChatPage() {
     }
   }
 
+  const authHeaders = () => ({
+    'x-is-dev': (localStorage.getItem("isDev") === "true").toString(),
+    'x-is-booster': (localStorage.getItem("isBooster") === "true").toString(),
+  })
+
+  const formatMessages = (messagesData: any[]): Message[] =>
+    messagesData.map((msg: any) => ({
+      id: msg.id,
+      sender: msg.sender as "customer" | "booster" | "dev",
+      text: msg.text,
+      timestamp: new Date(msg.created_at),
+      senderName: msg.sender_name || undefined,
+      senderImage: msg.sender_image || undefined,
+      senderRole: msg.sender_role as "dev" | "booster" | "customer" | undefined,
+      game: game,
+    }))
+
+  // Poll for new messages via the permission-checked API
   useEffect(() => {
-    if (!hasAccess || !supabase) return
-    
-    // Subscribe to new messages in real-time
-    const channel = supabase
-      .channel(`chat:${chatId}`)
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'messages',
-          filter: `chat_id=eq.${chatId}`
-        },
-        (payload) => {
-          const newMsg = payload.new as any
-          const message: Message = {
-            id: newMsg.id,
-            sender: newMsg.sender,
-            text: newMsg.text,
-            timestamp: new Date(newMsg.created_at),
-            senderName: newMsg.sender_name,
-            senderImage: newMsg.sender_image,
-            senderRole: newMsg.sender_role as "dev" | "booster" | "customer",
-            game: game,
-          }
-          
-          setMessages(prev => [...prev, message])
-          
-          // Show notification if message is from someone else
-          if (newMsg.sender !== userRole) {
-            setUnreadCount(prev => prev + 1)
-            if ("Notification" in window && Notification.permission === "granted") {
-              new Notification("New Message", {
-                body: `${newMsg.sender_name}: ${newMsg.text}`,
-                icon: "/imgs/Imp/pfp impulse.png"
-              })
-            }
-          }
+    if (!hasAccess) return
+
+    const poll = async () => {
+      try {
+        const response = await fetch(`/api/chat-access/${chatId}`, { headers: authHeaders() })
+        if (!response.ok) return
+        const data = await response.json()
+        if (data.messages) {
+          const formatted = formatMessages(data.messages)
+          setMessages(prev => {
+            if (formatted.length === prev.length) return prev
+            // Notify for messages not sent by current user
+            const knownIds = new Set(prev.map(m => String(m.id)))
+            formatted.forEach(m => {
+              if (!knownIds.has(String(m.id)) && m.sender !== userRole) {
+                setUnreadCount(c => c + 1)
+                if ("Notification" in window && Notification.permission === "granted") {
+                  new Notification("New Message", {
+                    body: `${m.senderName}: ${m.text}`,
+                    icon: "/imgs/Imp/pfp impulse.png"
+                  })
+                }
+              }
+            })
+            return formatted
+          })
         }
-      )
-      .subscribe()
-
-    return () => {
-      if (supabase) supabase.removeChannel(channel)
-    }
-  }, [chatId, userRole, game, hasAccess])
-
-  const loadMessages = async () => {
-    if (!supabase) {
-      console.error('Supabase is not configured')
-      setIsLoading(false)
-      return
-    }
-
-    setIsLoading(true)
-    try {
-      // Load messages
-      const { data: messagesData, error } = await supabase
-        .from('messages')
-        .select('*')
-        .eq('chat_id', chatId)
-        .order('created_at', { ascending: true })
-
-      if (error) {
-        console.error('Error loading messages:', error)
-      } else if (messagesData) {
-        const formattedMessages: Message[] = messagesData.map(msg => ({
-          id: msg.id,
-          sender: msg.sender as "customer" | "booster" | "dev",
-          text: msg.text,
-          timestamp: new Date(msg.created_at),
-          senderName: msg.sender_name || undefined,
-          senderImage: msg.sender_image || undefined,
-          senderRole: msg.sender_role as "dev" | "booster" | "customer" | undefined,
-          game: game,
-        }))
-        setMessages(formattedMessages)
+      } catch {
+        // ignore polling errors
       }
-    } catch (error) {
-      console.error('Error:', error)
-    } finally {
-      setIsLoading(false)
     }
-  }
+
+    const interval = setInterval(poll, 4000)
+    return () => clearInterval(interval)
+  }, [chatId, userRole, game, hasAccess])
 
   const handleSendMessage = async () => {
     if (!newMessage.trim()) return
-    if (!supabase) {
-      console.error('Supabase is not configured')
-      return
-    }
-
-    const messageData = {
-      chat_id: chatId,
-      sender: userRole === "customer" ? "customer" : userRole === "booster" ? "booster" : "dev",
-      text: newMessage,
-      sender_name: session?.user?.name || (userRole === "booster" ? "Booster" : userRole === "dev" ? "Dev" : "Customer"),
-      sender_image: session?.user?.image || "",
-      sender_role: userRole,
-    }
 
     try {
-      const { error } = await supabase.from('messages').insert(messageData)
-      if (error) {
-        console.error('Error sending message:', error)
-      } else {
+      const response = await fetch(`/api/chat-access/${chatId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
+        body: JSON.stringify({ text: newMessage }),
+      })
+      if (response.ok) {
         setNewMessage("")
+      } else {
+        console.error('Error sending message:', await response.json())
       }
     } catch (error) {
       console.error('Error:', error)
@@ -524,18 +484,17 @@ export default function ChatPage() {
               {userRole === "booster" && (
                 <button
                   onClick={async () => {
-                    // Update progress in Supabase
-                    if (supabase) {
-                      await supabase
-                        .from('chats')
-                        .update({
-                          current_rank: boostProgress.currentRank,
-                          current_division: boostProgress.currentDivision,
-                          progress: boostProgress.progress,
-                        })
-                        .eq('chat_id', chatId)
-                    }
-                    setBoostProgress({ ...boostProgress, progress: Math.min(100, boostProgress.progress + 10) })
+                    const newProgress = Math.min(100, boostProgress.progress + 10)
+                    await fetch(`/api/chat-access/${chatId}`, {
+                      method: 'PATCH',
+                      headers: { 'Content-Type': 'application/json', ...authHeaders() },
+                      body: JSON.stringify({
+                        current_rank: boostProgress.currentRank,
+                        current_division: boostProgress.currentDivision,
+                        progress: newProgress,
+                      }),
+                    })
+                    setBoostProgress({ ...boostProgress, progress: newProgress })
                   }}
                   className="w-full btn-primary py-2 text-sm"
                 >

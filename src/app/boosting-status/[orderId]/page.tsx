@@ -61,6 +61,7 @@ export default function BoostingStatusPage() {
   const [serviceDescription, setServiceDescription] = useState("")
   const [tournamentProgress, setTournamentProgress] = useState(0)
   const [seasonRewardProgress, setSeasonRewardProgress] = useState(0)
+  const [accessState, setAccessState] = useState<"checking" | "ok" | "denied">("checking")
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   // Use correct rank order based on game
@@ -104,8 +105,28 @@ export default function BoostingStatusPage() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
   }, [messages])
 
+  // Verify access permissions before loading any chat data
   useEffect(() => {
-    if (!supabase) return
+    const checkAccess = async () => {
+      try {
+        const isDev = localStorage.getItem("isDev") === "true"
+        const isBoosterLocal = localStorage.getItem("isBooster") === "true"
+        const response = await fetch(`/api/chat-access/${orderId}`, {
+          headers: {
+            'x-is-dev': isDev.toString(),
+            'x-is-booster': isBoosterLocal.toString(),
+          }
+        })
+        setAccessState(response.ok ? "ok" : "denied")
+      } catch {
+        setAccessState("denied")
+      }
+    }
+    checkAccess()
+  }, [orderId])
+
+  useEffect(() => {
+    if (!supabase || accessState !== "ok") return
 
     loadMessages()
     
@@ -187,7 +208,7 @@ export default function BoostingStatusPage() {
       console.log('Unsubscribing...')
       if (supabase) supabase.removeChannel(channel)
     }
-  }, [orderId, game])
+  }, [orderId, game, accessState])
 
   const loadMessages = async () => {
     if (!supabase) return
@@ -409,6 +430,33 @@ export default function BoostingStatusPage() {
     } catch (error) {
       console.error('Error:', error)
     }
+  }
+
+  if (accessState === "checking") {
+    return (
+      <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center">
+        <div className="text-white text-2xl font-semibold">Loading...</div>
+      </div>
+    )
+  }
+
+  if (accessState === "denied") {
+    return (
+      <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center p-4">
+        <div className="max-w-md w-full text-center">
+          <h1 className="text-2xl font-bold text-white mb-4">Access Denied</h1>
+          <p className="text-gray-400 mb-6">
+            You don't have permission to view this order. Only the customer who placed the order, boosters, and developers can access it.
+          </p>
+          <button
+            onClick={() => router.push("/")}
+            className="px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-semibold transition-colors"
+          >
+            Return to Home
+          </button>
+        </div>
+      </div>
+    )
   }
 
   return (

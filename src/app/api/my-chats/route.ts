@@ -43,24 +43,43 @@ export async function GET(req: NextRequest) {
     console.log('Is booster (localStorage):', isBoosterLocal)
     console.log('Has full access:', hasFullAccess)
 
-    let query = supabaseAdmin.from('chats').select('*')
-
-    // If user does NOT have full access (not dev/booster), only show their own chats
-    if (!hasFullAccess) {
-      query = query.or(`customer_email.eq.${userEmail},customer_name.eq.${userName}`)
-    }
-
-    const { data: chats, error } = await query.order('created_at', { ascending: false })
+    const { data: allChats, error } = await supabaseAdmin
+      .from('chats')
+      .select('*')
+      .order('created_at', { ascending: false })
 
     if (error) {
       console.error('Error loading chats:', error)
       return NextResponse.json({ error: "Failed to load chats" }, { status: 500 })
     }
 
-    console.log('Chats found:', chats?.length)
-    console.log('======================')
+    // Non-privileged users only see chats they purchased.
+    // Email match is primary; name match only applies when the chat has no email.
+    const chats = hasFullAccess
+      ? allChats
+      : (allChats || []).filter((chat: any) => {
+          const chatEmail = chat.customer_email?.toLowerCase()?.trim()
+          const chatName = chat.customer_name?.toLowerCase()?.trim()
+          return (chatEmail && chatEmail === userEmail) ||
+            (!chatEmail && chatName && chatName === userName)
+        })
 
-    return NextResponse.json({ chats, userRole: isDev ? 'dev' : isBooster ? 'booster' : 'customer' })
+    // Attach the last message of each chat so the client doesn't need
+    // direct access to the messages table
+    const chatsWithLastMessage = await Promise.all(
+      (chats || []).map(async (chat: any) => {
+        const { data: lastMsg } = await supabaseAdmin
+          .from('messages')
+          .select('text, created_at, sender_name')
+          .eq('chat_id', chat.chat_id)
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle()
+        return { ...chat, last_message: lastMsg }
+      })
+    )
+
+    return NextResponse.json({ chats: chatsWithLastMessage, userRole: isDev ? 'dev' : isBooster ? 'booster' : 'customer' })
   } catch (error) {
     console.error('My chats API error:', error)
     return NextResponse.json({ error: "Server error", details: error }, { status: 500 })

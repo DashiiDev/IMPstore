@@ -46,26 +46,8 @@ export default function MyChatsPage() {
       return
     }
 
-    // Load chats from Supabase
+    // Load chats from API (permissions enforced server-side)
     loadChats()
-    
-    // Subscribe to new messages
-    const channel = supabase
-      .channel('my-chats-changes')
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'messages'
-        },
-        () => loadChats()
-      )
-      .subscribe()
-
-    return () => {
-      if (supabase) supabase.removeChannel(channel)
-    }
   }, [userRole])
 
   const loadChats = async () => {
@@ -99,38 +81,19 @@ export default function MyChatsPage() {
         return
       }
 
-      // Get last message for each chat
-      const chatList: Chat[] = await Promise.all(
-        chatsData.map(async (chat: any) => {
-          const { data: messagesData } = await supabase!
-            .from('messages')
-            .select('*')
-            .eq('chat_id', chat.chat_id)
-            .order('created_at', { ascending: false })
-            .limit(1)
-
-          const lastMsg = messagesData && messagesData.length > 0 ? messagesData[0] : null
-          
-          // Extract service from the first system message
-          let service = "Boosting Service"
-          if (lastMsg && lastMsg.sender_name === "System") {
-            const match = lastMsg.text.match(/Order created: (.+)/)
-            if (match) {
-              service = match[1]
-            }
-          }
-          
-          return {
-            id: chat.chat_id,
-            game: chat.game,
-            status: chat.status as "pending" | "active" | "completed",
-            lastMessage: lastMsg?.text || "No messages yet",
-            lastMessageTime: lastMsg ? new Date(lastMsg.created_at) : new Date(chat.created_at),
-            boosterName: lastMsg && lastMsg.sender_name !== "System" ? lastMsg.sender_name : undefined,
-            service,
-          }
-        })
-      )
+      // Map chats using last_message provided by the API
+      const chatList: Chat[] = chatsData.map((chat: any) => {
+        const lastMsg = chat.last_message
+        return {
+          id: chat.chat_id,
+          game: chat.game,
+          status: chat.status as "pending" | "active" | "completed",
+          lastMessage: lastMsg?.text || "No messages yet",
+          lastMessageTime: lastMsg ? new Date(lastMsg.created_at) : new Date(chat.created_at),
+          boosterName: lastMsg && lastMsg.sender_name !== "System" ? lastMsg.sender_name : undefined,
+          service: chat.service_description || "Boosting Service",
+        }
+      })
 
       setChats(chatList)
     } catch (error) {
