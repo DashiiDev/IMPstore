@@ -119,14 +119,27 @@ export default function ChatPage() {
       // Check if user has access
       const isDev = localStorage.getItem("isDev") === "true"
       const isBooster = localStorage.getItem("isBooster") === "true"
-      const userEmail = session?.user?.email
-      const userName = session?.user?.name
+      const userEmail = session?.user?.email?.toLowerCase()?.trim()
+      const userName = session?.user?.name?.toLowerCase()?.trim()
+      const chatEmail = chat.customer_email?.toLowerCase()?.trim()
+      const chatName = chat.customer_name?.toLowerCase()?.trim()
+
+      console.log('=== ACCESS CHECK DEBUG ===')
+      console.log('User email:', userEmail)
+      console.log('User name:', userName)
+      console.log('Chat email:', chatEmail)
+      console.log('Chat name:', chatName)
+      console.log('Is dev:', isDev)
+      console.log('Is booster:', isBooster)
+      console.log('Email match:', chatEmail === userEmail)
+      console.log('Name match:', chatName === userName)
+      console.log('========================')
 
       // Allow access if:
       // 1. User is dev
       // 2. User is booster
-      // 3. User is the customer who owns this chat
-      const isCustomerOwner = chat.customer_email === userEmail || chat.customer_name === userName
+      // 3. User is the customer who owns this chat (case-insensitive comparison)
+      const isCustomerOwner = chatEmail === userEmail || chatName === userName
 
       if (isDev || isBooster || isCustomerOwner) {
         setHasAccess(true)
